@@ -18,6 +18,7 @@ Maintained fork of hov3rcraft/homebridge-denon-heos-audio ("Homebridge Denon & M
 - German settings form (the exception in the language rule below): `schemas/config.schema.de.json` shown when the Homebridge UI language is "Deutsch". It must have the same fields, defaults and limits as `config.schema.json` (checked by `test/unit/configSchema.test.js`).
 - The plugin collects no data and only talks to devices in the local network (README "Privacy"); keep it that way.
 - Never put real test data (device names such as the maintainer's room names, serial numbers, IP addresses, HEOS player ids) into the repository, tests or docs; use invented values (e.g. `192.0.2.x`, `BLT012345678`).
+- **Beta first, release on request:** every change is published as a beta first (`X.Y.Z-beta.N`, npm dist-tag `beta`, pre-release on GitHub; see RELEASING.md). A regular release (`X.Y.Z`, `latest`) is only made when tplnet asks for it. While unreleased betas exist, ask him regularly (e.g. after he reports test results, or when a session starts or ends) whether a release should be made.
 - Default branch is `main` (not `master`). CHANGELOG headings before 1.3.3 have no date; new ones use `## X.Y.Z (YYYY-MM-DD)`.
 
 ## Rules for all tplnet Homebridge projects
@@ -32,6 +33,12 @@ These apply to `@tplnet/homebridge-tahoma`, `@tplnet/overkiz-client`, `homebridg
 - Every README has the disclaimer: a short note at the top ("Private hobby project, developed in spare time with the help of AI tools. Use at your own risk; support is best effort. See the disclaimer.") and a "Disclaimer" section before the license / credits: private project to keep compatibility, security updates, features and bug fixes going; developed in spare time with the help of AI tools; use at your own risk, no warranty (link to the project's license); questions, bug reports and requests are handled best effort, without guarantee; not affiliated with the brands named in the project.
 - Keep the "Compatibility and security" (or "Security") and "Privacy" sections up to date where the README has them.
 
+### Documentation structure
+- Keep the README short: what the project is, requirements, installation, quick configuration, compatibility and security, privacy, a "Documentation" list, contributing, disclaimer, license.
+- Details go into `docs/`: `configuration.md` (all options, settings for single devices, several gateways), `troubleshooting.md` (problems, debug log, reporting a problem), `releasing.md` (maintainers), images in `docs/images/`. Each page starts with a "← Back to the README" link.
+- Links from the README to `docs/` are absolute GitHub URLs (`https://github.com/tplnet/<repo>/blob/master/docs/...`) so they also work on npm; inside `docs/` relative links. `docs/` is not part of the npm package.
+- Screenshots of the settings form come from a real Homebridge UI with the plugin (no real credentials, example devices only), collapsible with `<details>`. Update them when the settings form changes.
+
 ### Compatibility and CVEs
 - Every change and every release: `npm audit --omit=dev` must report 0 vulnerabilities in the runtime dependencies, and plugins must start with the newest Homebridge release (smoke test against `homebridge@latest`, CI on Node.js 22, 24 and 26).
 - Automated in `.github/workflows/compat.yml` (weekly, on dependency changes) and in `publish.yml` (blocks the release). Keep this documented in the README.
@@ -40,7 +47,7 @@ These apply to `@tplnet/homebridge-tahoma`, `@tplnet/overkiz-client`, `homebridg
 ### Release process
 1. Write a `## X.Y.Z (YYYY-MM-DD)` section at the top of `CHANGELOG.md` **before** `npm version`. Each entry starts with what changes for the user (Apple Home, Homebridge UI, log), technical details after it. With several entries, group them under `### Added`, `### Changed`, `### Fixed`, `### Security`.
 2. `npm version patch|minor|major` (the npm `version` script runs `scripts/release-notes.mjs` and refuses to continue without the section), then `git push --follow-tags` (needs annotated tags).
-3. `publish.yml` checks tag, CHANGELOG, CVEs, lint, build and Homebridge compatibility, **stages** the package with `npm stage publish` (pre-releases with `--tag next`) and creates the GitHub release: title = version without "v", notes from CHANGELOG plus the "Checked for this release" block and a "Changelog" link, `--generate-notes`, pre-releases marked as such.
+3. `publish.yml` checks tag, CHANGELOG, CVEs, lint, build and Homebridge compatibility, **stages** the package with `npm stage publish` (pre-releases with the dist-tag of their identifier, e.g. `--tag beta` for `X.Y.Z-beta.N`, which the Homebridge UI uses to offer newer betas) and creates the GitHub release: title = version without "v", notes from CHANGELOG plus the "Checked for this release" block and a "Changelog" link, `--generate-notes`, pre-releases marked as such.
 4. The maintainer approves the staged version with his passkey (npmjs.com → Staged Packages, or `npm stage approve <id>`).
 - Never run `npm publish` manually (npm Trusted Publishing is stage-only; a manual publish burns the version number).
 - `release-notes.yml` (Actions → Release notes → tag or `all`) refills existing releases from CHANGELOG.
