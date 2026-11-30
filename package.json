@@ -93,7 +93,7 @@
     "@types/eslint__js": "^8.42.3",
     "@types/node": "^22.8.6",
     "eslint": "^9.14.0",
-    "homebridge": "^2.5.0",
+    "homebridge": "^2.5.1",
     "nodemon": "^3.1.7",
     "rimraf": "^6.0.1",
     "ts-node": "^10.9.2",
@@ -101,7 +101,7 @@
     "typescript-eslint": "^8.72.2"
   },
   "dependencies": {
-    "@homebridge/plugin-ui-utils": "^2.3.0",
+    "@homebridge/plugin-ui-utils": "^2.3.1",
     "@xmldom/xmldom": "^0.9.12",
     "async-mutex": "^0.5.0",
     "date-fns": "^4.1.0"
