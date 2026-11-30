@@ -2,6 +2,19 @@
 
 All notable changes of this project.
 
+## 2.2.1 (2026-11-30)
+
+Same as 2.2.1-beta.1, checked with Homebridge 2.5.1 and Homebridge UI 5.30.2.
+
+### Changed
+
+- **Log: a command the device refuses is one warning with the reason the device gave**, e.g. `The device refused getting volume (eid=13: Processing previous command).`, instead of an error with a stack trace per command. Further refusals in the next 10 seconds are summarized in one line (`The device refused 5 more commands right after that`), the details are in the debug log. Other errors are logged as before. See [Troubleshooting](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md).
+- Technical: checked with Homebridge 2.5.1 and Homebridge UI 5.30.2 (settings page); `@homebridge/plugin-ui-utils` 2.3.1, development dependency `homebridge` ^2.5.1.
+
+### Fixed
+
+- HEOS CLI: if the device answers *eid=2: ID Not Valid* (its HEOS player id changed, e.g. after a restart or firmware update of the device), the plugin looks up the player id again and repeats the command once, instead of failing until the next Homebridge restart.
+
 ## 2.2.1-beta.1 (2026-11-28)
 
 ### Changed
