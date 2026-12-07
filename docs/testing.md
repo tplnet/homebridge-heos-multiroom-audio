@@ -118,7 +118,7 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [x] Control the same device from the HEOS app while the Home app is open. States stay in sync (Home 150 / 250: start / stop, 1.5.1-beta.5).
 - [x] Leave Homebridge running for 24 h and check the log for errors or warnings (1.5.1, 2026-11-19 to 2026-11-23: no errors or warnings).
 - [x] Device discovery is still running after 24 h (no `Device discovery stopped` without a following restart). With `autoAddDiscoveredDevices`, a speaker switched on hours after the Homebridge start is added. (2.2.1: Denon Home 150 unplugged before a restart, plugged in after about 5 h, added automatically.)
-- [ ] A speaker switched on while Homebridge is running (discovery adds it right after it starts) gets its inputs within a few minutes without the Home app: log `Inputs reported by the device: … (read later, they couldn't be read at startup).` (2.2.2).
+- [x] A speaker switched on while Homebridge is running (discovery adds it right after it starts) gets its inputs within a few minutes without the Home app: log `Inputs reported by the device: … (read later, they couldn't be read at startup).` (✅ Denon Home 150, 2.2.2-beta.1: read 30 s after it was added).
 
 ## 6. Adding to the Home app
 
