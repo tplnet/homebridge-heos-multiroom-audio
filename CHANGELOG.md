@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 2.2.2-beta.1 (2026-12-07)
+
+### Fixed
+
+- **A device switched on while Homebridge is running gets its inputs** (e.g. *AUX In*): a speaker answers the discovery right after switching on, before it can report its inputs, so it was added with all inputs hidden (log: `Could not read the inputs from the device … Using the default input list.`). The inputs were only read at the next query of the Home app. Now the plugin reads them again by itself after 30 seconds, 1, 2 and 5 minutes until the device reports them (log: `Inputs reported by the device: … (read later, they couldn't be read at startup).`).
+
 ## 2.2.1 (2026-11-30)
 
 Same as 2.2.1-beta.1, checked with Homebridge 2.5.1 and Homebridge UI 5.30.2.
