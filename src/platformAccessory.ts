@@ -28,6 +28,12 @@ export class DenonAudioAccessory {
   private static readonly POWER_STATE_SETTLE_TIME = 5 * 1000;
   // includes the time to connect to the device and to look up the player id
   private static readonly INPUT_QUERY_TIMEOUT = 15 * 1000;
+  /**
+   * Delays for reading the inputs again if they couldn't be read at startup (e.g. a speaker that was just switched on
+   * answers the discovery before HEOS CLI is ready). Without a retry they would only be read at the next query of the
+   * Home app. After the last attempt, the next query of the Home app still triggers a read.
+   */
+  static INPUT_RETRY_DELAYS = [30_000, 60_000, 120_000, 300_000];
   private static readonly DEFAULT_VOLUME_LIMIT = 99;
 
   private readonly platform: DenonAudioPlatform;
@@ -321,6 +327,7 @@ export class DenonAudioAccessory {
       this.log.info(`Inputs reported by the device: ${deviceInputs.map((input) => `${input.displayName} (${input.inputID})`).join(", ") || "none"}`);
     } else {
       this.denonClient.defaultInputs.forEach((input) => add(input.inputID, input.displayName, false, false));
+      this.scheduleInputRetry(0);
     }
 
     this.unknownInput = new ConfiguredInput("unknown", "Unknown Input", false, inputs.length + 1, false);
@@ -422,6 +429,26 @@ export class DenonAudioAccessory {
    * The device wasn't reachable at startup, so the inputs came from the default list (all hidden). Once it answers,
    * its inputs are read and shown – only the existing input services are updated, nothing is added to the accessory.
    */
+  /** Reads the inputs again after a delay, until they could be read or all attempts are used. */
+  private scheduleInputRetry(attempt: number) {
+    const delay = DenonAudioAccessory.INPUT_RETRY_DELAYS[attempt];
+    if (delay === undefined) {
+      this.log.debug("Could not read the inputs after several attempts; they are read at the next query of the Home app.");
+      return;
+    }
+    const timer = setTimeout(async () => {
+      if (this.inputsFromDevice) {
+        return;
+      }
+      this.inputRefresh ??= this.refreshInputsFromDevice().finally(() => (this.inputRefresh = undefined));
+      await this.inputRefresh;
+      if (!this.inputsFromDevice) {
+        this.scheduleInputRetry(attempt + 1);
+      }
+    }, delay);
+    timer.unref?.();
+  }
+
   private async refreshInputsFromDevice() {
     let deviceInputs: DefaultInput[] | undefined;
     try {
@@ -449,7 +476,7 @@ export class DenonAudioAccessory {
         show ? this.platform.Characteristic.CurrentVisibilityState.SHOWN : this.platform.Characteristic.CurrentVisibilityState.HIDDEN,
       );
     }
-    this.log.info(`Inputs reported by the device: ${deviceInputs.map((input) => `${input.displayName} (${input.inputID})`).join(", ") || "none"} (read after the device became reachable).`);
+    this.log.info(`Inputs reported by the device: ${deviceInputs.map((input) => `${input.displayName} (${input.inputID})`).join(", ") || "none"} (read later, they couldn't be read at startup).`);
   }
 
   private withTimeout<T>(promise: Promise<T>, timeout: number): Promise<T> {

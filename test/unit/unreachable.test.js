@@ -112,9 +112,52 @@ describe("device not reachable (e.g. switched off at the mains)", () => {
     );
     assert.ok(
       logs.info.some((m) =>
-        m.includes("read after the device became reachable"),
+        m.includes("read later, they couldn't be read at startup"),
       ),
     );
+  });
+});
+
+describe("inputs that couldn't be read at startup", () => {
+  it("are read again after a delay, without waiting for the Home app", async () => {
+    const previous = DenonAudioAccessory.INPUT_RETRY_DELAYS;
+    DenonAudioAccessory.INPUT_RETRY_DELAYS = [20, 20, 20];
+    try {
+      const { handler, logs, state, accessory } = createAccessory();
+      await handler.setupInputs();
+      const service = accessory.getService("Office Speaker Input aux_in_1");
+      const visibility = () => service.getCharacteristic(hap.Characteristic.CurrentVisibilityState).value;
+
+      await tick(30); // first retry: still not reachable
+      assert.equal(visibility(), hap.Characteristic.CurrentVisibilityState.HIDDEN);
+
+      state.reachable = true; // the speaker has finished starting
+      await tick(40);
+      assert.equal(visibility(), hap.Characteristic.CurrentVisibilityState.SHOWN);
+      assert.ok(logs.info.some((m) => m.includes("AUX In (aux_in_1) (read later")));
+    } finally {
+      DenonAudioAccessory.INPUT_RETRY_DELAYS = previous;
+    }
+  });
+
+  it("stops after the last attempt", async () => {
+    const previous = DenonAudioAccessory.INPUT_RETRY_DELAYS;
+    DenonAudioAccessory.INPUT_RETRY_DELAYS = [10, 10];
+    try {
+      const { handler, logs } = createAccessory();
+      let reads = 0;
+      const read = handler.denonClient.getInputSources;
+      handler.denonClient.getInputSources = () => {
+        reads++;
+        return read();
+      };
+      await handler.setupInputs();
+      await tick(80);
+      assert.equal(reads, 3, "startup + 2 retries");
+      assert.ok(logs.debug.some((m) => m.includes("after several attempts")));
+    } finally {
+      DenonAudioAccessory.INPUT_RETRY_DELAYS = previous;
+    }
   });
 });
 

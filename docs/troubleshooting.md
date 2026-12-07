@@ -11,6 +11,9 @@ Apple Home (or your home hub) may still use an old port of the device. Since 1.3
 **"The device refused getting volume (eid=13: Processing previous command)." in the log.**
 The device answered, but refused the command. The reason in brackets comes from the device (HEOS CLI error id and text), e.g. *Processing previous command* or *System error* while it is busy for a moment (firmware update in the background, a group change in the HEOS app). One such warning now and then can be ignored; further refusals right after it are summarized in one line (*refused N more commands right after that*), the details are in the [debug log](#debug-log). If a device keeps refusing commands, restart it (unplug it for 10 seconds) and report the problem with the debug log. With *eid=2: ID Not Valid* the plugin looks up the HEOS player id of the device again and repeats the command (the id can change after a restart or firmware update of the device).
 
+**A device shows no inputs in the Home app ("Using the default input list" in the log).**
+The device didn't report its inputs when it was set up, e.g. because it had just been switched on. The plugin reads them again after 30 seconds, 1, 2 and 5 minutes and at every later query of the Home app; once that works the log shows `Inputs reported by the device: … (read later …)`. If the inputs still don't appear, restart the child bridge of the plugin.
+
 **"Player list does not include serial …" in the debug log.**
 The serial number doesn't match. Use the value from the device overview exactly as shown (turn on **Device Discovery** to get it).
 
