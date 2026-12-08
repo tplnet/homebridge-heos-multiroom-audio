@@ -22,7 +22,7 @@ Maintained fork of hov3rcraft/homebridge-denon-heos-audio, renamed to "Homebridg
 - **Beta first, release on request:** every change is published as a beta first (`X.Y.Z-beta.N`, npm dist-tag `beta`, pre-release on GitHub; see docs/releasing.md). A regular release (`X.Y.Z`, `latest`) is only made when Timo asks for it. While unreleased betas exist, ask him regularly (e.g. after he reports test results, or when a session starts or ends) whether a release should be made.
 - The platform name is `HeosMultiroomAudio` since 2.0.0 (Timo's decision 2026-11-23, suggested in the verification review: the old name clashed with the original plugin). The old name `DenonHeosAudio` is still registered (`LegacyDenonAudioPlatform`, logs a warning) so 1.x configurations keep working. **Timo wants it removed in a future version** (2026-11-23) – that is a breaking change (configurations still using `DenonHeosAudio` stop loading), so do it in a major version and say so prominently in CHANGELOG / release notes; agree the version with Timo first. Don't change the platform name again.
 - Name and search: "Denon" and "Marantz" must stay findable (npm description and keywords, GitHub topics/About, README intro).
-- Default branch is `main` (not `master`). CHANGELOG headings before 1.3.3 have no date; new ones use `## X.Y.Z (YYYY-MM-DD)`.
+- CHANGELOG headings before 1.3.3 have no date; new ones use `## X.Y.Z (YYYY-MM-DD)`.
 
 ## Rules for all tplnet Homebridge projects
 
@@ -41,7 +41,7 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 ### Documentation structure
 - Keep the README short: what the project is, requirements, installation, quick configuration, compatibility and security, privacy, a "Documentation" list, contributing, disclaimer, license.
 - Details go into `docs/`: `configuration.md` (all options, settings for single devices, several gateways), `troubleshooting.md` (problems, debug log, reporting a problem), `releasing.md` (maintainers), images in `docs/images/`. Each page starts with a "← Back to the README" link.
-- Links from the README to `docs/` are absolute GitHub URLs (`https://github.com/tplnet/<repo>/blob/master/docs/...`) so they also work on npm; inside `docs/` relative links. `docs/` is not part of the npm package.
+- Links from the README to `docs/` are absolute GitHub URLs (`https://github.com/tplnet/<repo>/blob/main/docs/...`) so they also work on npm; inside `docs/` relative links. `docs/` is not part of the npm package.
 - Screenshots of the settings form come from a real Homebridge UI with the plugin (no real credentials, example devices only), collapsible with `<details>`. Update them when the settings form changes.
 
 ### Compatibility and CVEs
@@ -75,5 +75,5 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 
 ### Git and security
 - Commit as `tplnet <tplnet@users.noreply.github.com>`; never put the maintainer's real name or e-mail into commits or files.
-- `master` is protected against deletion and force pushes. Security issues: private vulnerability reporting (see `SECURITY.md`).
+- The default branch is `main` in all projects (TaHoma renamed from `master` on 2026-12-08); it is protected against deletion and force pushes. Security issues: private vulnerability reporting (see `SECURITY.md`).
 - Never commit credentials, tokens or gateway PINs; mask them in logs and issues.
