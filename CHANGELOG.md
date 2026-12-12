@@ -2,7 +2,7 @@
 
 All notable changes of this project.
 
-## 2.2.3-beta.1 (unreleased)
+## 2.2.3-beta.1 (2026-12-12)
 
 ### Changed
 
