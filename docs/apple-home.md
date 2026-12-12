@@ -14,16 +14,41 @@ Apple Home allows only one TV per bridge. That's why every device is published a
 - Your iPhone or iPad is in the **same Wi-Fi network** as Homebridge.
 - Homebridge is running and the log shows a line like this for each device:
   `Please add [Patio Music BF75] manually in Home app. Setup Code: 031-45-154`
-  The setup code is the **PIN of the bridge that runs the plugin** (the child bridge PIN, if you use a child bridge). You can also find it in the Homebridge UI.
+  The setup code is the **PIN of the bridge that runs the plugin** (the child bridge PIN, if you use a child bridge).
 
-**Steps**
+**Steps (with the QR code – the easiest way)**
+
+The Homebridge UI shows a QR code for every device. It is not the QR code on the status page of the Homebridge UI – that one belongs to the bridge, not to a speaker.
+
+1. In the Homebridge UI, open **Plugins**, click **⋮** on this plugin and choose **External Accessories**.
+2. Choose the device under **Accessory**, e.g. *Office F20C*. A device that isn't in the Home app yet shows *Not Paired*.
+3. On the iPhone, open the **Home** app, tap **+** (top right) and choose **Add Accessory**.
+4. Scan the QR code on the screen.
+5. The Home app says that the accessory is not certified. Tap **Add Anyway**. This is normal for Homebridge.
+6. Choose the **room** and tap **Continue**.
+7. Keep or change the **name** and tap **Continue**.
+8. The Home app may ask about the TV inputs. Leave them as they are and tap **Continue**. You can rename or hide inputs later.
+9. Tap **Done**.
+
+<details>
+<summary>Screenshots: the menu and the QR code of a device</summary>
+
+<img src="images/apple-home-menu.png" width="400" alt="Homebridge UI, Plugins: the menu of the plugin with the entry External Accessories">
+
+<img src="images/apple-home-qr.png" width="600" alt="Homebridge UI, External Accessories: the device Office selected, its QR code and setup code, status Not Paired">
+
+</details>
+
+**Steps (without the QR code)**
+
+For example if you can't scan the screen.
 
 1. Open the **Home** app.
 2. Tap **+** (top right) and choose **Add Accessory**.
-3. Tap **More options…** at the bottom. Don't scan a code, the QR code in the Homebridge UI belongs to the bridge, not to the speaker.
+3. Tap **More options…** at the bottom.
 4. Wait a moment until the device appears with a TV icon, e.g. *Patio Music BF75*. Tap it.
 5. The Home app says that the accessory is not certified. Tap **Add Anyway**. This is normal for Homebridge.
-6. Enter the **setup code** from the log, e.g. `031-45-154`.
+6. Enter the **setup code** from the log (or from *External Accessories*), e.g. `031-45-154`.
 7. Choose the **room** and tap **Continue**.
 8. Keep or change the **name** and tap **Continue**.
 9. The Home app may ask about the TV inputs. Leave them as they are and tap **Continue**. You can rename or hide inputs later.
@@ -37,7 +62,7 @@ Repeat these steps for every device. You only have to do it once per device. Upd
 - The Home app has no volume slider for TV accessories. Change the volume with the **Remote** in Control Center: select the device at the top of the Remote and press the iPhone's volume buttons. The Remote also plays/pauses and skips tracks.
 - If you configured inputs, you can hide or rename them in the device settings under **Inputs**.
 
-**The device does not appear in step 4?**
+**The device does not appear in step 4 (without the QR code), or scanning doesn't find it?**
 
 - Wait up to a minute and make sure the iPhone is in the same network.
 - Check the Homebridge log for the `Please add [...] manually in Home app` line. No line means the device was not set up (check the configuration and the log for errors).
