@@ -232,7 +232,7 @@ New features and fixes are published as a **beta** first (e.g. `1.5.0-beta.1`) a
 
 Since version 2.0.0 the platform name in `config.json` is **`HeosMultiroomAudio`**. Up to version 1.x it was `DenonHeosAudio` (the name of the original plugin).
 
-A configuration with the old name keeps working: the plugin starts and logs a warning. The settings form of the Homebridge UI only shows the configuration under the new name, so change it once – in the editor for the **whole** `config.json`:
+A configuration with the old name keeps working up to version 2.x: the plugin starts and logs a warning. **From version 3.0.0 the old name no longer works** – change it before updating to 3.0.0. The settings form of the Homebridge UI only shows the configuration under the new name, so change it once – in the editor for the **whole** `config.json`:
 
 > **Don't use the plugin's own settings or its *JSON Config* (⋮ on the plugin) for this.** They only look for the new name, don't show your existing configuration and offer an empty new one instead.
 

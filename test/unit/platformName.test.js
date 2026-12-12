@@ -79,6 +79,7 @@ describe("platform name", () => {
       warnings[0],
       /"platform": "DenonHeosAudio" to "platform": "HeosMultiroomAudio"/,
     );
+    assert.match(warnings[0], /no longer work from version 3\.0\.0/);
   });
 
   it("cached accessories are removed under the name they were registered with", () => {
