@@ -89,7 +89,7 @@ Running it on a [child bridge](https://github.com/homebridge/homebridge/wiki/Chi
 
 1. In the plugin settings, enable **Device Discovery** and **Add Discovered Devices Automatically**, then restart Homebridge. About 30 seconds after the start the log shows an overview of all devices and whether they were added.
 2. Give the devices a fixed IP address in your router (DHCP reservation).
-3. Add each device to the Home app once: **+** → **Add Accessory** → **More options…** → choose the device → enter the setup code from the log – see [Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md).
+3. Add each device to the Home app once: in the Homebridge UI open **Plugins** → **⋮** on this plugin → **External Accessories**, choose the device and scan its QR code with the Home app (**+** → **Add Accessory**) – see [Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md).
 
 The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have a second tab, **Devices in the network**: it lists the devices found in the network, and each automatically added device can be taken into the manual setup with **Edit** – e.g. to change its control protocol – or excluded.
 
