@@ -230,9 +230,9 @@ New features and fixes are published as a **beta** first (e.g. `1.5.0-beta.1`) a
 
 ## Platform name
 
-Since version 2.0.0 the platform name in `config.json` is **`HeosMultiroomAudio`**. Up to version 1.x it was `DenonHeosAudio` (the name of the original plugin).
+The platform name in `config.json` is **`HeosMultiroomAudio`** (since version 2.0.0). Up to version 1.x it was `DenonHeosAudio` (the name of the original plugin); versions 2.x still accepted it with a warning. **Since version 3.0.0 the old name no longer works:** Homebridge logs `No plugin was found for the platform "DenonHeosAudio" in your config.json`, doesn't start this configuration, and the devices show *No Response* in Apple Home.
 
-A configuration with the old name keeps working up to version 2.x: the plugin starts and logs a warning. **From version 3.0.0 the old name no longer works** – change it before updating to 3.0.0. The settings form of the Homebridge UI only shows the configuration under the new name, so change it once – in the editor for the **whole** `config.json`:
+To fix it, change the name once – in the editor for the **whole** `config.json`:
 
 > **Don't use the plugin's own settings or its *JSON Config* (⋮ on the plugin) for this.** They only look for the new name, don't show your existing configuration and offer an empty new one instead.
 
@@ -240,13 +240,13 @@ A configuration with the old name keeps working up to version 2.x: the plugin st
 2. Find the block with `"platform": "DenonHeosAudio"` and change only this line to `"platform": "HeosMultiroomAudio"`. Leave everything else as it is, in particular `_bridge` (child bridge).
 3. Save and restart with **Restart HB Service & UI** (Homebridge UI → power icon). The Homebridge UI caches the platform name of a plugin for up to 24 hours – after this restart the plugin's settings form shows your configuration again.
 
-All other settings, the child bridge, the ports and the pairing in Apple Home stay the same.
+All other settings, the child bridge, the ports and the pairing in Apple Home stay the same. You can change the name before or after updating to 3.0.0.
 
 ## Switching from another package
 
 ### Switching from @tplnet/homebridge-denon-heos-audio
 
-This plugin was renamed from `@tplnet/homebridge-denon-heos-audio` to `@tplnet/homebridge-heos-multiroom-audio` (version 1.5.0). Your configuration stays the same (from version 2.0.0, change the platform name once – see [Platform name](#platform-name)), and the devices keep their pairing in Apple Home. The two packages must not be installed at the same time:
+This plugin was renamed from `@tplnet/homebridge-denon-heos-audio` to `@tplnet/homebridge-heos-multiroom-audio` (version 1.5.0). Your configuration stays the same except for the platform name, which you have to change once (see [Platform name](#platform-name)); the devices keep their pairing in Apple Home. The two packages must not be installed at the same time:
 
 1. Remove the old package **in the terminal**, in the Homebridge storage directory (removing it in the UI may also delete its configuration):
 
@@ -258,7 +258,7 @@ This plugin was renamed from `@tplnet/homebridge-denon-heos-audio` to `@tplnet/h
 
 ### Switching from the original plugin
 
-The original plugin is called `homebridge-denon-heos-audio` (without `@tplnet/`). Its platform name `DenonHeosAudio` is still accepted by this plugin, so your existing configuration keeps working (change it to `HeosMultiroomAudio` once – see [Platform name](#platform-name)). The two plugins must not be installed at the same time:
+The original plugin is called `homebridge-denon-heos-audio` (without `@tplnet/`). Your existing configuration can be used, but its platform name `DenonHeosAudio` has to be changed to `HeosMultiroomAudio` (see [Platform name](#platform-name)). Don't run both plugins for the same devices:
 
 1. Remove the original **in the terminal** (removing it in the UI may also delete its configuration):
 

@@ -5,7 +5,7 @@ name: CI
 # Weekly CVE and Homebridge checks: see compat.yml.
 on:
   push:
-    branches: [main] # version tags are tested by the publish workflow
+    branches: [main, '3.0'] # version tags are tested by the publish workflow
   pull_request:
   workflow_dispatch:
 

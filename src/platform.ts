@@ -10,7 +10,7 @@ import type {
 
 import { DenonAudioAccessory as DenonAudioAccessory } from "./platformAccessory.js";
 import * as CustomLogging from "./customLogging.js";
-import { LEGACY_PLATFORM_NAME, PLATFORM_NAME, PLUGIN_NAME } from "./settings.js";
+import { PLATFORM_NAME, PLUGIN_NAME } from "./settings.js";
 import * as DenonProtocol from "./denonProtocol.js";
 import { isEmptyDeviceEntry, type DeviceConfig } from "./config.js";
 import { buildDiscoveredDeviceConfig } from "./discovery.js";
@@ -26,7 +26,7 @@ const OVERVIEW_UPDATE_DELAY_MS = 10 * 1000;
 const INITIAL_DISCOVERY_WINDOW_MS = 10 * 1000;
 
 export class DenonAudioPlatform implements DynamicPlatformPlugin {
-  /** Platform name this instance was registered with (see LegacyDenonAudioPlatform). */
+  /** Platform name this instance was registered with. */
   protected get platformName(): string {
     return PLATFORM_NAME;
   }
@@ -581,22 +581,5 @@ export class DenonAudioPlatform implements DynamicPlatformPlugin {
       // a device found later (e.g. switched on hours after the start): log the updated overview
       this.scheduleOverview(OVERVIEW_UPDATE_DELAY_MS);
     }
-  }
-}
-
-/**
- * The platform under its name of version 1.x ("DenonHeosAudio"). Works like DenonAudioPlatform,
- * but asks the user to switch to the new name.
- */
-export class LegacyDenonAudioPlatform extends DenonAudioPlatform {
-  protected override get platformName(): string {
-    return LEGACY_PLATFORM_NAME;
-  }
-
-  constructor(log: Logger, config: PlatformConfig, api: API) {
-    super(log, config, api);
-    this.log.warn(
-      `The platform name "${LEGACY_PLATFORM_NAME}" in config.json is outdated. In the Homebridge UI open "JSON Config" in the main menu (not the one of this plugin, which doesn't show this configuration), change "platform": "${LEGACY_PLATFORM_NAME}" to "platform": "${PLATFORM_NAME}", save and restart with "Restart HB Service & UI". Until then the plugin settings form doesn't show this configuration. Everything else keeps working, also the pairing in the Home app. The old name will no longer work from version 3.0.0.`,
-    );
   }
 }

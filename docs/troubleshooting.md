@@ -14,6 +14,9 @@ The device answered, but refused the command. The reason in brackets comes from 
 **A device shows no inputs in the Home app ("Using the default input list" in the log).**
 The device didn't report its inputs when it was set up, e.g. because it had just been switched on. The plugin reads them again after 30 seconds, 1, 2 and 5 minutes and at every later query of the Home app; once that works the log shows `Inputs reported by the device: … (read later …)`. If the inputs still don't appear, restart the child bridge of the plugin.
 
+**`No plugin was found for the platform "DenonHeosAudio"` in the log (after updating to 3.0.0).**
+Your `config.json` still uses the platform name of version 1.x. Change it to `HeosMultiroomAudio` – see [Platform name](configuration.md#platform-name). The devices keep their pairing in Apple Home.
+
 **"Player list does not include serial …" in the debug log.**
 The serial number doesn't match. Use the value from the device overview exactly as shown (turn on **Device Discovery** to get it).
 
