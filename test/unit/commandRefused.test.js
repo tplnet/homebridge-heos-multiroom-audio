@@ -110,6 +110,14 @@ describe("command refused by the device: log", () => {
     }
   });
 
+  it("a missing answer is one warning without stack trace", async () => {
+    const { ResponseTimeoutException } = await import("../../dist/denonClient.js");
+    const { lines, logCommandError } = createAccessory();
+    logCommandError("setting power status", new ResponseTimeoutException("PWSTANDBY", 5000));
+    assert.deepEqual(lines.warn, ["The device didn't answer in time while setting power status (response for command 'PWSTANDBY' timed out after 5000ms)."]);
+    assert.deepEqual(lines.error, []);
+  });
+
   it("other errors are still logged as errors", () => {
     const { lines, logCommandError } = createAccessory();
     logCommandError("setting volume", new Error("boom"));

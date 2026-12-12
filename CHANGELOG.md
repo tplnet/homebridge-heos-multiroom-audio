@@ -2,6 +2,13 @@
 
 All notable changes of this project.
 
+## 2.2.3-beta.1 (unreleased)
+
+### Fixed
+
+- **AVR Control / Hybrid: switching on or to standby no longer reports an error when the receiver confirms late** (seen on a Marantz Cinema 60: `response for command 'PWSTANDBY' timed out after 1000ms`, although it went to standby). A receiver confirms switching only after it has finished (e.g. stopped HEOS playback), so the plugin now waits up to 5 seconds. Without a confirmation it asks the receiver for its state and only reports a problem if it didn't switch.
+- Log: a command the device didn't answer in time is one warning without a stack trace, like a refused command.
+
 ## 2.2.2 (2026-12-08)
 
 Same as 2.2.2-beta.1.
