@@ -27,6 +27,15 @@ so a compromised workflow or repository can't publish on its own.
 
    The stage id is shown in the summary of the workflow run on GitHub (Actions).
 
+## Major versions
+
+Breaking changes (e.g. 3.0.0: the old platform name `DenonHeosAudio` is removed) are prepared on their own branch (`3.0`) and published as betas from there:
+
+1. Bring `main` into the branch regularly: `git merge main`.
+2. Betas: `npm version 3.0.0-beta.N` on the branch (with a `## 3.0.0-beta.N` section in `CHANGELOG.md`), then `git push --follow-tags` – published with the npm dist-tag `beta`.
+3. In the meantime, fixes for 2.x are released from `main` as usual.
+4. Release: write a `## 3.0.0` section that combines all betas, merge the branch into `main`, `npm version 3.0.0` on `main`, push, approve. Remove the branch from the `branches` of the CI, compat and malware workflows.
+
 ## Release notes
 
 Before tagging, describe the changes in a `## X.Y.Z` section at the top of `CHANGELOG.md`. `npm version` refuses to run without it,

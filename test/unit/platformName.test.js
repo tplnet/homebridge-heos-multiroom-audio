@@ -3,11 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 
 import register from "../../dist/index.js";
-import {
-  DenonAudioPlatform,
-  LegacyDenonAudioPlatform,
-} from "../../dist/platform.js";
-import { LEGACY_PLATFORM_NAME, PLATFORM_NAME } from "../../dist/settings.js";
+import { DenonAudioPlatform } from "../../dist/platform.js";
+import * as settings from "../../dist/settings.js";
 
 function createPlatform(PlatformClass) {
   const warnings = [];
@@ -43,16 +40,16 @@ function createPlatform(PlatformClass) {
 }
 
 describe("platform name", () => {
-  it("is HeosMultiroomAudio, the name of version 1.x is still registered", () => {
-    assert.equal(PLATFORM_NAME, "HeosMultiroomAudio");
-    assert.equal(LEGACY_PLATFORM_NAME, "DenonHeosAudio");
+  it("is HeosMultiroomAudio, the name of version 1.x (DenonHeosAudio) is no longer registered (3.0.0)", () => {
+    assert.equal(settings.PLATFORM_NAME, "HeosMultiroomAudio");
+    assert.equal(settings.LEGACY_PLATFORM_NAME, undefined);
     const registered = new Map();
     register({
       registerPlatform: (name, constructor) =>
         registered.set(name, constructor),
     });
+    assert.deepEqual([...registered.keys()], ["HeosMultiroomAudio"]);
     assert.equal(registered.get("HeosMultiroomAudio"), DenonAudioPlatform);
-    assert.equal(registered.get("DenonHeosAudio"), LegacyDenonAudioPlatform);
   });
 
   it("the settings forms use the new name", () => {
@@ -72,21 +69,8 @@ describe("platform name", () => {
     assert.deepEqual(warnings, []);
   });
 
-  it("the old name starts too, but asks to change the platform name", () => {
-    const { warnings } = createPlatform(LegacyDenonAudioPlatform);
-    assert.equal(warnings.length, 1);
-    assert.match(
-      warnings[0],
-      /"platform": "DenonHeosAudio" to "platform": "HeosMultiroomAudio"/,
-    );
-    assert.match(warnings[0], /no longer work from version 3\.0\.0/);
-  });
-
-  it("cached accessories are removed under the name they were registered with", () => {
-    for (const [PlatformClass, name] of [
-      [DenonAudioPlatform, "HeosMultiroomAudio"],
-      [LegacyDenonAudioPlatform, "DenonHeosAudio"],
-    ]) {
+  it("cached accessories are removed under the platform name", () => {
+    for (const [PlatformClass, name] of [[DenonAudioPlatform, "HeosMultiroomAudio"]]) {
       const { platform, unregistered } = createPlatform(PlatformClass);
       platform.configureAccessory({
         UUID: "uuid-OLD",
