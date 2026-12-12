@@ -6,6 +6,7 @@ import {
   findValueByMap,
   mapResponse,
   Playing,
+  ResponseTimeoutException,
 } from "./denonClient.js";
 import { ControlMode } from "./controlMode.js";
 
@@ -23,6 +24,8 @@ export class DenonClientAvrControl extends DenonClient {
         COMMAND: "PW",
         PARAMS: "[VALUE]",
         EXP_RES: /^PW(\w+)$/,
+        // a receiver confirms switching on / to standby only after it has (e.g. stopped HEOS playback), which can take more than a second
+        TIMEOUT: 5000,
       },
       VALUES: {
         ON: {
@@ -234,9 +237,23 @@ export class DenonClientAvrControl extends DenonClient {
   }
 
   public async setPower(power: boolean): Promise<boolean> {
-    const response = await this.sendCommand(DenonClientAvrControl.PROTOCOL.POWER, CommandMode.SET, {
-      value: findValueByMap(DenonClientAvrControl.PROTOCOL.POWER.VALUES, power),
-    });
+    let response: string;
+    try {
+      response = await this.sendCommand(DenonClientAvrControl.PROTOCOL.POWER, CommandMode.SET, {
+        value: findValueByMap(DenonClientAvrControl.PROTOCOL.POWER.VALUES, power),
+      });
+    } catch (error) {
+      if (!(error instanceof ResponseTimeoutException)) {
+        throw error;
+      }
+      // no confirmation in time: ask for the state, the receiver has usually switched anyway
+      const state = await this.getPower();
+      if (state !== power) {
+        throw error;
+      }
+      this.debugLog(`No confirmation for switching ${power ? "on" : "to standby"} in time, but the receiver reports it is ${power ? "on" : "in standby"}.`);
+      return state;
+    }
     const mappedValue = mapResponse(DenonClientAvrControl.PROTOCOL.POWER.VALUES, response, "power state");
     return mappedValue;
   }

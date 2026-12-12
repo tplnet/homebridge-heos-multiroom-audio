@@ -385,6 +385,10 @@ export class DenonAudioAccessory {
    * Other errors are logged as errors, as before.
    */
   private logCommandError(action: string, error: unknown) {
+    if (error instanceof ResponseTimeoutException) {
+      this.log.warn(`The device didn't answer in time while ${action} (${error.message.replace(/\.$/, "")}).`);
+      return;
+    }
     if (!(error instanceof CommandFailedException)) {
       this.log.error(`An error occurred while ${action}.`, error);
       return;

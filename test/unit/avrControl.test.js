@@ -45,3 +45,38 @@ describe("DenonClientAvrControl response handling", () => {
     assert.equal(await pending, "30");
   });
 });
+
+describe("AVR Control: switching on / to standby", () => {
+  async function createClient(answers) {
+    const { ResponseTimeoutException } = await import("../../dist/denonClient.js");
+    const client = new DenonClientAvrControl("SERIAL", "Test", "127.0.0.1", 200, 200, () => {});
+    const sent = [];
+    // replaces the socket part: answers per command, "timeout" = no confirmation in time
+    client.send = async (command, _raw, _expected, _passPayload, timeout) => {
+      sent.push([command, timeout]);
+      const answer = answers[command];
+      if (answer === "timeout") {
+        throw new ResponseTimeoutException(command, timeout);
+      }
+      return answer;
+    };
+    return { client, sent };
+  }
+
+  it("waits up to 5 s for the confirmation of switching", async () => {
+    const { client, sent } = await createClient({ PWSTANDBY: "STANDBY" });
+    assert.equal(await client.setPower(false), false);
+    assert.deepEqual(sent, [["PWSTANDBY", 5000]]);
+  });
+
+  it("no confirmation in time, but the receiver is in standby: no error", async () => {
+    const { client, sent } = await createClient({ PWSTANDBY: "timeout", "PW?": "STANDBY" });
+    assert.equal(await client.setPower(false), false);
+    assert.deepEqual(sent.map(([command]) => command), ["PWSTANDBY", "PW?"]);
+  });
+
+  it("no confirmation and the receiver didn't switch: the timeout is reported", async () => {
+    const { client } = await createClient({ PWON: "timeout", "PW?": "STANDBY" });
+    await assert.rejects(client.setPower(true), /timed out/);
+  });
+});
