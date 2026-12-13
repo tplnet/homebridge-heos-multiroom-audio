@@ -49,6 +49,15 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 - Automated in `.github/workflows/compat.yml` (weekly, on dependency changes) and in `publish.yml` (blocks the release). Keep this documented in the README.
 - Dependabot pull requests can be merged when all checks are green.
 
+### Workflow and supply-chain hardening
+- GitHub Actions are pinned to the full commit SHA with the version as comment (`uses: actions/checkout@<sha> # v7.0.1`); Dependabot (`github-actions`, also `.github/actions/*`) keeps them current. Never use a bare tag.
+- Every workflow has a top-level `permissions:` block, read-only (`contents: read`) unless it needs more; jobs that need more ask for it themselves (publish: `contents: write`, `id-token: write`; CodeQL: `security-events: write`).
+- `npm audit signatures` runs next to the CVE check in `compat.yml` and `publish.yml` and is listed under "Checked for this release" (`scripts/release-notes.mjs`).
+- `codeql.yml` (CodeQL, `security-extended`, on main, pull requests and weekly) and `scorecard.yml` (OpenSSF Scorecard, results published) – same files in all projects, badges in the README.
+- Repository settings (done by the maintainer): secret scanning with push protection; tag ruleset `v*` (restrict creation, update, deletion; bypass: repository admin).
+- The README section "Compatibility and security" / "Security" lists these measures.
+- Added 2026-12-13 in `@tplnet/homebridge-tahoma` 3.2.0-beta.3 and in `@tplnet/homebridge-heos-multiroom-audio` (workflows only).
+
 ### Malware scan
 - Dependencies are installed with `npm ci --ignore-scripts` in every workflow (their install scripts never run). Our own packages must not need install scripts.
 - `.github/workflows/malware.yml` (weekly, on dependency changes, on demand) and `publish.yml` (blocks the release) run the composite action `.github/actions/malware-scan`: OSV-Scanner (pinned version, SHA-256 checked) against `package-lock.json` – any known malicious package (OSV `MAL-…`) fails – and ClamAV over the `npm pack` tarball and `node_modules` (signatures cached between runs). The logic is in `scripts/malware-scan.mjs` (`npm run malware`, needs `osv-scanner` and `clamscan` locally).
