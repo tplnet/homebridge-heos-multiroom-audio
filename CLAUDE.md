@@ -85,5 +85,6 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 
 ### Git and security
 - Commit as `tplnet <tplnet@users.noreply.github.com>`; never put the maintainer's real name or e-mail into commits or files.
+- Commit messages describe the change in this repository only – no reference to the other project (e.g. no "as in HEOS" / "ported from TaHoma"), even when the same change is made in both.
 - The default branch is `main` in all projects (TaHoma renamed from `master` on 2026-12-08); it is protected against deletion and force pushes. Security issues: private vulnerability reporting (see `SECURITY.md`).
 - Never commit credentials, tokens or gateway PINs; mask them in logs and issues.
