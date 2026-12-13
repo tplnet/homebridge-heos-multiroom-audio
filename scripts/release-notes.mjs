@@ -75,6 +75,9 @@ if (withChecks) {
     "Unit tests and smoke test with simulated HEOS / AVR Control devices passed",
   );
   checks.push(
+    "Registry signatures and provenance of all dependencies verified (`npm audit signatures`)",
+  );
+  checks.push(
     "No known malicious packages in the dependencies (OSV) and no malware in the package (ClamAV)",
   );
   const matrix = /^\s*node:\s*\[([^\]]+)\]/m.exec(
