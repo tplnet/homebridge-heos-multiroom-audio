@@ -38,8 +38,13 @@ export function describeProbeResult(host: string, port: number, supported: boole
   return supported ? `${host}: ${protocol} available` : `${host}: ${protocol} not available${reason ? ` (${reason})` : ""}`;
 }
 
-function checkProtocolSupportAtPort(host: string, port: number, debugLogCallback?: (message: string, ...parameters: any[]) => void): Promise<boolean> {
-  const CONNECT_TIMEOUT = 5000;
+/** Checks whether the device accepts a connection on the port (exported for tests; connectTimeout in ms). */
+export function checkProtocolSupportAtPort(
+  host: string,
+  port: number,
+  debugLogCallback?: (message: string, ...parameters: any[]) => void,
+  connectTimeout = 5000,
+): Promise<boolean> {
 
   return new Promise((resolve) => {
     let settled = false;
@@ -57,7 +62,7 @@ function checkProtocolSupportAtPort(host: string, port: number, debugLogCallback
     const socket = net.createConnection({ host: host, port: port }, () => finish(true));
     socket.on("error", (error: NodeJS.ErrnoException) => finish(false, error.code === "ECONNREFUSED" ? "connection refused" : (error.code ?? error.message)));
     // Hard upper bound for the connection attempt (covers devices that silently drop the SYN).
-    const timer = setTimeout(() => finish(false, "no answer within 5 s"), CONNECT_TIMEOUT);
+    const timer = setTimeout(() => finish(false, `no answer within ${connectTimeout / 1000} s`), connectTimeout);
   });
 }
 
