@@ -137,7 +137,7 @@ It only talks to your HEOS devices in the local network:
 - Device descriptions are only fetched from the device that answered the search, never from another address it names.
 - The plugin writes no files of its own. Device names, IP addresses and serial numbers are kept only in your Homebridge configuration and the local Homebridge log.
 - The tab *Devices in the network* of the plugin settings searches the network only when you open it; it uses the same search and checks as the plugin.
-- The runtime dependencies (`@homebridge/plugin-ui-utils`, `@xmldom/xmldom`, `async-mutex`, `date-fns`) have no network access (`@homebridge/plugin-ui-utils` only connects the settings page to the Homebridge UI).
+- The runtime dependencies (`@homebridge/plugin-ui-utils`, `@xmldom/xmldom`, `async-mutex`) have no network access (`@homebridge/plugin-ui-utils` only connects the settings page to the Homebridge UI).
 - Only Homebridge itself and the Homebridge UI go online (e.g. to check npm for plugin updates); the plugin doesn't.
 
 ## Documentation

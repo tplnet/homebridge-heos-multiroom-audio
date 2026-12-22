@@ -2,6 +2,23 @@
 
 All notable changes of this project.
 
+## 2.2.4 (2026-12-22)
+
+Same as 2.2.4-beta.5.
+
+### Fixed
+
+- **A connection that died without being closed is noticed** (e.g. after a power cut, when the device lost its Wi-Fi, or after some router restarts). So far the plugin kept such a connection: commands only timed out, changes made on the device itself no longer reached Apple Home, and a new connection was opened only much later. Now the plugin opens a new connection as soon as a command gets no data back at all, and TCP keepalive notices a dead connection also while nothing is sent.
+- **A device that is switched off at the mains: "No Response" instead of errors or a wrong state.** Switching it in the Home app logged an error with stack trace each time, and the tile simply took over the new state (or jumped back to "On"). Now the log shows one warning (*The device is not reachable … the plugin keeps trying*), the tile shows "No Response", and *The device is reachable again* once it is back – no restart needed.
+- **Faster "No Response" and fewer connection attempts while a device is unreachable:** every waiting request of the Home app tried to connect on its own, 5 seconds each, one after the other. Now the waiting requests fail at once after a failed attempt; the next attempt follows after 5 seconds. A connection error lets a waiting command fail at once instead of after the timeout.
+- **AVR Control / Hybrid: changes made on the receiver while the plugin waited for an answer are no longer lost** (e.g. an input or volume change on the receiver while switching on). Apple Home showed the old input or volume until the next query.
+
+### Changed
+
+- One runtime dependency less: the log timestamp no longer needs `date-fns`.
+- More tests (hybrid mode, protocol check, AVR Control commands, the Home app controls, dead connections): line coverage 76 % → 91 %.
+- Tested with Homebridge 2.6.0.
+
 ## 2.2.4-beta.5 (2026-12-22)
 
 ### Fixed

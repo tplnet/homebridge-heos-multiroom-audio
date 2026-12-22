@@ -69,6 +69,8 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 - [x] A device configured with a protocol it doesn't support (e.g. `AVRCONTROL` on a Denon Home 150) starts with the supported protocol and a warning in the log asks to change *Control Protocol*; the other devices still work (2.2.0).
 - [x] A device with an unknown `controlProtocol` value is reported in the log and skipped. The settings form and the plugin's JSON Config only allow the known values, so this is covered by the unit test `test/unit/unknownProtocol.test.js` instead of a manual test.
 - [x] Homebridge starts while one device is unplugged, and that device shows *No Response*; the other devices start normally and keep their ports; after plugging it in the device works again without restart (Denon Home 150, 2.0.1-beta.2). 2.0.1-beta.3: one warning instead of an error at every query (only when the Home app queries the device); after plugging it in the inputs are read without restart (✅ Denon Home 150, 2.0.1-beta.6).
+- [x] A device unplugged while Homebridge is running: the dead connection is dropped after the first unanswered command, one warning *not reachable* and no errors, switching in the Home app shows *No Response* (the very first switch may still be taken over), after plugging it in *reachable again* without restart (✅ Denon Home 150, 2.2.4-beta.4).
+- [x] AVR Control: an input changed with the receiver's remote right after switching on in the Home app reaches the Home app; lines that arrive while a command waits for its answer are handled (✅ Cinema 60, 2.2.4-beta.5).
 
 ## 4. Controls (per device)
 
