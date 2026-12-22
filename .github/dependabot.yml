@@ -10,6 +10,13 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # typescript-eslint supports TypeScript only up to < 6.1; remove once it supports newer majors
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # types must match the oldest supported Node.js (22, see engines in package.json)
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     # also the composite action in .github/actions/ (malware scan)
     directories: ['/', '/.github/actions/*']

@@ -48,6 +48,7 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 - Every change and every release: `npm audit --omit=dev` must report 0 vulnerabilities in the runtime dependencies, and plugins must start with the newest Homebridge release (smoke test against `homebridge@latest`, CI on Node.js 22, 24 and 26).
 - Automated in `.github/workflows/compat.yml` (weekly, on dependency changes) and in `publish.yml` (blocks the release). Keep this documented in the README.
 - Dependabot pull requests can be merged when all checks are green.
+- `.github/dependabot.yml` ignores major updates of `typescript` (until typescript-eslint supports the new major; check its peer range `typescript@">=4.8.4 <x"`) and of `@types/node` (must match the oldest supported Node.js in `engines`; raise it together with `engines`).
 
 ### Workflow and supply-chain hardening
 - GitHub Actions are pinned to the full commit SHA with the version as comment (`uses: actions/checkout@<sha> # v7.0.1`); Dependabot (`github-actions`, also `.github/actions/*`) keeps them current. Never use a bare tag.
