@@ -195,6 +195,9 @@ export class DenonClientAvrControl extends DenonClient {
         if (this.params.all_responses_to_generic) {
           this.genericResponseHandler(response);
         }
+      } else {
+        // not the answer to the waiting command, but an event (e.g. the input changed while switching on)
+        this.genericResponseHandler(response);
       }
     } else {
       this.genericResponseHandler(response);

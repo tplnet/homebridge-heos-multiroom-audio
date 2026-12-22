@@ -2,6 +2,16 @@
 
 All notable changes of this project.
 
+## 2.2.4-beta.4 (2026-12-22)
+
+### Fixed
+
+- **AVR Control / Hybrid: changes made on the receiver while the plugin waited for an answer are no longer lost.** A line from the receiver that wasn't the answer to the waiting command was dropped, e.g. an input or volume change on the receiver while switching on (which waits up to 5 seconds). Apple Home then showed the old input or volume until the next query. Now such lines are handled like any other change event.
+
+### Changed
+
+- More tests (hybrid mode, protocol check, AVR Control commands, the Home app controls): line coverage 76 % → 91 %.
+
 ## 2.2.4-beta.3 (2026-12-22)
 
 ### Fixed
