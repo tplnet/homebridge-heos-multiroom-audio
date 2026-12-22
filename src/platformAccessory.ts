@@ -660,9 +660,17 @@ export class DenonAudioAccessory {
       .catch(async (error) => {
         this.pendingActive = undefined;
         this.logCommandError("setting power status", error);
-        // show the real state again
-        const deviceState = await this.denonClient.getPower().catch(() => !active);
-        this.tvService.updateCharacteristic(this.platform.Characteristic.Active, deviceState);
+        // show the real state again – if the device can't tell it either (unreachable), don't guess the old state:
+        // that made the tile jump back to "On" while the device was switched off at the mains
+        const deviceState = await this.denonClient.getPower().catch(() => undefined);
+        if (deviceState === undefined) {
+          this.tvService.updateCharacteristic(
+            this.platform.Characteristic.Active,
+            new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE),
+          );
+        } else {
+          this.tvService.updateCharacteristic(this.platform.Characteristic.Active, deviceState);
+        }
       })
       .finally(() => {
         this.powerChangeInProgress = false;

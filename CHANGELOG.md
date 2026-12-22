@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 2.2.4-beta.3 (2026-12-22)
+
+### Fixed
+
+- **Switching off a device that is switched off at the mains: the tile no longer jumps back to "On".** When switching failed, the plugin asked the device for its state and, if it didn't answer, showed the previous state again. Now the tile shows "No Response" instead of a guessed state.
+
 ## 2.2.4-beta.2 (2026-12-22)
 
 ### Fixed

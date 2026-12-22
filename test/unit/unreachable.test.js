@@ -143,6 +143,46 @@ describe("device not reachable while switching", () => {
   });
 });
 
+describe("switching off a device that is switched off at the mains", () => {
+  it("does not set the tile back to the old state (\"On\"), the device is marked as not responding", async () => {
+    const { handler, state } = createAccessory();
+    await handler.setupInputs();
+    state.reachable = false;
+    handler.denonClient.setPower = async () => {
+      throw new ConnectionTimeoutException({ host: "192.0.2.10", port: 1255, connect_timeout: 5000 });
+    };
+    const updates = [];
+    const original = handler.tvService.updateCharacteristic.bind(handler.tvService);
+    handler.tvService.updateCharacteristic = (characteristic, value) => {
+      if (characteristic === hap.Characteristic.Active) updates.push(value);
+      return original(characteristic, value);
+    };
+    await handler.setActive(hap.Characteristic.Active.INACTIVE);
+    await handler.powerChange;
+    assert.equal(updates.length, 1);
+    assert.ok(updates[0] instanceof hap.HapStatusError, "no guessed state, but 'No Response'");
+    assert.equal(updates[0].hapStatus, hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+  });
+
+  it("shows the real state if the device answers after a failed switch", async () => {
+    const { handler, state } = createAccessory();
+    await handler.setupInputs();
+    state.reachable = true; // getPower answers "on"
+    handler.denonClient.setPower = async () => {
+      throw new Error("refused");
+    };
+    const updates = [];
+    const original = handler.tvService.updateCharacteristic.bind(handler.tvService);
+    handler.tvService.updateCharacteristic = (characteristic, value) => {
+      if (characteristic === hap.Characteristic.Active) updates.push(value);
+      return original(characteristic, value);
+    };
+    await handler.setActive(hap.Characteristic.Active.INACTIVE);
+    await handler.powerChange;
+    assert.deepEqual(updates, [true]);
+  });
+});
+
 describe("inputs that couldn't be read at startup", () => {
   it("are read again after a delay, without waiting for the Home app", async () => {
     const previous = DenonAudioAccessory.INPUT_RETRY_DELAYS;
