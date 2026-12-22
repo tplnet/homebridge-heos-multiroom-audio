@@ -85,6 +85,12 @@ export interface IDenonClient {
 }
 
 export abstract class DenonClient implements IDenonClient {
+  /**
+   * TCP keepalive: after this idle time (ms) the operating system checks whether the device is still there, so a
+   * connection that died without being closed (power cut, Wi-Fi gone) is noticed and opened again.
+   */
+  static readonly KEEPALIVE_DELAY = 30_000;
+
   public readonly serialNumber: string;
   public readonly name: string;
   public readonly params;
@@ -92,6 +98,8 @@ export abstract class DenonClient implements IDenonClient {
   private socket: net.Socket | undefined;
   private sendMutex;
   private pendingData: string;
+  /** Counts the data events from the device (to see whether anything came back while a command was waiting). */
+  private dataReceived = 0;
   protected responseCallback: ResponseCallback | undefined;
 
   protected debugLogCallback;
@@ -190,11 +198,11 @@ export abstract class DenonClient implements IDenonClient {
       });
 
       // Long-lived handlers, only after we truly have a connection.
+      newSocket.setKeepAlive(true, DenonClient.KEEPALIVE_DELAY);
       newSocket.on("timeout", () => {
         // client-side idle timeout, not a response timeout.
         this.debugLog("Connection timed out (client-side, idle).");
-        this.socket = undefined;
-        newSocket?.destroy();
+        this.dropConnection(newSocket!, new Error("Connection timed out while waiting for a response."));
       });
       newSocket.on("close", () => {
         this.debugLog("Connection has closed.");
@@ -205,8 +213,7 @@ export abstract class DenonClient implements IDenonClient {
       });
       newSocket.on("error", (error) => {
         this.debugLog("Socket error after connect:", error.message);
-        this.socket = undefined;
-        newSocket?.destroy();
+        this.dropConnection(newSocket!, error);
       });
       newSocket.on("data", (data) => this.dataHandler(data));
 
@@ -286,16 +293,35 @@ export abstract class DenonClient implements IDenonClient {
     }
 
     let timer: NodeJS.Timeout | undefined;
+    const dataBefore = this.dataReceived;
     return new Promise<string>((resolve, reject) => {
       this.responseCallback = new ResponseCallback(resolve, reject, rawCommand ?? command, expectedResponse, passPayload);
       timer = setTimeout(() => {
         reject(new ResponseTimeoutException(fullCommand, timeout));
+        if (this.dataReceived === dataBefore) {
+          // Nothing at all came back: the connection is probably dead without having been closed. Open a new one next time.
+          this.debugLog("No data from the device while waiting for the response; the connection is opened again for the next command.");
+          this.dropConnection(socket);
+        }
       }, timeout);
       socket.write(fullCommand + this.params.command_separator);
     }).finally(() => {
       clearTimeout(timer);
       this.responseCallback = undefined;
     });
+  }
+
+  /**
+   * Closes the given connection if it is still the current one; a command waiting for a response fails with the error.
+   */
+  protected dropConnection(socket: net.Socket, error?: Error) {
+    if (this.socket === socket) {
+      this.socket = undefined;
+      if (error) {
+        this.rejectPendingResponse(error);
+      }
+    }
+    socket.destroy();
   }
 
   /**
@@ -309,6 +335,7 @@ export abstract class DenonClient implements IDenonClient {
 
   private dataHandler(incomingData: Buffer | string) {
     // Socket 'data' events are delivered sequentially on the event loop, so no locking is required here.
+    this.dataReceived++;
     const currentData = this.pendingData + incomingData.toString();
     const chunks = currentData.split(this.params.response_separator);
     this.pendingData = chunks.pop() ?? "";
@@ -518,7 +545,6 @@ export class InvalidResponseException extends Error {
 
   private static buildFullMessage(message: string, expectedResponses?: string[], actualResponse?: string): string {
     let fullMessage = message;
-    //let fullMessage = message;
     if (expectedResponses) {
       if (actualResponse) {
         fullMessage += ` (Actual response: ${JSON.stringify(actualResponse)}; Expected responses: ${expectedResponses.join(" | ")})`;

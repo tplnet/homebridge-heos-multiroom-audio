@@ -429,10 +429,6 @@ export class DenonAudioAccessory {
     }
   }
 
-  /**
-   * The device wasn't reachable at startup, so the inputs came from the default list (all hidden). Once it answers,
-   * its inputs are read and shown – only the existing input services are updated, nothing is added to the accessory.
-   */
   /** Reads the inputs again after a delay, until they could be read or all attempts are used. */
   private scheduleInputRetry(attempt: number) {
     const delay = DenonAudioAccessory.INPUT_RETRY_DELAYS[attempt];
@@ -453,6 +449,10 @@ export class DenonAudioAccessory {
     timer.unref?.();
   }
 
+  /**
+   * The device wasn't reachable at startup, so the inputs came from the default list (all hidden). Once it answers,
+   * its inputs are read and shown – only the existing input services are updated, nothing is added to the accessory.
+   */
   private async refreshInputsFromDevice() {
     let deviceInputs: DefaultInput[] | undefined;
     try {

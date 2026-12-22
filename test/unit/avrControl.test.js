@@ -39,7 +39,7 @@ describe("DenonClientAvrControl response handling", () => {
   });
 
   it("resolves a pending command with the matching response", async () => {
-    client.socket = { write: () => {} };
+    client.socket = { write: () => {}, destroy() {} };
     const pending = client.sendUnchecked("MV?", "MV?", /^MV(\d{2})5?$/);
     receive("MV30\r");
     assert.equal(await pending, "30");

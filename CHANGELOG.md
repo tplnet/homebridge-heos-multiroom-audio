@@ -2,6 +2,17 @@
 
 All notable changes of this project.
 
+## 2.2.4-beta.1 (2026-12-22)
+
+### Fixed
+
+- **A connection that died without being closed is noticed** (e.g. after a power cut, when the device lost its Wi-Fi, or after some router restarts). So far the plugin kept such a connection: commands only timed out, changes made on the device itself no longer reached Apple Home, and a new connection was opened only much later. Now the plugin opens a new connection as soon as a command gets no data back at all, and TCP keepalive notices a dead connection also while nothing is sent.
+- A connection error lets the command that is waiting for an answer fail at once instead of only after the timeout.
+
+### Changed
+
+- One runtime dependency less: the log timestamp no longer needs `date-fns`.
+
 ## 2.2.3 (2026-12-13)
 
 Same as 2.2.3-beta.1.
