@@ -385,6 +385,10 @@ export class DenonAudioAccessory {
    * Other errors are logged as errors, as before.
    */
   private logCommandError(action: string, error: unknown) {
+    if (DenonAudioAccessory.isConnectionError(error)) {
+      this.markUnreachable(error as Error, action);
+      return;
+    }
     if (error instanceof ResponseTimeoutException) {
       this.log.warn(`The device didn't answer in time while ${action} (${error.message.replace(/\.$/, "")}).`);
       return;
@@ -651,6 +655,7 @@ export class DenonAudioAccessory {
       .setPower(active)
       .then(() => {
         this.pendingActive = { value: active, until: Date.now() + DenonAudioAccessory.POWER_STATE_SETTLE_TIME };
+        this.markReachable();
       })
       .catch(async (error) => {
         this.pendingActive = undefined;

@@ -2,6 +2,13 @@
 
 All notable changes of this project.
 
+## 2.2.4-beta.2 (2026-12-22)
+
+### Fixed
+
+- **A device that is switched off at the mains no longer fills the log with errors.** Switching it in the Home app logged `An error occurred while setting power status. ConnectionTimeoutException …` each time. Now it is the same single warning as for queries (*The device is not reachable … the plugin keeps trying*), and *The device is reachable again* once switching works again.
+- **Faster "No Response" and fewer connection attempts while a device is unreachable:** every waiting request of the Home app tried to connect on its own, one after the other, 5 seconds each (several requests took half a minute, and a switch command waited behind them). Now, right after a failed attempt, the waiting requests fail at once; the next attempt follows after 5 seconds.
+
 ## 2.2.4-beta.1 (2026-12-22)
 
 ### Fixed

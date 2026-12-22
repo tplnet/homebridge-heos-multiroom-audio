@@ -91,6 +91,14 @@ export abstract class DenonClient implements IDenonClient {
    */
   static readonly KEEPALIVE_DELAY = 30_000;
 
+  /**
+   * After a failed connection attempt, commands fail at once with the same error for this time (ms) instead of each
+   * waiting for its own attempt (several queued requests of the Home app would otherwise take 5 seconds each).
+   */
+  static RECONNECT_PAUSE = 5_000;
+
+  private lastConnectFailure: { error: unknown; at: number } | undefined;
+
   public readonly serialNumber: string;
   public readonly name: string;
   public readonly params;
@@ -139,12 +147,28 @@ export abstract class DenonClient implements IDenonClient {
   protected async connect(): Promise<void> {
     const release = await this.sendMutex.acquire();
     try {
-      if (!this.isConnected()) {
-        await this.connectUnchecked();
-      }
-      return;
+      await this.ensureConnected();
     } finally {
       release();
+    }
+  }
+
+  /** Connects if needed; must be called while holding the send mutex. */
+  private async ensureConnected(): Promise<void> {
+    if (this.isConnected()) {
+      return;
+    }
+    const failure = this.lastConnectFailure;
+    if (failure && Date.now() - failure.at < DenonClient.RECONNECT_PAUSE) {
+      this.debugLog("Not connecting again yet: the last attempt failed just now.");
+      throw failure.error;
+    }
+    try {
+      await this.connectUnchecked();
+      this.lastConnectFailure = undefined;
+    } catch (error) {
+      this.lastConnectFailure = { error, at: Date.now() };
+      throw error;
     }
   }
 
@@ -264,9 +288,7 @@ export abstract class DenonClient implements IDenonClient {
   protected async send(command: string, rawCommand?: string, expectedResponse?: RegExp, passPayload: boolean = false, timeout?: number): Promise<string> {
     const release = await this.sendMutex.acquire();
     try {
-      if (!this.isConnected()) {
-        await this.connectUnchecked();
-      }
+      await this.ensureConnected();
       return await this.sendUnchecked(command, rawCommand, expectedResponse, passPayload, timeout);
     } finally {
       release();

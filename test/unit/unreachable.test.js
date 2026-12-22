@@ -118,6 +118,31 @@ describe("device not reachable (e.g. switched off at the mains)", () => {
   });
 });
 
+describe("device not reachable while switching", () => {
+  it("is one warning, not an error, and reachable again after switching worked", async () => {
+    const { handler, logs, state } = createAccessory();
+    await handler.setupInputs();
+    handler.denonClient.setPower = async () => {
+      if (!state.reachable) {
+        throw new ConnectionTimeoutException({ host: "192.0.2.10", port: 1255, connect_timeout: 5000 });
+      }
+      return true;
+    };
+    for (let i = 0; i < 3; i++) {
+      await handler.setActive(hap.Characteristic.Active.ACTIVE);
+      await handler.powerChange;
+    }
+    assert.equal(logs.error.length, 0);
+    assert.equal(logs.warn.length, 1);
+    assert.match(logs.warn[0], /The device is not reachable/);
+
+    state.reachable = true;
+    await handler.setActive(hap.Characteristic.Active.ACTIVE);
+    await handler.powerChange;
+    assert.ok(logs.info.some((m) => m.endsWith("The device is reachable again.")));
+  });
+});
+
 describe("inputs that couldn't be read at startup", () => {
   it("are read again after a delay, without waiting for the Home app", async () => {
     const previous = DenonAudioAccessory.INPUT_RETRY_DELAYS;

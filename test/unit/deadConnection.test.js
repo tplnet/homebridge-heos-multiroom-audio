@@ -2,12 +2,12 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import * as net from "node:net";
 
-import { DenonClient, ResponseTimeoutException } from "../../dist/denonClient.js";
+import { ConnectionTimeoutException, DenonClient, ResponseTimeoutException } from "../../dist/denonClient.js";
 import { formatTimestamp } from "../../dist/customLogging.js";
 
 // Minimal client for a line based test server: "PING" is answered with "PONG".
 class TestClient extends DenonClient {
-  constructor(port, responseTimeout = 300) {
+  constructor(port, responseTimeout = 300, debugLog = undefined) {
     super("SERIAL", "Test", {
       host: "127.0.0.1",
       port,
@@ -17,7 +17,7 @@ class TestClient extends DenonClient {
       command_separator: "\n",
       response_separator: "\n",
       all_responses_to_generic: false,
-    });
+    }, [], debugLog);
   }
   async subscribeToChangeEvents() {}
   responseRouter(response) {
@@ -122,6 +122,34 @@ describe("connections that died without being closed", () => {
     }
     assert.deepEqual(keepAlive, [true, DenonClient.KEEPALIVE_DELAY]);
     client.dropConnection(client.socket);
+  });
+});
+
+describe("device not reachable", () => {
+  it("queued commands fail at once after a failed attempt; a new attempt follows after a short pause", async () => {
+    // a port nothing listens on
+    const probe = net.createServer();
+    await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+    const freePort = probe.address().port;
+    await new Promise((resolve) => probe.close(resolve));
+
+    const previous = DenonClient.RECONNECT_PAUSE;
+    DenonClient.RECONNECT_PAUSE = 200;
+    const attempts = [];
+    const client = new TestClient(freePort, 300, (message) => {
+      if (message.startsWith("Establishing")) attempts.push(message);
+    });
+    try {
+      const results = await Promise.allSettled([client.ping(), client.ping(), client.ping()]);
+      assert.ok(results.every((result) => result.status === "rejected" && result.reason instanceof ConnectionTimeoutException));
+      assert.equal(attempts.length, 1, "only one connection attempt for three queued commands");
+
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      await assert.rejects(client.ping(), ConnectionTimeoutException);
+      assert.equal(attempts.length, 2, "tried again after the pause");
+    } finally {
+      DenonClient.RECONNECT_PAUSE = previous;
+    }
   });
 });
 
