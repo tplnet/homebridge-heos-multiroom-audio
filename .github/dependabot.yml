@@ -16,3 +16,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    groups:
+      # init, analyze and upload-sarif must run the same version, or the CodeQL run fails
+      codeql-action:
+        patterns: ['github/codeql-action*']
