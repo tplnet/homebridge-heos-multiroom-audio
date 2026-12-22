@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 2.2.4-beta.5 (2026-12-22)
+
+### Fixed
+
+- **A device that was just switched off at the mains is noticed a little earlier**, so the first switch in the Home app already shows "No Response". Queries the Home app had already given up on (it waits only 1.5 seconds) weren't evaluated; when their connection attempt failed a few seconds later, the plugin didn't count that as "not reachable" yet. A late answer likewise marks the device as reachable again.
+
 ## 2.2.4-beta.4 (2026-12-22)
 
 ### Fixed

@@ -605,9 +605,10 @@ export class DenonAudioAccessory {
     this.log.debug(`${operation}. [race id: ${raceStatus.raceId}]`);
 
     let timer: NodeJS.Timeout | undefined;
+    const pending = request(raceStatus);
     try {
       const result = await Promise.race([
-        request(raceStatus),
+        pending,
         new Promise<never>((_resolve, reject) => {
           timer = setTimeout(() => {
             raceStatus.setRaceOver();
@@ -622,6 +623,16 @@ export class DenonAudioAccessory {
         this.markUnreachable(error as Error, `${operation}() [race id: ${raceStatus.raceId}]`);
       } else if (error instanceof PromiseTimeoutException) {
         this.log.debug(`Lost its promise race for ${operation}(). [race id: ${raceStatus.raceId}]`);
+        // HomeKit has given up, but the result still tells whether the device is reachable (e.g. the connection
+        // attempt fails a few seconds later): so the next switch in the Home app already shows "No Response"
+        pending.then(
+          () => this.markReachable(),
+          (lateError) => {
+            if (DenonAudioAccessory.isConnectionError(lateError)) {
+              this.markUnreachable(lateError as Error, `${operation}() after HomeKit gave up [race id: ${raceStatus.raceId}]`);
+            }
+          },
+        );
       } else if (error instanceof ResponseTimeoutException) {
         this.log.debug(`Response timed out for ${operation}(). [race id: ${raceStatus.raceId}]`, error);
       } else {

@@ -216,6 +216,51 @@ describe("switching while the device is known to be unreachable", () => {
   });
 });
 
+describe("a query HomeKit has given up on", () => {
+  it("still marks the device as unreachable when the connection attempt fails later", async () => {
+    const previous = DenonAudioAccessory.CALLBACK_TIMEOUT;
+    DenonAudioAccessory.CALLBACK_TIMEOUT = 20;
+    try {
+      const { handler, logs } = createAccessory();
+      await handler.setupInputs();
+      handler.markReachable();
+      handler.denonClient.getPower = () =>
+        new Promise((_resolve, reject) =>
+          setTimeout(() => reject(new ConnectionTimeoutException({ host: "192.0.2.10", port: 1255, connect_timeout: 5000 })), 60),
+        );
+      await assert.rejects(handler.getActive()); // HomeKit gives up after 20 ms
+      assert.equal(handler.unreachable, false);
+      await tick(80); // the connection attempt fails
+      assert.equal(handler.unreachable, true);
+      assert.equal(logs.warn.length, 1);
+
+      // the next switch therefore answers HomeKit with "No Response"
+      handler.denonClient.setPower = async () => {
+        throw new ConnectionTimeoutException({ host: "192.0.2.10", port: 1255, connect_timeout: 5000 });
+      };
+      await assert.rejects(handler.setActive(hap.Characteristic.Active.INACTIVE), (error) => error instanceof hap.HapStatusError);
+    } finally {
+      DenonAudioAccessory.CALLBACK_TIMEOUT = previous;
+    }
+  });
+
+  it("a late answer marks the device as reachable", async () => {
+    const previous = DenonAudioAccessory.CALLBACK_TIMEOUT;
+    DenonAudioAccessory.CALLBACK_TIMEOUT = 20;
+    try {
+      const { handler } = createAccessory();
+      await handler.setupInputs();
+      handler.unreachable = true;
+      handler.denonClient.getPower = () => new Promise((resolve) => setTimeout(() => resolve(true), 60));
+      await assert.rejects(handler.getActive());
+      await tick(80);
+      assert.equal(handler.unreachable, false);
+    } finally {
+      DenonAudioAccessory.CALLBACK_TIMEOUT = previous;
+    }
+  });
+});
+
 describe("inputs that couldn't be read at startup", () => {
   it("are read again after a delay, without waiting for the Home app", async () => {
     const previous = DenonAudioAccessory.INPUT_RETRY_DELAYS;
