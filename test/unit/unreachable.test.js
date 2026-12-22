@@ -129,7 +129,8 @@ describe("device not reachable while switching", () => {
       return true;
     };
     for (let i = 0; i < 3; i++) {
-      await handler.setActive(hap.Characteristic.Active.ACTIVE);
+      // the first attempt notices it; after that HomeKit gets "No Response" right away
+      await handler.setActive(hap.Characteristic.Active.ACTIVE).catch(() => {});
       await handler.powerChange;
     }
     assert.equal(logs.error.length, 0);
@@ -180,6 +181,38 @@ describe("switching off a device that is switched off at the mains", () => {
     await handler.setActive(hap.Characteristic.Active.INACTIVE);
     await handler.powerChange;
     assert.deepEqual(updates, [true]);
+  });
+});
+
+describe("switching while the device is known to be unreachable", () => {
+  it("answers HomeKit with 'No Response' instead of taking over the new state", async () => {
+    const { handler, logs, state } = createAccessory();
+    await handler.setupInputs();
+    await assert.rejects(handler.getActive()); // the plugin notices that the device is gone
+    handler.denonClient.setPower = async () => {
+      throw new ConnectionTimeoutException({ host: "192.0.2.10", port: 1255, connect_timeout: 5000 });
+    };
+    for (const value of [hap.Characteristic.Active.INACTIVE, hap.Characteristic.Active.ACTIVE]) {
+      await assert.rejects(
+        handler.setActive(value),
+        (error) => error instanceof hap.HapStatusError && error.hapStatus === hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE,
+      );
+    }
+    assert.equal(logs.error.length, 0);
+    assert.equal(logs.warn.length, 1);
+    assert.equal(state.reachable, false);
+  });
+
+  it("switches and reports the device as reachable again once it answers", async () => {
+    const { handler, logs } = createAccessory();
+    await handler.setupInputs();
+    await assert.rejects(handler.getActive());
+    const switched = [];
+    handler.denonClient.setPower = async (power) => (switched.push(power), power);
+    await handler.setActive(hap.Characteristic.Active.ACTIVE);
+    assert.deepEqual(switched, [true]);
+    assert.ok(logs.info.some((m) => m.endsWith("The device is reachable again.")));
+    assert.equal(await handler.getActive(), true, "the new state is shown while the device settles");
   });
 });
 

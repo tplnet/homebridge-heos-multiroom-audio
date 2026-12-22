@@ -6,6 +6,7 @@ All notable changes of this project.
 
 ### Fixed
 
+- **Switching a device that is switched off at the mains: Apple Home shows "No Response".** So far the tile simply took over the new state (on or off), because switching continues in the background and HomeKit got its answer right away. Once the plugin knows the device is unreachable, it now answers HomeKit with the result of the attempt; when the device is back, switching works and the log shows *The device is reachable again*.
 - **AVR Control / Hybrid: changes made on the receiver while the plugin waited for an answer are no longer lost.** A line from the receiver that wasn't the answer to the waiting command was dropped, e.g. an input or volume change on the receiver while switching on (which waits up to 5 seconds). Apple Home then showed the old input or volume until the next query. Now such lines are handled like any other change event.
 
 ### Changed

@@ -645,6 +645,12 @@ export class DenonAudioAccessory {
   async setActive(newValue: CharacteristicValue) {
     this.log.debug(`setActive set to ${newValue}`);
     const active = newValue === this.platform.Characteristic.Active.ACTIVE;
+    if (this.unreachable) {
+      // The device is known to be unreachable (e.g. switched off at the mains): try it, but answer HomeKit with the
+      // result, so the Home app shows "No Response" instead of simply taking over the new state.
+      await this.setActiveWhileUnreachable(active);
+      return;
+    }
     // Report the requested state right away: switching on can take a few seconds (e.g. when the power on favorite is
     // started), and the device reports intermediate states during that time.
     this.pendingActive = { value: active, until: Number.POSITIVE_INFINITY };
@@ -675,6 +681,21 @@ export class DenonAudioAccessory {
       .finally(() => {
         this.powerChangeInProgress = false;
       });
+  }
+
+  private async setActiveWhileUnreachable(active: boolean) {
+    try {
+      await this.withTimeout(this.denonClient.setPower(active), DenonAudioAccessory.CALLBACK_TIMEOUT);
+    } catch (error) {
+      if (error instanceof PromiseTimeoutException) {
+        this.log.debug("Switching while the device is not reachable: no answer in time.");
+      } else {
+        this.logCommandError("setting power status", error);
+      }
+      throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+    }
+    this.pendingActive = { value: active, until: Date.now() + DenonAudioAccessory.POWER_STATE_SETTLE_TIME };
+    this.markReachable();
   }
 
   async setActiveIdentifier(newValue: CharacteristicValue) {
