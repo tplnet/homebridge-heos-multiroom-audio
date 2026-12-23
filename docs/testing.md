@@ -52,7 +52,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 - [x] **Exclude** / **Include again** change *Excluded Devices*; after saving, the device is no longer added / added again (2.2.0-beta.2).
 - [x] Fresh installation: found devices show *not added* and **Set up**; saving works without "Config Validation Failed" (2.2.0-beta.2).
 - [x] German UI language: overview in German; **Search again** repeats the search (2.2.0-beta.2).
-- [ ] New look (3.0.0-beta.1; dark mode checked, phone open): cards with icon, status colour and summary line in the light and dark mode of the Homebridge UI and on a phone; *Edit*, *Exclude*, *Include again*, *Search again* and *Save* work as before. (Checked with example devices in Homebridge UI 5.31.0.)
+- [x] New look (3.0.0-beta.1 to beta.3, light and dark mode, phone): cards with icon, status colour and summary line in the light and dark mode of the Homebridge UI and on a phone; *Edit*, *Exclude*, *Include again*, *Search again* and *Save* work as before. (Checked with example devices in Homebridge UI 5.31.0.)
 - [x] New settings tab (3.0.0-beta.3): the existing configuration is shown completely; changing a device (protocol, volume limit, when switching on, own list of inputs) and saving changes exactly these options in `config.json`; the child bridge (`_bridge`) stays.
 - [x] Settings tab: adding a device by hand; missing or wrong entries are marked and *Save* is disabled until they are complete; *Discard*, *Remove device*.
 - [x] Settings tab: *Exclude device* by serial number (3.0.0-beta.3).

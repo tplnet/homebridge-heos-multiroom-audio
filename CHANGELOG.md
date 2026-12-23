@@ -2,6 +2,14 @@
 
 All notable changes of this project.
 
+## 3.0.0-rc.1 (2026-12-23)
+
+Release candidate: the same as the coming 3.0.0 unless a problem turns up. All changes since 2.2.4 are listed under 3.0.0-beta.1 to beta.3 below. **Before updating from 2.x:** the platform name in `config.json` must be `HeosMultiroomAudio` – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name).
+
+### Fixed
+
+- Plugin settings, IP address of a device: the hint no longer reads as if a fixed address were required. The address can come from DHCP, it only should stay the same (e.g. with a DHCP reservation in the router).
+
 ## 3.0.0-beta.3 (2026-12-23)
 
 ### Changed
