@@ -51,7 +51,7 @@ describe("DenonClientHeosCli response handling", () => {
 
   const attachFakeSocket = () => {
     written = [];
-    client.socket = { write: (data) => written.push(data) };
+    client.socket = { write: (data) => written.push(data), destroy() {} };
   };
   const receive = (data) => client.dataHandler(Buffer.from(data));
   const heos = (obj) => JSON.stringify(obj) + "\r\n";
@@ -130,7 +130,7 @@ describe("DenonClientHeosCli response handling", () => {
 
   it("looks up the player id only once for concurrent requests", async () => {
     written = [];
-    client.socket = { write: (data) => written.push(data) };
+    client.socket = { write: (data) => written.push(data), destroy() {} };
     client.player_id = undefined;
     const first = client.findPlayerId();
     const second = client.findPlayerId();

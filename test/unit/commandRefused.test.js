@@ -25,7 +25,7 @@ describe("command refused by the device: reason", () => {
   it("a 'fail' response carries the reason", async () => {
     const client = new DenonClientHeosCli("SERIAL", "Test", "127.0.0.1", 200, 200, () => {});
     client.player_id = 5;
-    client.socket = { write() {} };
+    client.socket = { write() {}, destroy() {} };
     const pending = client.sendUnchecked("player/get_mute?pid=5", "player/get_mute", /state=(\w+)/);
     client.dataHandler(Buffer.from(JSON.stringify({ heos: { command: "player/get_mute", result: "fail", message: "eid=13&text=Processing previous command" } }) + "\r\n"));
     await assert.rejects(pending, (error) => error instanceof CommandFailedException && error.errorId === 13 && error.errorText === "Processing previous command");

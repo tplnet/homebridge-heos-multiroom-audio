@@ -385,6 +385,10 @@ export class DenonAudioAccessory {
    * Other errors are logged as errors, as before.
    */
   private logCommandError(action: string, error: unknown) {
+    if (DenonAudioAccessory.isConnectionError(error)) {
+      this.markUnreachable(error as Error, action);
+      return;
+    }
     if (error instanceof ResponseTimeoutException) {
       this.log.warn(`The device didn't answer in time while ${action} (${error.message.replace(/\.$/, "")}).`);
       return;
@@ -429,10 +433,6 @@ export class DenonAudioAccessory {
     }
   }
 
-  /**
-   * The device wasn't reachable at startup, so the inputs came from the default list (all hidden). Once it answers,
-   * its inputs are read and shown – only the existing input services are updated, nothing is added to the accessory.
-   */
   /** Reads the inputs again after a delay, until they could be read or all attempts are used. */
   private scheduleInputRetry(attempt: number) {
     const delay = DenonAudioAccessory.INPUT_RETRY_DELAYS[attempt];
@@ -453,6 +453,10 @@ export class DenonAudioAccessory {
     timer.unref?.();
   }
 
+  /**
+   * The device wasn't reachable at startup, so the inputs came from the default list (all hidden). Once it answers,
+   * its inputs are read and shown – only the existing input services are updated, nothing is added to the accessory.
+   */
   private async refreshInputsFromDevice() {
     let deviceInputs: DefaultInput[] | undefined;
     try {
@@ -601,9 +605,10 @@ export class DenonAudioAccessory {
     this.log.debug(`${operation}. [race id: ${raceStatus.raceId}]`);
 
     let timer: NodeJS.Timeout | undefined;
+    const pending = request(raceStatus);
     try {
       const result = await Promise.race([
-        request(raceStatus),
+        pending,
         new Promise<never>((_resolve, reject) => {
           timer = setTimeout(() => {
             raceStatus.setRaceOver();
@@ -618,6 +623,16 @@ export class DenonAudioAccessory {
         this.markUnreachable(error as Error, `${operation}() [race id: ${raceStatus.raceId}]`);
       } else if (error instanceof PromiseTimeoutException) {
         this.log.debug(`Lost its promise race for ${operation}(). [race id: ${raceStatus.raceId}]`);
+        // HomeKit has given up, but the result still tells whether the device is reachable (e.g. the connection
+        // attempt fails a few seconds later): so the next switch in the Home app already shows "No Response"
+        pending.then(
+          () => this.markReachable(),
+          (lateError) => {
+            if (DenonAudioAccessory.isConnectionError(lateError)) {
+              this.markUnreachable(lateError as Error, `${operation}() after HomeKit gave up [race id: ${raceStatus.raceId}]`);
+            }
+          },
+        );
       } else if (error instanceof ResponseTimeoutException) {
         this.log.debug(`Response timed out for ${operation}(). [race id: ${raceStatus.raceId}]`, error);
       } else {
@@ -641,6 +656,12 @@ export class DenonAudioAccessory {
   async setActive(newValue: CharacteristicValue) {
     this.log.debug(`setActive set to ${newValue}`);
     const active = newValue === this.platform.Characteristic.Active.ACTIVE;
+    if (this.unreachable) {
+      // The device is known to be unreachable (e.g. switched off at the mains): try it, but answer HomeKit with the
+      // result, so the Home app shows "No Response" instead of simply taking over the new state.
+      await this.setActiveWhileUnreachable(active);
+      return;
+    }
     // Report the requested state right away: switching on can take a few seconds (e.g. when the power on favorite is
     // started), and the device reports intermediate states during that time.
     this.pendingActive = { value: active, until: Number.POSITIVE_INFINITY };
@@ -651,17 +672,41 @@ export class DenonAudioAccessory {
       .setPower(active)
       .then(() => {
         this.pendingActive = { value: active, until: Date.now() + DenonAudioAccessory.POWER_STATE_SETTLE_TIME };
+        this.markReachable();
       })
       .catch(async (error) => {
         this.pendingActive = undefined;
         this.logCommandError("setting power status", error);
-        // show the real state again
-        const deviceState = await this.denonClient.getPower().catch(() => !active);
-        this.tvService.updateCharacteristic(this.platform.Characteristic.Active, deviceState);
+        // show the real state again – if the device can't tell it either (unreachable), don't guess the old state:
+        // that made the tile jump back to "On" while the device was switched off at the mains
+        const deviceState = await this.denonClient.getPower().catch(() => undefined);
+        if (deviceState === undefined) {
+          this.tvService.updateCharacteristic(
+            this.platform.Characteristic.Active,
+            new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE),
+          );
+        } else {
+          this.tvService.updateCharacteristic(this.platform.Characteristic.Active, deviceState);
+        }
       })
       .finally(() => {
         this.powerChangeInProgress = false;
       });
+  }
+
+  private async setActiveWhileUnreachable(active: boolean) {
+    try {
+      await this.withTimeout(this.denonClient.setPower(active), DenonAudioAccessory.CALLBACK_TIMEOUT);
+    } catch (error) {
+      if (error instanceof PromiseTimeoutException) {
+        this.log.debug("Switching while the device is not reachable: no answer in time.");
+      } else {
+        this.logCommandError("setting power status", error);
+      }
+      throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
+    }
+    this.pendingActive = { value: active, until: Date.now() + DenonAudioAccessory.POWER_STATE_SETTLE_TIME };
+    this.markReachable();
   }
 
   async setActiveIdentifier(newValue: CharacteristicValue) {

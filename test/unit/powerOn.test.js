@@ -40,6 +40,7 @@ describe("HEOS power on", () => {
     written = [];
     let stateIndex = 0;
     client.socket = {
+      destroy() {},
       write: (data) => {
         const command = data.replace("heos://", "").replace("\r\n", "");
         written.push(command);

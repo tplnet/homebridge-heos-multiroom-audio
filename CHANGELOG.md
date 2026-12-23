@@ -9,7 +9,78 @@ All notable changes of this project.
 - **Breaking: the old platform name `DenonHeosAudio` no longer works** (announced in 2.2.3). It was the platform name up to version 1.x and of the original plugin; versions 2.x still accepted it with a warning. A configuration that still uses it is not started anymore: Homebridge logs `No plugin was found for the platform "DenonHeosAudio" in your config.json` and the devices show *No Response*. Change `"platform": "DenonHeosAudio"` to `"platform": "HeosMultiroomAudio"` in *JSON Config* of the main menu – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name). All other settings and the pairing in Apple Home stay the same.
 - Technical: only `HeosMultiroomAudio` is registered (`LegacyDenonAudioPlatform` and `LEGACY_PLATFORM_NAME` removed); the name no longer clashes with the original plugin `homebridge-denon-heos-audio`.
 
-## 2.2.3-beta.1 (unreleased)
+## 2.2.4 (2026-12-22)
+
+Same as 2.2.4-beta.5.
+
+### Fixed
+
+- **A connection that died without being closed is noticed** (e.g. after a power cut, when the device lost its Wi-Fi, or after some router restarts). So far the plugin kept such a connection: commands only timed out, changes made on the device itself no longer reached Apple Home, and a new connection was opened only much later. Now the plugin opens a new connection as soon as a command gets no data back at all, and TCP keepalive notices a dead connection also while nothing is sent.
+- **A device that is switched off at the mains: "No Response" instead of errors or a wrong state.** Switching it in the Home app logged an error with stack trace each time, and the tile simply took over the new state (or jumped back to "On"). Now the log shows one warning (*The device is not reachable … the plugin keeps trying*), the tile shows "No Response", and *The device is reachable again* once it is back – no restart needed.
+- **Faster "No Response" and fewer connection attempts while a device is unreachable:** every waiting request of the Home app tried to connect on its own, 5 seconds each, one after the other. Now the waiting requests fail at once after a failed attempt; the next attempt follows after 5 seconds. A connection error lets a waiting command fail at once instead of after the timeout.
+- **AVR Control / Hybrid: changes made on the receiver while the plugin waited for an answer are no longer lost** (e.g. an input or volume change on the receiver while switching on). Apple Home showed the old input or volume until the next query.
+
+### Changed
+
+- One runtime dependency less: the log timestamp no longer needs `date-fns`.
+- More tests (hybrid mode, protocol check, AVR Control commands, the Home app controls, dead connections): line coverage 76 % → 91 %.
+- Tested with Homebridge 2.6.0.
+
+## 2.2.4-beta.5 (2026-12-22)
+
+### Fixed
+
+- **A device that was just switched off at the mains is noticed a little earlier**, so the first switch in the Home app already shows "No Response". Queries the Home app had already given up on (it waits only 1.5 seconds) weren't evaluated; when their connection attempt failed a few seconds later, the plugin didn't count that as "not reachable" yet. A late answer likewise marks the device as reachable again.
+
+## 2.2.4-beta.4 (2026-12-22)
+
+### Fixed
+
+- **Switching a device that is switched off at the mains: Apple Home shows "No Response".** So far the tile simply took over the new state (on or off), because switching continues in the background and HomeKit got its answer right away. Once the plugin knows the device is unreachable, it now answers HomeKit with the result of the attempt; when the device is back, switching works and the log shows *The device is reachable again*.
+- **AVR Control / Hybrid: changes made on the receiver while the plugin waited for an answer are no longer lost.** A line from the receiver that wasn't the answer to the waiting command was dropped, e.g. an input or volume change on the receiver while switching on (which waits up to 5 seconds). Apple Home then showed the old input or volume until the next query. Now such lines are handled like any other change event.
+
+### Changed
+
+- More tests (hybrid mode, protocol check, AVR Control commands, the Home app controls): line coverage 76 % → 91 %.
+
+## 2.2.4-beta.3 (2026-12-22)
+
+### Fixed
+
+- **Switching off a device that is switched off at the mains: the tile no longer jumps back to "On".** When switching failed, the plugin asked the device for its state and, if it didn't answer, showed the previous state again. Now the tile shows "No Response" instead of a guessed state.
+
+## 2.2.4-beta.2 (2026-12-22)
+
+### Fixed
+
+- **A device that is switched off at the mains no longer fills the log with errors.** Switching it in the Home app logged `An error occurred while setting power status. ConnectionTimeoutException …` each time. Now it is the same single warning as for queries (*The device is not reachable … the plugin keeps trying*), and *The device is reachable again* once switching works again.
+- **Faster "No Response" and fewer connection attempts while a device is unreachable:** every waiting request of the Home app tried to connect on its own, one after the other, 5 seconds each (several requests took half a minute, and a switch command waited behind them). Now, right after a failed attempt, the waiting requests fail at once; the next attempt follows after 5 seconds.
+
+## 2.2.4-beta.1 (2026-12-22)
+
+### Fixed
+
+- **A connection that died without being closed is noticed** (e.g. after a power cut, when the device lost its Wi-Fi, or after some router restarts). So far the plugin kept such a connection: commands only timed out, changes made on the device itself no longer reached Apple Home, and a new connection was opened only much later. Now the plugin opens a new connection as soon as a command gets no data back at all, and TCP keepalive notices a dead connection also while nothing is sent.
+- A connection error lets the command that is waiting for an answer fail at once instead of only after the timeout.
+
+### Changed
+
+- One runtime dependency less: the log timestamp no longer needs `date-fns`.
+
+## 2.2.3 (2026-12-13)
+
+Same as 2.2.3-beta.1.
+
+### Changed
+
+- **Announcement: the old platform name `DenonHeosAudio` no longer works from version 3.0.0.** If the log shows *The platform name "DenonHeosAudio" in config.json is outdated*, change it to `HeosMultiroomAudio` now – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name). The warning in the log says so too.
+
+### Fixed
+
+- **AVR Control / Hybrid: switching on or to standby no longer reports an error when the receiver confirms late** (seen on a Marantz Cinema 60: `response for command 'PWSTANDBY' timed out after 1000ms`, although it went to standby). A receiver confirms switching only after it has finished (e.g. stopped HEOS playback), so the plugin now waits up to 5 seconds. Without a confirmation it asks the receiver for its state and only reports a problem if it didn't switch.
+- Log: a command the device didn't answer in time is one warning without a stack trace, like a refused command.
+
+## 2.2.3-beta.1 (2026-12-12)
 
 ### Changed
 

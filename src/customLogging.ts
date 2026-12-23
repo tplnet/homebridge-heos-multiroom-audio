@@ -1,5 +1,4 @@
 import { Logger, LogLevel } from "homebridge";
-import { format } from "date-fns";
 
 export const logLevelNumeric: Record<LogLevel, number> = {
   [LogLevel.DEBUG]: 1,
@@ -16,6 +15,13 @@ export const logLevelFromString: Record<string, LogLevel> = {
   ["warn"]: LogLevel.WARN,
   ["error"]: LogLevel.ERROR,
 };
+
+/** Timestamp like in the Homebridge log, e.g. "12/22/2026, 6:05:03 AM". */
+export function formatTimestamp(date: Date): string {
+  const hours = date.getHours() % 12 || 12;
+  const pad = (value: number) => value.toString().padStart(2, "0");
+  return `${date.getMonth() + 1}/${date.getDate()}/${date.getFullYear()}, ${hours}:${pad(date.getMinutes())}:${pad(date.getSeconds())} ${date.getHours() < 12 ? "AM" : "PM"}`;
+}
 
 export class ConsoleLogger {
   public readonly prefix: string | undefined;
@@ -39,11 +45,11 @@ export class ConsoleLogger {
       if (this.prefix) {
         const prefix = `\x1b[36m[${this.prefix}]\x1b[39m`;
         fullMessage = this.datetimePrefix
-          ? `[${format(new Date(), "M/d/yyyy, h:mm:ss a")}] ${prefix} ${message}`
+          ? `[${formatTimestamp(new Date())}] ${prefix} ${message}`
           : `${prefix} ${message}`;
       } else {
         fullMessage = this.datetimePrefix
-          ? `[${format(new Date(), "M/d/yyyy, h:mm:ss a")}] ${message}`
+          ? `[${formatTimestamp(new Date())}] ${message}`
           : message;
       }
 

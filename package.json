@@ -2,7 +2,7 @@
   "name": "@tplnet/homebridge-heos-multiroom-audio",
   "displayName": "Homebridge HEOS Multiroom-Audio (tplnet)",
   "type": "module",
-  "version": "2.2.2",
+  "version": "2.2.4",
   "description": "HEOS multiroom audio in Apple Home: Denon and Marantz HEOS speakers, amplifiers and AV receivers (Denon Home, Home Amp, Marantz Cinema, Denon AVR, CEOL). Power, volume, inputs, play/pause, automatic discovery.",
   "author": "tplnet",
   "contributors": [
@@ -89,10 +89,10 @@
     "malware": "node scripts/malware-scan.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "^9.14.0",
-    "@types/eslint__js": "^8.42.3",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.8.6",
-    "eslint": "^9.14.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "homebridge": "^2.5.1",
     "nodemon": "^3.1.7",
     "rimraf": "^6.0.1",
@@ -103,8 +103,7 @@
   "dependencies": {
     "@homebridge/plugin-ui-utils": "^2.3.1",
     "@xmldom/xmldom": "^0.9.12",
-    "async-mutex": "^0.5.0",
-    "date-fns": "^4.1.0"
+    "async-mutex": "^0.5.0"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
