@@ -83,6 +83,7 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 3. `publish.yml` checks tag, CHANGELOG, CVEs, lint, build and Homebridge compatibility, **stages** the package with `npm stage publish` (pre-releases with the dist-tag of their identifier, e.g. `--tag beta` for `X.Y.Z-beta.N`, which the Homebridge UI uses to offer newer betas) and creates the GitHub release: title = version without "v", notes from CHANGELOG plus the "Checked for this release" block and a "Changelog" link, `--generate-notes`, pre-releases marked as such.
 4. The maintainer approves the staged version with his passkey (npmjs.com → Staged Packages, or `npm stage approve <id>`).
 - Never run `npm publish` manually (npm Trusted Publishing is stage-only; a manual publish burns the version number).
+- npm package settings → *Publishing access*: "Require two-factor authentication and disallow tokens" (tplnet, 2026-12-23, both packages). Trusted Publishing (OIDC) keeps working; no access token can publish. New packages get the same setting after their first release.
 - `release-notes.yml` (Actions → Release notes → tag or `all`) refills existing releases from CHANGELOG.
 
 ### Git and security
