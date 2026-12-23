@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.0.0-rc.2 (unreleased)
+
+### Fixed
+
+- Plugin settings, tab *Devices in the network*: the progress line of the search no longer stops after switching to the *Settings* tab and back while the search is running (the search itself continued).
+
 ## 3.0.0-rc.1 (2026-12-23)
 
 Release candidate: the same as the coming 3.0.0 unless a problem turns up. All changes since 2.2.4 are listed under 3.0.0-beta.1 to beta.3 below. **Before updating from 2.x:** the platform name in `config.json` must be `HeosMultiroomAudio` – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name).

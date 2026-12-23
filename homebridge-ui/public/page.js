@@ -6,6 +6,7 @@ import { format, texts } from "./texts.js";
 const MIN_CARDS_WHILE_SEARCHING = 4;
 /** An error appears a moment after leaving a field, so the button that is being clicked doesn't move away. */
 const SHOW_ERRORS_DELAY_MS = 250;
+const PROGRESS_STEP_MS = 200;
 
 const t = texts(await homebridge.i18nCurrentLang());
 const byId = (id) => document.getElementById(id);
@@ -695,11 +696,20 @@ function runAction(action, row) {
   homebridge.toast.info(format(action === "exclude" ? t.toastExclude : t.toastInclude, row));
 }
 
-/** Fills the progress line during the search (null: hides it). It stops shortly before the end until the search is over. */
+let progressTimer;
+
+/**
+ * Fills the progress line during the search (null: hides it). It stops shortly before the end until the search is over.
+ * The width follows the time since the start, not an animation: that would stop in some browsers while the other tab is shown.
+ */
 function showProgress(durationMs) {
+  const line = progressElement.firstElementChild;
+  clearInterval(progressTimer);
+  line.style.width = "0";
   progressElement.classList.toggle("d-none", durationMs === null);
   if (durationMs) {
-    progressElement.firstElementChild.animate([{ width: "0%" }, { width: "95%" }], { duration: durationMs, fill: "forwards" });
+    const start = Date.now();
+    progressTimer = setInterval(() => (line.style.width = `${Math.min(95, ((Date.now() - start) / durationMs) * 95)}%`), PROGRESS_STEP_MS);
   }
 }
 

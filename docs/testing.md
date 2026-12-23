@@ -57,6 +57,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 - [x] Settings tab: adding a device by hand; missing or wrong entries are marked and *Save* is disabled until they are complete; *Discard*, *Remove device*.
 - [x] Settings tab: *Exclude device* by serial number (3.0.0-beta.3).
 - [ ] Settings tab: *Include again*; switching off *Device discovery* hides both parts and keeps the list of excluded devices.
+- [ ] Switching to the *Settings* tab and back while the search is running: the progress line continues (3.0.0-rc.2; it stopped in 3.0.0-rc.1).
 - [x] Homebridge UI log: no errors of the settings page (`[@tplnet/homebridge-heos-multiroom-audio]`) (2.2.0-beta.2).
 
 ## 2. Automatic setup
