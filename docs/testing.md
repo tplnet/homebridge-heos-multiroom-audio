@@ -52,6 +52,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 - [x] **Exclude** / **Include again** change *Excluded Devices*; after saving, the device is no longer added / added again (2.2.0-beta.2).
 - [x] Fresh installation: found devices show *not added* and **Set up**; saving works without "Config Validation Failed" (2.2.0-beta.2).
 - [x] German UI language: overview in German; **Search again** repeats the search (2.2.0-beta.2).
+- [ ] New look (3.0.0-beta.1): cards with icon, status colour and summary line in the light and dark mode of the Homebridge UI and on a phone; *Edit*, *Exclude*, *Include again*, *Search again* and *Save* work as before. (Checked with example devices in Homebridge UI 5.31.0.)
 - [x] Homebridge UI log: no errors of the settings page (`[@tplnet/homebridge-heos-multiroom-audio]`) (2.2.0-beta.2).
 
 ## 2. Automatic setup

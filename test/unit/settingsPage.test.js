@@ -2,7 +2,18 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-import { buildRows, addManualEntry, setExcluded, autoAddEnabled, TEXTS, texts, format } from "../../homebridge-ui/public/overview.js";
+import {
+  buildRows,
+  addManualEntry,
+  setExcluded,
+  autoAddEnabled,
+  summary,
+  deviceKind,
+  protocolLabel,
+  TEXTS,
+  texts,
+  format,
+} from "../../homebridge-ui/public/overview.js";
 
 const found = (serialNumber, name, controlProtocol = "HEOSCLI") => ({ serialNumber, name, controlProtocol, ip: "192.0.2.1", modelName: "Denon Home 150" });
 const manual = (serialNumber, name) => ({ serialNumber, name, ip: "192.0.2.9", controlProtocol: "HYBRID" });
@@ -73,6 +84,7 @@ describe("settings page: texts", () => {
     }
     for (const key of ["manual", "manualNotFound", "auto", "excluded", "notAdded", "unreachable"]) {
       assert.ok(TEXTS.en[`status_${key}`], key);
+      assert.ok(TEXTS.en[`count_${key}`], key);
     }
     for (const key of ["edit", "setup", "exclude", "include"]) {
       assert.ok(TEXTS.en[`action_${key}`], key);
@@ -83,6 +95,45 @@ describe("settings page: texts", () => {
     assert.equal(texts("de-DE"), TEXTS.de);
     assert.equal(texts("fr"), TEXTS.en);
     assert.equal(format("'{name}' ok", { name: "A" }), "'A' ok");
+  });
+});
+
+describe("settings page: summary and cards", () => {
+  const row = (status) => ({ status });
+
+  it("summarizes the devices by status", () => {
+    const rows = [row("auto"), row("excluded"), row("auto"), row("manual"), row("unreachable")];
+    assert.deepEqual(summary(rows, TEXTS.en), { title: "5 devices in the network", details: "2 automatic · 1 manual · 1 excluded · 1 not reachable" });
+    assert.deepEqual(summary([row("notAdded")], TEXTS.de), { title: "1 Gerät im Netzwerk", details: "1 nicht hinzugefügt" });
+  });
+
+  it("doesn't count a manual device that wasn't found as 'in the network'", () => {
+    assert.deepEqual(summary([row("manual"), row("manualNotFound")], TEXTS.en), { title: "1 device in the network", details: "1 manual · 1 not found" });
+    assert.deepEqual(summary([], TEXTS.en), { title: "0 devices in the network", details: "" });
+  });
+
+  it("picks the icon by the model name", () => {
+    for (const model of ["Marantz CINEMA 60", "Denon AVR-X2800H", "Marantz SR6015", "Marantz NR1711", "Marantz AV 10"]) {
+      assert.equal(deviceKind(model), "receiver", model);
+    }
+    for (const model of ["Denon Home Amp", "HEOS Amp", "HEOS Link", "Denon CEOL N12"]) {
+      assert.equal(deviceKind(model), "amp", model);
+    }
+    for (const model of ["Denon Home 150", "Denon Home Sound Bar 550", "HEOS HomeCinema", undefined]) {
+      assert.equal(deviceKind(model), "speaker", String(model));
+    }
+  });
+
+  it("shows readable protocol names", () => {
+    assert.deepEqual(["HEOSCLI", "AVRCONTROL", "HYBRID", undefined].map(protocolLabel), ["HEOS CLI", "AVR Control", "Hybrid", ""]);
+  });
+
+  it("every icon used by a device kind exists in the page", () => {
+    const html = fs.readFileSync(new URL("../../homebridge-ui/public/index.html", import.meta.url), "utf8");
+    for (const kind of ["speaker", "amp", "receiver", "search"]) {
+      assert.ok(html.includes(`id="heos-icon-${kind}"`), kind);
+    }
+    assert.ok(fs.existsSync(new URL("../../homebridge-ui/public/icon.png", import.meta.url)));
   });
 });
 

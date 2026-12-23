@@ -1,69 +1,319 @@
 <style>
-  #heos-overview .table td,
-  #heos-overview .table th {
-    vertical-align: middle;
+  /* Neutral colours are mixed from the text colour, the accent comes from the Homebridge theme (see applyAccent). */
+  #heos-page {
+    --heos-accent: currentColor;
+    --heos-line: color-mix(in srgb, currentColor 15%, transparent);
+    --heos-soft: color-mix(in srgb, currentColor 7%, transparent);
+    --heos-muted: color-mix(in srgb, currentColor 72%, transparent);
+    --heos-selected: #fff;
+    --heos-green: #146c43;
+    --heos-violet: #4a2a93;
+    --heos-orange: #854700;
+    --heos-grey: #495057;
+    --heos-tint: 14%;
+    padding: 2px;
   }
-  #heos-overview .table td:first-child {
-    min-width: 9rem;
+  body.dark-mode #heos-page {
+    --heos-selected: #46464d;
+    --heos-green: #8fe3b4;
+    --heos-violet: #cdbdf5;
+    --heos-orange: #ffc78a;
+    --heos-grey: #d3d6dc;
+    --heos-tint: 18%;
   }
-  #heos-overview .table td.actions div {
+  #heos-page button {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: inherit;
+    cursor: pointer;
+  }
+  #heos-page button:focus-visible {
+    outline: 2px solid var(--heos-accent);
+    outline-offset: 2px;
+  }
+  #heos-page button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  #heos-page .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 1.25rem;
+    border-radius: 12px;
+    background: var(--heos-soft);
+  }
+  #heos-page .tabs button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    line-height: 1.25;
+    background: transparent;
+    opacity: 0.75;
+  }
+  #heos-page .tabs button[aria-selected="true"] {
+    background: var(--heos-selected);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+    font-weight: 600;
+    opacity: 1;
+  }
+  #heos-overview {
+    margin-bottom: 1rem;
+  }
+  #heos-overview .head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 1rem;
+  }
+  #heos-overview .head img {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    /* cuts off the light corners of the icon (visible in dark mode) */
+    clip-path: inset(2px round 10px);
+  }
+  #heos-overview .head > div {
+    flex: 1;
+    min-width: 0;
+  }
+  #heos-overview h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+  #heos-overview h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  #heos-overview .sub {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--heos-muted);
+    overflow-wrap: anywhere;
+  }
+  #heos-overview .address {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+  #heos-overview button.action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-radius: 10px;
+    background: var(--heos-soft);
+    white-space: nowrap;
+  }
+  #heos-overview button.action:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+  #heos-overview button.main {
+    color: var(--heos-accent);
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+    background: transparent;
+  }
+  #heos-overview .progress-line {
+    height: 4px;
+    margin-bottom: 1rem;
+    border-radius: 2px;
+    background: var(--heos-line);
+    overflow: hidden;
+  }
+  #heos-overview .progress-line div {
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--heos-accent);
+  }
+  #heos-overview ul {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  #heos-overview .table .sub {
-    display: block;
-    font-size: 0.8em;
-    opacity: 0.7;
+  #heos-overview li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--heos-line);
+    border-radius: 14px;
+  }
+  body.dark-mode #heos-overview li {
+    background: color-mix(in srgb, currentColor 4%, transparent);
+  }
+  #heos-overview .tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 12px;
+    color: var(--heos-accent);
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  #heos-overview .info {
+    flex: 1;
+    min-width: 0;
+  }
+  #heos-overview .name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    margin-bottom: 2px;
+  }
+  #heos-overview .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--heos-grey);
+    background: color-mix(in srgb, currentColor var(--heos-tint), transparent);
+  }
+  #heos-overview .status::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  #heos-overview .status.auto {
+    color: var(--heos-green);
+  }
+  #heos-overview .status.manual {
+    color: var(--heos-violet);
+  }
+  #heos-overview .status.unreachable,
+  #heos-overview .status.manualNotFound {
+    color: var(--heos-orange);
+  }
+  #heos-overview .actions {
+    display: flex;
+    gap: 8px;
+  }
+  #heos-overview .placeholder-card .tile,
+  #heos-overview .placeholder-card .bar {
+    color: inherit;
+    background: var(--heos-line);
+  }
+  #heos-overview .placeholder-card .bar {
+    height: 11px;
+    margin: 9px 0;
+    border-radius: 6px;
+  }
+  #heos-overview .hint {
+    margin: 1rem 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--heos-muted);
+    background: var(--heos-soft);
+  }
+  @media (max-width: 575px) {
+    #heos-overview #heos-rescan {
+      width: 44px;
+      padding: 0;
+    }
+    #heos-overview #heos-rescan span {
+      display: none;
+    }
+    #heos-overview li {
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+    }
+    #heos-overview .actions {
+      flex: 1 0 100%;
+    }
+    #heos-overview .actions button {
+      flex: 1;
+    }
   }
 </style>
 
-<ul class="nav nav-tabs mb-3" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button id="heos-tab-settings" class="nav-link active" type="button" role="tab" data-text="tabSettings"></button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button id="heos-tab-devices" class="nav-link" type="button" role="tab" data-text="title"></button>
-  </li>
-</ul>
+<!-- icons of the device cards (stroke = text colour) -->
+<svg class="d-none" aria-hidden="true">
+  <defs>
+    <symbol id="heos-icon-speaker" viewBox="0 0 24 24">
+      <rect x="5" y="2.5" width="14" height="19" rx="4" />
+      <circle cx="12" cy="14" r="3.6" />
+      <path d="M12 6.8h.01" />
+    </symbol>
+    <symbol id="heos-icon-amp" viewBox="0 0 24 24">
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <circle cx="16.5" cy="12" r="2.6" />
+      <path d="M6 10h5M6 14h3" />
+    </symbol>
+    <symbol id="heos-icon-receiver" viewBox="0 0 24 24">
+      <rect x="2.5" y="5" width="19" height="13" rx="2" />
+      <path d="M6 21v-3M18 21v-3" />
+      <circle cx="6.8" cy="11.5" r="1.8" />
+      <circle cx="17.2" cy="11.5" r="1.8" />
+      <path d="M11 10h2.4M11 13h2.4" />
+    </symbol>
+    <symbol id="heos-icon-search" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.3 6.2" />
+      <path d="M20 5v6h-6" />
+    </symbol>
+  </defs>
+</svg>
 
-<div id="heos-overview" class="card mb-3 d-none">
-  <div class="card-body">
-    <div class="d-flex align-items-center mb-2">
-      <span class="me-auto"></span>
-      <span id="heos-searching" class="text-muted small me-2 d-none">
-        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-        <span data-text="searching"></span>
-      </span>
-      <button id="heos-rescan" type="button" class="btn btn-sm btn-outline-primary" data-text="rescan" disabled></button>
+<div id="heos-page">
+  <span id="heos-theme" class="primary-text" hidden></span>
+  <div class="tabs" role="tablist">
+    <button id="heos-tab-settings" type="button" role="tab" data-text="tabSettings"></button>
+    <button id="heos-tab-devices" type="button" role="tab" aria-controls="heos-overview" data-text="title"></button>
+  </div>
+
+  <div id="heos-overview" class="d-none" role="tabpanel" aria-labelledby="heos-tab-devices">
+    <div class="head">
+      <img src="icon.png" alt="" />
+      <div>
+        <h2 id="heos-title" aria-live="polite"></h2>
+        <div id="heos-details" class="sub"></div>
+      </div>
+      <button id="heos-rescan" type="button" class="action main" disabled><span data-text="rescan"></span></button>
     </div>
-    <p class="small text-muted" data-text="intro"></p>
+    <div id="heos-progress" class="progress-line d-none" aria-hidden="true"><div></div></div>
     <div id="heos-error" class="alert alert-warning small d-none" role="alert"></div>
-    <div class="table-responsive">
-      <table class="table table-sm mb-0">
-        <thead>
-          <tr>
-            <th data-text="colDevice"></th>
-            <th data-text="colAddress"></th>
-            <th data-text="colProtocol"></th>
-            <th data-text="colStatus"></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="heos-rows"></tbody>
-      </table>
-    </div>
+    <ul id="heos-devices"></ul>
+    <p id="heos-hint" class="hint d-none"></p>
   </div>
 </div>
 
 <script type="module">
-  import { PLATFORM, DEFAULT_NAME, buildRows, addManualEntry, setExcluded, texts, format } from "./overview.js";
+  import { PLATFORM, DEFAULT_NAME, buildRows, addManualEntry, setExcluded, summary, deviceKind, protocolLabel, texts, format } from "./overview.js";
 
   const t = texts(await homebridge.i18nCurrentLang());
   document.querySelectorAll("[data-text]").forEach((element) => (element.textContent = t[element.dataset.text]));
 
-  const rowsElement = document.getElementById("heos-rows");
-  const searchingElement = document.getElementById("heos-searching");
+  const MIN_CARDS_WHILE_SEARCHING = 4;
+  const devicesElement = document.getElementById("heos-devices");
+  const titleElement = document.getElementById("heos-title");
+  const detailsElement = document.getElementById("heos-details");
+  const hintElement = document.getElementById("heos-hint");
+  const progressElement = document.getElementById("heos-progress");
   const rescanButton = document.getElementById("heos-rescan");
   const errorElement = document.getElementById("heos-error");
 
@@ -79,10 +329,11 @@
   /** Settings tab: the schema form. Devices tab: the overview; the search starts when it is opened the first time. */
   function showTab(tab) {
     const devices = tab === "devices";
-    settingsTab.classList.toggle("active", !devices);
-    devicesTab.classList.toggle("active", devices);
+    settingsTab.setAttribute("aria-selected", String(!devices));
+    devicesTab.setAttribute("aria-selected", String(devices));
     overviewElement.classList.toggle("d-none", !devices);
     if (devices) {
+      applyAccent();
       homebridge.hideSchemaForm();
       render();
       if (!scanStarted) {
@@ -102,52 +353,96 @@
     render();
   }
 
-  function cell(text, sub) {
-    const td = document.createElement("td");
-    td.textContent = text ?? "";
-    if (sub) {
-      const span = document.createElement("span");
-      span.className = "sub";
-      span.textContent = sub;
-      td.append(span);
+  /** The Homebridge UI has no CSS variable for its theme colour, only the class "primary-text". Adjusted for readable text. */
+  function applyAccent() {
+    const themeElement = document.getElementById("heos-theme");
+    const mix = document.body.classList.contains("dark-mode") ? "45%, white" : "80%, black";
+    const color = getComputedStyle(themeElement).color;
+    document.getElementById("heos-page").style.setProperty("--heos-accent", `color-mix(in srgb, ${color} ${mix})`);
+  }
+
+  function element(tag, className, text) {
+    const result = document.createElement(tag);
+    result.className = className;
+    result.textContent = text ?? "";
+    return result;
+  }
+
+  function icon(name, size) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const attributes = { width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": 1.7, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" };
+    Object.entries(attributes).forEach(([key, value]) => svg.setAttribute(key, value));
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", `#heos-icon-${name}`);
+    svg.append(use);
+    return svg;
+  }
+
+  const joined = (...parts) => parts.filter(Boolean).join(" · ");
+
+  function deviceCard(row) {
+    const card = document.createElement("li");
+    const tile = element("div", "tile");
+    tile.append(icon(deviceKind(row.modelName), 26));
+    const name = element("div", "name");
+    name.append(element("h3", "", row.name), element("span", `status ${row.status}`, t[`status_${row.status}`]));
+    const info = element("div", "info");
+    info.append(name, element("div", "sub", joined(row.modelName, protocolLabel(row.controlProtocol))), element("div", "sub address", joined(row.ip, row.serialNumber)));
+    card.append(tile, info);
+    if (row.actions.length > 0) {
+      const actions = element("div", "actions");
+      for (const action of row.actions) {
+        const main = action === "edit" || action === "setup";
+        const button = element("button", main ? "action main" : "action", t[`action_${action}`]);
+        button.type = "button";
+        button.setAttribute("aria-label", `${button.textContent}: ${row.name}`);
+        button.addEventListener("click", () => runAction(action, row));
+        // the main action comes last (right)
+        actions[main ? "append" : "prepend"](button);
+      }
+      card.append(actions);
     }
-    return td;
+    return card;
+  }
+
+  function placeholderCard() {
+    const card = element("li", "placeholder-card");
+    card.setAttribute("aria-hidden", "true");
+    const info = element("div", "info");
+    for (const width of [130, 210, 180]) {
+      const bar = element("div", "bar");
+      bar.style.width = `${width}px`;
+      info.append(bar);
+    }
+    card.append(element("div", "tile"), info);
+    return card;
   }
 
   function render() {
     const rows = buildRows(platformConfig(), discovered, scanFinished);
-    rowsElement.replaceChildren();
-    if (rows.length === 0) {
-      const tr = document.createElement("tr");
-      const td = cell(scanFinished ? t.noDevices : "");
-      td.className = "text-muted";
-      td.colSpan = 5;
-      tr.append(td);
-      rowsElement.append(tr);
-      return;
+    const cards = rows.map(deviceCard);
+    if (scanFinished) {
+      const { title, details } = summary(rows, t);
+      titleElement.textContent = title;
+      detailsElement.textContent = rows.length > 0 ? details : t.noDevices;
+    } else {
+      titleElement.textContent = t.searching;
+      detailsElement.textContent = format(discovered.length === 1 ? t.foundSoFarOne : t.foundSoFarMany, { count: discovered.length });
+      do {
+        cards.push(placeholderCard());
+      } while (cards.length < MIN_CARDS_WHILE_SEARCHING);
     }
-    for (const row of rows) {
-      const tr = document.createElement("tr");
-      tr.append(
-        cell(row.name, row.modelName),
-        cell(row.ip, row.serialNumber),
-        cell(row.controlProtocol),
-        cell(t[`status_${row.status}`]),
-      );
-      const actions = document.createElement("div");
-      for (const action of row.actions) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = action === "edit" || action === "setup" ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline-secondary";
-        button.textContent = t[`action_${action}`];
-        button.addEventListener("click", () => runAction(action, row));
-        actions.append(button);
-      }
-      const actionsCell = document.createElement("td");
-      actionsCell.className = "actions";
-      actionsCell.append(actions);
-      tr.append(actionsCell);
-      rowsElement.append(tr);
+    devicesElement.replaceChildren(...cards);
+    const actions = new Set(rows.flatMap((row) => row.actions));
+    hintElement.textContent = actions.has("setup") ? t.hintSetup : t.hintEdit;
+    hintElement.classList.toggle("d-none", !actions.has("setup") && !actions.has("edit"));
+  }
+
+  /** Fills the progress line during the search (null: hides it). It stops shortly before the end until the search is over. */
+  function showProgress(durationMs) {
+    progressElement.classList.toggle("d-none", durationMs === null);
+    if (durationMs) {
+      progressElement.firstElementChild.animate([{ width: "0%" }, { width: "95%" }], { duration: durationMs, fill: "forwards" });
     }
   }
 
@@ -171,12 +466,15 @@
     discovered = [];
     scanFinished = false;
     rescanButton.disabled = true;
-    searchingElement.classList.remove("d-none");
     errorElement.classList.add("d-none");
     render();
     try {
       scanId = Date.now();
-      await homebridge.request("/scan", { scanId });
+      const id = scanId;
+      const { durationMs } = await homebridge.request("/scan", { scanId });
+      if (id === scanId && !scanFinished) {
+        showProgress(durationMs);
+      }
     } catch (error) {
       scanDone({ error: error.message ?? String(error) });
     }
@@ -185,7 +483,7 @@
   function scanDone({ error }) {
     scanFinished = true;
     rescanButton.disabled = false;
-    searchingElement.classList.add("d-none");
+    showProgress(null);
     if (error) {
       errorElement.textContent = format(t.searchFailed, { error });
       errorElement.classList.remove("d-none");
@@ -208,6 +506,8 @@
     pluginConfig = data;
     render();
   });
+  rescanButton.prepend(icon("search", 18));
+  rescanButton.setAttribute("aria-label", t.rescan);
   rescanButton.addEventListener("click", scan);
   settingsTab.addEventListener("click", () => showTab("settings"));
   devicesTab.addEventListener("click", () => showTab("devices"));

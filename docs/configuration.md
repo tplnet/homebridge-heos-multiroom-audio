@@ -67,15 +67,15 @@ Devices that you configure manually are **never** touched by the automatic setup
 
 ### Device overview in the plugin settings
 
-The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Settings** (the settings form, opened first) and **Devices in the network**. When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and lists every device with its IP address, serial number, control protocol and status. The list fills while the search runs; *Search again* repeats it.
+The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Settings** (the settings form, opened first) and **Devices in the network**. When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and shows a card for every device with its model, control protocol, IP address, serial number and status. The list fills while the search runs; the line above it counts the devices by status. *Search again* repeats the search.
 
 | Status | Meaning | Buttons |
 | --- | --- | --- |
-| *added automatically* | found, added by *Add Discovered Devices Automatically* | **Edit**, **Exclude** |
-| *set up manually* | entry under *Devices (manual setup)* (with *not found in the network* if the search didn't find it) | – (change it in the form) |
-| *excluded* | listed under *Excluded Devices* | **Include again**, **Edit** |
-| *not added* | found, but adding automatically is off | **Set up** |
-| *not reachable* | answered the search, but neither HEOS CLI nor AVR Control is reachable | – |
+| *Added automatically* (green) | found, added by *Add Discovered Devices Automatically* | **Edit**, **Exclude** |
+| *Set up manually* (violet) | entry under *Devices (manual setup)* (orange with *not found* if the search didn't find it) | – (change it in the form) |
+| *Excluded* (grey) | listed under *Excluded Devices* | **Include again**, **Edit** |
+| *Not added* (grey) | found, but adding automatically is off | **Set up** |
+| *Not reachable* (orange) | answered the search, but neither HEOS CLI nor AVR Control is reachable | – |
 
 - **Edit** / **Set up** takes the device into *Devices (manual setup)* with its name, serial number, IP address and control protocol and switches to the *Settings* tab. Open the section, change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list.
 - **Exclude** / **Include again** change the *Excluded Devices* list.

@@ -100,7 +100,7 @@ The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have a second tab, *
 
 <img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-form.png" width="600" alt="Plugin settings, tab Settings: name, Device Discovery, Add Discovered Devices Automatically, Excluded Devices, Devices (manual setup)">
 
-<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: example devices with IP address, serial number, protocol, status and the buttons Edit, Exclude and Include again">
+<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: a card per example device with model, protocol, IP address, serial number, coloured status and the buttons Edit, Exclude and Include again">
 
 </details>
 

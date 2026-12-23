@@ -2,12 +2,13 @@
 
 All notable changes of this project.
 
-## 3.0.0-beta.1 (unreleased)
+## 3.0.0-beta.1 (2026-12-23)
 
 ### Changed
 
 - **Breaking: the old platform name `DenonHeosAudio` no longer works** (announced in 2.2.3). It was the platform name up to version 1.x and of the original plugin; versions 2.x still accepted it with a warning. A configuration that still uses it is not started anymore: Homebridge logs `No plugin was found for the platform "DenonHeosAudio" in your config.json` and the devices show *No Response*. Change `"platform": "DenonHeosAudio"` to `"platform": "HeosMultiroomAudio"` in *JSON Config* of the main menu – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name). All other settings and the pairing in Apple Home stay the same.
 - Technical: only `HeosMultiroomAudio` is registered (`LegacyDenonAudioPlatform` and `LEGACY_PLATFORM_NAME` removed); the name no longer clashes with the original plugin `homebridge-denon-heos-audio`.
+- **New look for the plugin settings, tab *Devices in the network*:** one card per device instead of the table, with an icon (speaker, amplifier, receiver) and a coloured status; a summary above the list (e.g. *6 devices in the network – 2 automatic · 2 manual · 1 excluded*); a progress line and placeholders while the search is running. It follows the theme colour and the dark mode of the Homebridge UI and fits on a phone without scrolling sideways. The functions (*Edit*, *Set up*, *Exclude*, *Include again*, *Search again*) are the same.
 
 ## 2.2.4 (2026-12-22)
 
