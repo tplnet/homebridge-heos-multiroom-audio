@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.0.0-beta.2 (2026-12-23)
+
+### Fixed
+
+- Plugin settings, tab *Devices in the network*: the plugin icon no longer has a light edge in the dark mode of the Homebridge UI (the icon now has a transparent background).
+
 ## 3.0.0-beta.1 (2026-12-23)
 
 ### Changed
