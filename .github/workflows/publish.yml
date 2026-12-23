@@ -56,6 +56,8 @@ jobs:
             # They get the npm dist-tag named after their identifier (beta, alpha): the Homebridge UI offers
             # newer betas to users who run a beta only through the dist-tag "beta".
             PRE_ID="${VERSION#*-}"; PRE_ID="${PRE_ID%%.*}"
+            # A release candidate goes to the testers of the betas as well.
+            if [ "$PRE_ID" = "rc" ]; then PRE_ID=beta; fi
             TAG_ARGS="--tag ${PRE_ID}"
           fi
           npm stage publish $TAG_ARGS 2>&1 | tee stage.log
