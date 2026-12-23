@@ -10,10 +10,8 @@ import {
   summary,
   deviceKind,
   protocolLabel,
-  TEXTS,
-  texts,
-  format,
 } from "../../homebridge-ui/public/overview.js";
+import { TEXTS, texts, format } from "../../homebridge-ui/public/texts.js";
 
 const found = (serialNumber, name, controlProtocol = "HEOSCLI") => ({ serialNumber, name, controlProtocol, ip: "192.0.2.1", modelName: "Denon Home 150" });
 const manual = (serialNumber, name) => ({ serialNumber, name, ip: "192.0.2.9", controlProtocol: "HYBRID" });

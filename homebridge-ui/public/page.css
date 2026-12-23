@@ -1,0 +1,621 @@
+/* Styles of the plugin settings page; colours and dark mode follow the Homebridge UI. */
+/* Neutral colours are mixed from the text colour, the accent comes from the Homebridge theme (see applyAccent). */
+#heos-page {
+  --heos-accent: currentColor;
+  --heos-line: color-mix(in srgb, currentColor 15%, transparent);
+  --heos-soft: color-mix(in srgb, currentColor 7%, transparent);
+  --heos-muted: color-mix(in srgb, currentColor 72%, transparent);
+  --heos-selected: #fff;
+  --heos-green: #146c43;
+  --heos-violet: #4a2a93;
+  --heos-orange: #854700;
+  --heos-grey: #495057;
+  --heos-red: #b3261e;
+  --heos-field: #fff;
+  --heos-switch: var(--heos-accent);
+  --heos-tint: 14%;
+  padding: 2px;
+}
+body.dark-mode #heos-page {
+  --heos-selected: #46464d;
+  --heos-green: #8fe3b4;
+  --heos-violet: #cdbdf5;
+  --heos-orange: #ffc78a;
+  --heos-grey: #d3d6dc;
+  --heos-red: #ffb4ab;
+  --heos-field: rgb(0 0 0 / 22%);
+  --heos-tint: 18%;
+}
+#heos-page button {
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+}
+#heos-page button:focus-visible {
+  outline: 2px solid var(--heos-accent);
+  outline-offset: 2px;
+}
+#heos-page button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#heos-page .tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 1.25rem;
+  border-radius: 12px;
+  background: var(--heos-soft);
+}
+#heos-page .tabs button {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  line-height: 1.25;
+  background: transparent;
+  opacity: 0.75;
+}
+#heos-page .tabs button[aria-selected="true"] {
+  background: var(--heos-selected);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  font-weight: 600;
+  opacity: 1;
+}
+#heos-overview,
+#heos-settings {
+  margin-bottom: 1rem;
+}
+#heos-overview .head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 1rem;
+}
+#heos-overview .head img {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+#heos-overview .head > div {
+  flex: 1;
+  min-width: 0;
+}
+#heos-page h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  font-weight: 600;
+}
+#heos-page h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#heos-page .sub {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--heos-muted);
+  overflow-wrap: anywhere;
+}
+#heos-page .address {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+#heos-page button.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 10px;
+  background: var(--heos-soft);
+  white-space: nowrap;
+}
+#heos-page button.action:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+#heos-page button.main {
+  color: var(--heos-accent);
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+  background: transparent;
+}
+#heos-overview .progress-line {
+  height: 4px;
+  margin-bottom: 1rem;
+  border-radius: 2px;
+  background: var(--heos-line);
+  overflow: hidden;
+}
+#heos-overview .progress-line div {
+  width: 0;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--heos-accent);
+}
+#heos-overview ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#heos-overview li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--heos-line);
+  border-radius: 14px;
+}
+body.dark-mode #heos-overview li {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+#heos-page .tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--heos-accent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+#heos-page .info {
+  flex: 1;
+  min-width: 0;
+}
+#heos-page .name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin-bottom: 2px;
+}
+#heos-page .status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--heos-grey);
+  background: color-mix(in srgb, currentColor var(--heos-tint), transparent);
+}
+#heos-page .status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+}
+#heos-page .status.auto {
+  color: var(--heos-green);
+}
+#heos-overview .status.manual {
+  color: var(--heos-violet);
+}
+#heos-overview .status.unreachable,
+#heos-overview .status.manualNotFound {
+  color: var(--heos-orange);
+}
+#heos-overview .actions {
+  display: flex;
+  gap: 8px;
+}
+#heos-overview .placeholder-card .tile,
+#heos-overview .placeholder-card .bar {
+  color: inherit;
+  background: var(--heos-line);
+}
+#heos-overview .placeholder-card .bar {
+  height: 11px;
+  margin: 9px 0;
+  border-radius: 6px;
+}
+#heos-page .hint {
+  margin: 1rem 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--heos-muted);
+  background: var(--heos-soft);
+}
+@media (max-width: 575px) {
+  #heos-overview #heos-rescan {
+    width: 44px;
+    padding: 0;
+  }
+  #heos-overview #heos-rescan span {
+    display: none;
+  }
+  #heos-overview li {
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+  }
+  #heos-overview .actions {
+    flex: 1 0 100%;
+  }
+  #heos-overview .actions button {
+    flex: 1;
+  }
+}
+
+/* ---------- settings tab ---------- */
+
+#heos-settings section {
+  margin-bottom: 1.5rem;
+}
+#heos-settings .section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+#heos-settings .section-head > div,
+#heos-settings .item > div:first-child,
+#heos-settings .line > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+#heos-settings .help {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--heos-muted);
+}
+#heos-settings .help:empty {
+  display: none;
+}
+#heos-settings .panel {
+  border: 1px solid var(--heos-line);
+  border-radius: 14px;
+}
+body.dark-mode #heos-settings .panel {
+  background: color-mix(in srgb, currentColor 4%, transparent);
+}
+#heos-settings .panel + .panel {
+  margin-top: 10px;
+}
+#heos-settings .panel.open {
+  border-color: color-mix(in srgb, var(--heos-accent) 45%, transparent);
+}
+#heos-settings .panel > * + * {
+  border-top: 1px solid var(--heos-line);
+}
+#heos-settings .item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 14px 16px;
+}
+#heos-settings .item > .tile:first-child {
+  flex: none;
+}
+#heos-settings .line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+#heos-settings .label {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+#heos-settings .line .label {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+#heos-settings h4 {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+/* parts of the device editor */
+#heos-settings .group,
+#heos-settings .group.folds > .body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+#heos-settings .group.folds {
+  gap: 0;
+  padding: 0;
+}
+#heos-settings .group.folds > .body {
+  padding-top: 2px;
+}
+#heos-settings button.fold {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+}
+#heos-settings button.fold span:first-child {
+  flex: 1;
+}
+#heos-settings button.fold .help {
+  font-weight: 400;
+}
+#heos-settings button.plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+#heos-settings button.plain:hover,
+#heos-settings button.fold:hover {
+  background: var(--heos-soft);
+}
+#heos-page button.danger {
+  color: var(--heos-red);
+  border-color: currentColor;
+  background: transparent;
+}
+#heos-settings .buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px;
+}
+#heos-settings .buttons.end {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+/* controls */
+#heos-settings .fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#heos-settings .field,
+#heos-settings .in-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+#heos-settings .field {
+  flex: 1 1 200px;
+}
+#heos-settings .field.wide {
+  flex-basis: 100%;
+}
+#heos-settings .field .help {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+#heos-settings input[type="text"],
+#heos-settings select {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 10px;
+  background-color: var(--heos-field);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+#heos-settings select option {
+  color: #000;
+}
+#heos-settings .item > input[type="text"],
+#heos-settings .item > select {
+  width: 260px;
+  max-width: 50%;
+  flex: none;
+}
+#heos-settings input:focus-visible,
+#heos-settings select:focus-visible,
+#heos-settings .segments label:has(:focus-visible) {
+  outline: 2px solid var(--heos-accent);
+  outline-offset: 1px;
+}
+#heos-settings input[aria-invalid="true"] {
+  border: 2px solid var(--heos-red);
+}
+#heos-page .error {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--heos-red);
+}
+#heos-page .error:empty {
+  display: none;
+}
+#heos-settings input[role="switch"] {
+  appearance: none;
+  color: inherit;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: none;
+  margin: 7px 0;
+  border: 0;
+  border-radius: 15px;
+  background: color-mix(in srgb, currentColor 38%, transparent);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+#heos-settings input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  transition: transform 0.15s;
+}
+#heos-settings input[role="switch"]:checked {
+  background: var(--heos-switch);
+}
+#heos-settings input[role="switch"]:checked::after {
+  transform: translateX(22px);
+}
+#heos-settings .segments {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--heos-soft);
+}
+#heos-settings .segments label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+#heos-settings .segments label:has(:checked) {
+  background: var(--heos-selected);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  font-weight: 600;
+}
+#heos-settings .segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+#heos-settings .stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 10px;
+  background: var(--heos-field);
+}
+#heos-settings .stepper button {
+  width: 44px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 1.25rem;
+}
+#heos-settings .stepper input[type="text"] {
+  width: 40px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: center;
+}
+#heos-settings .stepper .unit {
+  font-size: 0.9375rem;
+}
+
+/* own list of inputs */
+#heos-settings .input-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+#heos-settings .input-entry .field {
+  flex: 1 1 0;
+}
+#heos-settings .input-entry .in-list {
+  flex: none;
+}
+#heos-settings .input-entry button {
+  margin-top: 24px;
+}
+
+#heos-invalid {
+  margin: 0 0 1rem;
+  padding: 12px 14px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+}
+
+@media (max-width: 575px) {
+  #heos-settings .section-head button {
+    width: 44px;
+    flex: none;
+    padding: 0;
+  }
+  #heos-settings .section-head button span {
+    display: none;
+  }
+  #heos-settings .item.stacks {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #heos-settings .item.stacks > input[type="text"] {
+    width: 100%;
+    max-width: none;
+  }
+  #heos-settings .input-entry {
+    flex-wrap: wrap;
+    padding: 12px;
+    border: 1px solid var(--heos-line);
+    border-radius: 12px;
+  }
+  #heos-settings .input-entry .field {
+    flex: 1 1 40%;
+  }
+  #heos-settings .input-entry .in-list {
+    flex: 1 1 60%;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  #heos-settings .input-entry button {
+    margin-top: 0;
+  }
+}

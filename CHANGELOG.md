@@ -2,6 +2,20 @@
 
 All notable changes of this project.
 
+## 3.0.0-beta.3 (2026-12-23)
+
+### Changed
+
+- **New *Settings* tab of the plugin settings**, in the same style as the devices tab, instead of the generic form of the Homebridge UI:
+  - switches and short explanations; one card per manually configured device that opens for editing; *Volume*, *When switching on*, *Inputs* and *Troubleshooting* fold and show their current value,
+  - *When switching on* is a choice between *Favorite*, *Quick Select* and *Nothing* (so far two numbers with 0 = off), *Inputs* between *Read from the device* and *Own list*,
+  - missing or wrong entries are marked at the field, and *Save* is disabled until every device is complete,
+  - *Exclude device* and *Include again* for the excluded devices, with their names once the devices tab has been opened,
+  - no empty device or input entries anymore; existing ones are left out with the next change.
+- The options in `config.json` are the same, existing configurations keep working.
+- *Edit* / *Set up* on the devices tab opens the device right away on the settings tab.
+- Switching off *Device discovery* keeps the list of excluded devices (it was removed from the configuration so far).
+
 ## 3.0.0-beta.2 (2026-12-23)
 
 ### Fixed

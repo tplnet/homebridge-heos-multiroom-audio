@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-The settings form of the Homebridge UI covers everything described here (in English and German). This page explains the control protocols and the setup, and is the reference for all options and for editing `config.json` directly.
+The plugin settings in the Homebridge UI cover everything described here (in English and German). This page explains the control protocols and the setup, and is the reference for all options and for editing `config.json` directly.
 
 - [Choosing a control protocol](#choosing-a-control-protocol)
 - [Setup](#setup)
@@ -67,19 +67,30 @@ Devices that you configure manually are **never** touched by the automatic setup
 
 ### Device overview in the plugin settings
 
-The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Settings** (the settings form, opened first) and **Devices in the network**. When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and shows a card for every device with its model, control protocol, IP address, serial number and status. The list fills while the search runs; the line above it counts the devices by status. *Search again* repeats the search.
+The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Settings** (opened first, see [Settings tab](#settings-tab)) and **Devices in the network**. When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and shows a card for every device with its model, control protocol, IP address, serial number and status. The list fills while the search runs; the line above it counts the devices by status. *Search again* repeats the search.
 
 | Status | Meaning | Buttons |
 | --- | --- | --- |
 | *Added automatically* (green) | found, added by *Add Discovered Devices Automatically* | **Edit**, **Exclude** |
-| *Set up manually* (violet) | entry under *Devices (manual setup)* (orange with *not found* if the search didn't find it) | – (change it in the form) |
+| *Set up manually* (violet) | entry under *Devices set up manually* (orange with *not found* if the search didn't find it) | – (change it on the *Settings* tab) |
 | *Excluded* (grey) | listed under *Excluded Devices* | **Include again**, **Edit** |
 | *Not added* (grey) | found, but adding automatically is off | **Set up** |
 | *Not reachable* (orange) | answered the search, but neither HEOS CLI nor AVR Control is reachable | – |
 
-- **Edit** / **Set up** takes the device into *Devices (manual setup)* with its name, serial number, IP address and control protocol and switches to the *Settings* tab. Open the section, change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list.
+- **Edit** / **Set up** takes the device into *Devices set up manually* with its name, serial number, IP address and control protocol and opens it on the *Settings* tab. Change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list.
 - **Exclude** / **Include again** change the *Excluded Devices* list.
 - Nothing is changed before you click **Save**.
+
+### Settings tab
+
+- **General:** name of the plugin in the log, *Device discovery* and *Add discovered devices automatically* (shown while the discovery is on).
+- **Devices set up manually:** one card per device. **Edit** opens it: name, IP address, serial number and control protocol, below that *Volume*, *When switching on*, *Inputs* and *Troubleshooting*, which fold and show their current value. **Add device** adds an empty entry – easier with **Edit** or **Set up** on the devices tab, which fill in everything.
+- **Excluded devices** (shown while devices are added automatically): **Include again** removes a device from the list, **Exclude device** adds one by its serial number, e.g. a device that is switched off right now. The names of the devices are shown once the devices tab has been opened.
+- **Troubleshooting:** console log and its level.
+
+Missing or wrong entries are marked at the field. **Save** is only possible when every device is complete.
+
+<img src="images/settings-device.png" width="600" alt="Plugin settings, a device being edited: name, IP address, serial number, control protocol, volume limit and the folded parts When switching on, Inputs and Troubleshooting">
 
 ### Step 1: Find your devices
 
@@ -105,7 +116,7 @@ With automatic setup the current address is picked up at every Homebridge start;
 
 ### Step 3a: Automatic setup
 
-Enable **Add Discovered Devices Automatically** in the plugin settings (or set `"autoAddDiscoveredDevices": true`) and restart Homebridge. The option is only shown while **Device Discovery** is on, and **Excluded Devices** only while both are on: adding devices automatically needs the discovery. If you switch off Device Discovery and save, the Homebridge UI removes both settings from the configuration, including the list of excluded devices. Each discovered device is added with:
+Enable **Add Discovered Devices Automatically** in the plugin settings (or set `"autoAddDiscoveredDevices": true`) and restart Homebridge. The option is only shown while **Device Discovery** is on, and **Excluded Devices** only while both are on: adding devices automatically needs the discovery. If you switch off Device Discovery, adding automatically is switched off as well; the list of excluded devices is kept. Each discovered device is added with:
 
 - the **name** from the HEOS app (e.g. *Patio Music*),
 - the **control protocol** `HYBRID` if the device supports both protocols, otherwise `HEOSCLI`,
@@ -114,13 +125,13 @@ Enable **Add Discovered Devices Automatically** in the plugin settings (or set `
 
 The log confirms every device: `Automatically adding discovered device 'Patio Music' (HYBRID, 192.168.1.149).`
 
-To leave out a device, add its serial number to **Excluded Devices** (`excludedSerialNumbers`).
+To leave out a device, use **Exclude** on the devices tab, or **Exclude device** on the settings tab (`excludedSerialNumbers`).
 
 Discovery keeps running in the background and searches for HEOS devices every 2 minutes, so a device that is switched on later is added with the next search. If the discovery fails (for example after a network change), it restarts automatically after 1 to 30 minutes.
 
 ### Step 3b: Manual setup
 
-Use **Set up** or **Edit** in the [device overview](#device-overview-in-the-plugin-settings), the settings form in the Homebridge UI, or edit `config.json`:
+Use **Set up** or **Edit** in the [device overview](#device-overview-in-the-plugin-settings), **Add device** on the [settings tab](#settings-tab), or edit `config.json`:
 
 ```json
 {
@@ -173,7 +184,7 @@ See [Apple Home](apple-home.md).
 | `devices[].volumeStepSize` | no | `2` | 1–10. Volume change per press of the volume buttons in the Remote. |
 | `devices[].powerOnFavorite` | no | `1` | HEOS CLI and Hybrid: HEOS favorite that is started when the device is switched on but has nothing to resume (position in the favorite list of the HEOS app, *Music → Favorites*: 1 = first, up to 200; 0 = disabled). The favorite must exist in the HEOS app. Also used for automatically added devices. Not used while `powerOnQuickSelect` is set. |
 | `devices[].powerOnQuickSelect` | no | `0` | HEOS CLI and Hybrid: Quick Select slot of the device (the numbered buttons, e.g. 1–3 on a Denon Home 150, 1–6 on a Denon Home 300) that is started instead of the HEOS favorite when the device has nothing to resume. 0 = use the HEOS favorite. Takes precedence over `powerOnFavorite`. |
-| `devices[].debug` | no | `false` | Debug log of this device: writes all commands and answers (HEOS and AVR Control) and what the device reports at startup (protocols, inputs, favorites, Quick Select slots) to the normal log, marked with `[debug]`. The Debug Mode of Homebridge or the child bridge isn't needed. In the settings form under *Troubleshooting*. Switch it off when you are done. See [Debug log](troubleshooting.md#debug-log). |
+| `devices[].debug` | no | `false` | Debug log of this device: writes all commands and answers (HEOS and AVR Control) and what the device reports at startup (protocols, inputs, favorites, Quick Select slots) to the normal log, marked with `[debug]`. The Debug Mode of Homebridge or the child bridge isn't needed. In the plugin settings under *Troubleshooting* of the device. Switch it off when you are done. See [Debug log](troubleshooting.md#debug-log). |
 | `devices[].inputs` | no | `[]` | Inputs to show in the Home app, see [Inputs](#inputs). |
 | `devices[].inputs[].inputID` | yes | | Input ID (depends on the protocol, see below). Entries without input ID or name are ignored. |
 | `devices[].inputs[].name` | yes | | Name shown in the Home app. |
@@ -207,7 +218,7 @@ The input IDs depend on the protocol:
 | HEOS CLI and Hybrid | `tv`, `hdmi_arc_1`, `optical_in_1`, `aux_in_1`, `line_in_1`, `bluray`, `game`, `aux1`, `cable_sat` |
 | AVR Control | `TV`, `BD`, `GAME`, `MPLAY`, `CBL/SAT`, `DVD`, `CD`, `TUNER`, `AUX1`, `NET` |
 
-The settings form in the Homebridge UI suggests all known IDs as you type.
+The plugin settings suggest the known IDs of the protocol as you type (*Inputs* → *Own list*).
 
 Streaming sources (Spotify, TuneIn, AirPlay, …) are recognised and shown as the *current* input, but they can't be selected from the Home app. Start them from the HEOS app, AirPlay or Spotify Connect.
 
@@ -215,14 +226,12 @@ Streaming sources (Spotify, TuneIn, AirPlay, …) are recognised and shown as th
 
 ## Languages
 
-The settings form in the Homebridge UI is available in these languages:
+The plugin settings in the Homebridge UI are available in these languages:
 
-| Language | File |
-| --- | --- |
-| English (default) | `config.schema.json` |
-| German (Deutsch) | `schemas/config.schema.de.json` |
+- English (default)
+- German (Deutsch)
 
-The Homebridge UI shows the German form (and the device overview in German) when its language is set to **Deutsch** (*Settings* → UI language). With the language set to *Automatic* (auto) and in Homebridge UI versions before 5.15, the English form is shown. Log messages and the documentation are in English.
+The German texts are shown when the Homebridge UI is in German (*Settings* → UI language); all other languages show the English ones. Log messages and the documentation are in English.
 
 ## Beta versions
 
@@ -238,7 +247,7 @@ To fix it, change the name once – in the editor for the **whole** `config.json
 
 1. Homebridge UI → **JSON Config** in the main menu (the editor for the whole `config.json`).
 2. Find the block with `"platform": "DenonHeosAudio"` and change only this line to `"platform": "HeosMultiroomAudio"`. Leave everything else as it is, in particular `_bridge` (child bridge).
-3. Save and restart with **Restart HB Service & UI** (Homebridge UI → power icon). The Homebridge UI caches the platform name of a plugin for up to 24 hours – after this restart the plugin's settings form shows your configuration again.
+3. Save and restart with **Restart HB Service & UI** (Homebridge UI → power icon). The Homebridge UI caches the platform name of a plugin for up to 24 hours – after this restart the plugin settings show your configuration again.
 
 All other settings, the child bridge, the ports and the pairing in Apple Home stay the same. You can change the name before or after updating to 3.0.0.
 

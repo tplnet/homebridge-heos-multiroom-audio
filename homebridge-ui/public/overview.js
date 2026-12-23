@@ -2,6 +2,7 @@
  * Logic of the device overview on the plugin settings page (no DOM access, also used by the unit tests).
  * Mirrors the rules of the plugin (src/platform.ts): manual entries win, then excluded, then auto-add.
  */
+import { format } from "./texts.js";
 
 export const PLATFORM = "HeosMultiroomAudio";
 export const DEFAULT_NAME = "HEOS Multiroom-Audio";
@@ -119,78 +120,3 @@ export function setExcluded(config, serial, excluded) {
   }
   return { ...config, excludedSerialNumbers: list };
 }
-
-export const TEXTS = {
-  en: {
-    title: "Devices in the network",
-    tabSettings: "Settings",
-    rescan: "Search again",
-    searching: "Searching …",
-    searchFailed: "The search failed: {error}",
-    foundSoFarOne: "{count} device found so far",
-    foundSoFarMany: "{count} devices found so far",
-    summaryOne: "{count} device in the network",
-    summaryMany: "{count} devices in the network",
-    count_auto: "{count} automatic",
-    count_manual: "{count} manual",
-    count_notAdded: "{count} not added",
-    count_excluded: "{count} excluded",
-    count_unreachable: "{count} not reachable",
-    count_manualNotFound: "{count} not found",
-    hintEdit: "“Edit” takes a device into the settings, for example to change the control protocol. It stays paired in the Home app. Changes are applied with “Save”.",
-    hintSetup: "Adding devices automatically is off. “Set up” takes a device into the settings. Changes are applied with “Save”.",
-    noDevices: "No devices configured or found.",
-    status_manual: "Set up manually",
-    status_manualNotFound: "Set up manually, not found",
-    status_auto: "Added automatically",
-    status_excluded: "Excluded",
-    status_notAdded: "Not added",
-    status_unreachable: "Not reachable",
-    action_edit: "Edit",
-    action_setup: "Set up",
-    action_exclude: "Exclude",
-    action_include: "Include again",
-    toastEdit: "'{name}' was added under Devices (manual setup). Open it there, change the settings and click Save.",
-    toastExclude: "'{name}' will not be added automatically after saving.",
-    toastInclude: "'{name}' was removed from the excluded devices.",
-  },
-  de: {
-    title: "Geräte im Netzwerk",
-    tabSettings: "Einstellungen",
-    rescan: "Neu suchen",
-    searching: "Suche läuft …",
-    searchFailed: "Die Suche ist fehlgeschlagen: {error}",
-    foundSoFarOne: "{count} Gerät bisher gefunden",
-    foundSoFarMany: "{count} Geräte bisher gefunden",
-    summaryOne: "{count} Gerät im Netzwerk",
-    summaryMany: "{count} Geräte im Netzwerk",
-    count_auto: "{count} automatisch",
-    count_manual: "{count} manuell",
-    count_notAdded: "{count} nicht hinzugefügt",
-    count_excluded: "{count} ausgeschlossen",
-    count_unreachable: "{count} nicht erreichbar",
-    count_manualNotFound: "{count} nicht gefunden",
-    hintEdit: "„Bearbeiten“ übernimmt ein Gerät in die Einstellungen, zum Beispiel um das Steuerprotokoll zu ändern. In der Home-App bleibt es erhalten. Änderungen gelten nach „Speichern“.",
-    hintSetup: "Das automatische Hinzufügen ist aus. „Einrichten“ übernimmt ein Gerät in die Einstellungen. Änderungen gelten nach „Speichern“.",
-    noDevices: "Keine Geräte konfiguriert oder gefunden.",
-    status_manual: "Manuell eingerichtet",
-    status_manualNotFound: "Manuell eingerichtet, nicht gefunden",
-    status_auto: "Automatisch hinzugefügt",
-    status_excluded: "Ausgeschlossen",
-    status_notAdded: "Nicht hinzugefügt",
-    status_unreachable: "Nicht erreichbar",
-    action_edit: "Bearbeiten",
-    action_setup: "Einrichten",
-    action_exclude: "Ausschließen",
-    action_include: "Wieder aufnehmen",
-    toastEdit: "„{name}“ steht jetzt unter „Geräte (manuelle Einrichtung)“. Klappe den Abschnitt auf, ändere die Einstellungen und klicke auf „Speichern“.",
-    toastExclude: "„{name}“ wird nach dem Speichern nicht mehr automatisch hinzugefügt.",
-    toastInclude: "„{name}“ ist nicht mehr ausgeschlossen.",
-  },
-};
-
-export function texts(language) {
-  return TEXTS[String(language ?? "").slice(0, 2)] ?? TEXTS.en;
-}
-
-export const format = (text, values) => text.replace(/\{(\w+)\}/g, (_match, key) => String(values[key] ?? ""));
