@@ -2,7 +2,9 @@
 
 All notable changes of this project.
 
-## 3.0.0-rc.2 (unreleased)
+## 3.0.0-rc.2 (2026-12-24)
+
+Release candidate: the same as 3.0.0-rc.1 except for the fix below.
 
 ### Fixed
 
