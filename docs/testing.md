@@ -53,6 +53,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 - [x] Fresh installation: found devices show *not added* and **Set up**; saving works without "Config Validation Failed" (2.2.0-beta.2).
 - [x] German UI language: overview in German; **Search again** repeats the search (2.2.0-beta.2).
 - [x] New look (3.0.0-beta.1 to beta.3, light and dark mode, phone): cards with icon, status colour and summary line in the light and dark mode of the Homebridge UI and on a phone; *Edit*, *Exclude*, *Include again*, *Search again* and *Save* work as before. (Checked with example devices in Homebridge UI 5.31.0.)
+- [x] Devices tab: **Edit** on a device set up manually opens its existing entry; after a changed IP address, **Use address** and *Save* take the new address into the configuration (3.1.0-beta.1).
 - [x] New settings tab (3.0.0-beta.3): the existing configuration is shown completely; changing a device (protocol, volume limit, when switching on, own list of inputs) and saving changes exactly these options in `config.json`; the child bridge (`_bridge`) stays.
 - [x] Settings tab: adding a device by hand; missing or wrong entries are marked and *Save* is disabled until they are complete; *Discard*, *Remove device*.
 - [x] Settings tab: *Exclude device* by serial number (3.0.0-beta.3).
@@ -97,7 +98,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 | Input changed on the receiver shows up in Home (Hybrid, 1.5.1-beta.7) | – | – | ☐ | ✅ (1.5.1-beta.7) |
 | Input changed in the HEOS app shows up in Home | – | – | ☐ | ✅ (1.5.1-beta.8) |
 | Streaming source (Spotify / AirPlay) is shown as current input | ☐ | ☐ | ✅ (2.0.0) | ✅ (1.5.1-beta.8) |
-| Changed IP address with *Device Discovery* on: the plugin uses the new address after the next search (within about 2 minutes), note in the log (3.1.0) | ☐ | ☐ | ☐ | ☐ |
+| Changed IP address with *Device Discovery* on: the plugin uses the new address after the next search (within about 2 minutes), note in the log (3.1.0-beta.1) | ✅ | ☐ | ☐ | ☐ |
 | Radio station added by its stream address: shown as *Internet Radio*, no error in the log (3.0.1-beta.1) | ☐ | ☐ | ✅ | ☐ |
 | Remote: play / pause | ✅ | ✅ | ✅ | ✅ |
 | Remote: next / previous track (radio / input: info in the log, 1.5.1-beta.7) | ✅ | ✅ | ✅ | ✅ |
