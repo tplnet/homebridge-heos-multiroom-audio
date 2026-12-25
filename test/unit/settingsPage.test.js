@@ -9,6 +9,7 @@ import {
   autoAddEnabled,
   summary,
   deviceKind,
+  isManual,
   protocolLabel,
 } from "../../homebridge-ui/public/overview.js";
 import { TEXTS, texts, format } from "../../homebridge-ui/public/texts.js";
@@ -33,6 +34,8 @@ describe("settings page: device overview", () => {
     assert.equal(s1.controlProtocol, "HYBRID");
     assert.equal(s1.modelName, "Denon Home 150");
     assert.deepEqual(rows.find((row) => row.serialNumber === "S2").actions, ["edit", "exclude"]);
+    // manual devices can be opened in the settings too, also when they are switched off
+    assert.deepEqual(rows.filter(isManual).map((row) => [row.serialNumber, row.actions]), [["S1", ["edit"]], ["S9", ["edit"]]]);
   });
 
   it("doesn't claim 'not found' while the search is running", () => {

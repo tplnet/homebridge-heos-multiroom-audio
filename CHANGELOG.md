@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## Unreleased
+
+### Added
+
+- **Settings page: *Edit* also for devices set up manually.** On the tab *Devices in the network* it opens the entry of the device on the *Settings* tab, also when the device wasn't found.
+
 ## 3.0.1 (2026-12-25)
 
 ### Fixed

@@ -52,7 +52,7 @@ export function buildRows(config, discovered, scanFinished) {
       ip: entry.ip,
       controlProtocol: entry.controlProtocol,
       status: device || !scanFinished ? "manual" : "manualNotFound",
-      actions: [],
+      actions: ["edit"],
     });
   }
 
@@ -74,6 +74,9 @@ export function buildRows(config, discovered, scanFinished) {
 
   return rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
 }
+
+/** True for a device from the manual configuration. */
+export const isManual = (row) => row.status === "manual" || row.status === "manualNotFound";
 
 /** Statuses in the order of the summary line. Manual devices the search didn't find are not counted as "in the network". */
 const SUMMARY_ORDER = ["auto", "manual", "notAdded", "excluded", "unreachable", "manualNotFound"];

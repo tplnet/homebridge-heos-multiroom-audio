@@ -72,12 +72,12 @@ The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Set
 | Status | Meaning | Buttons |
 | --- | --- | --- |
 | *Added automatically* (green) | found, added by *Add Discovered Devices Automatically* | **Edit**, **Exclude** |
-| *Set up manually* (violet) | entry under *Devices set up manually* (orange with *not found* if the search didn't find it) | – (change it on the *Settings* tab) |
+| *Set up manually* (violet) | entry under *Devices set up manually* (orange with *not found* if the search didn't find it) | **Edit** |
 | *Excluded* (grey) | listed under *Excluded Devices* | **Include again**, **Edit** |
 | *Not added* (grey) | found, but adding automatically is off | **Set up** |
 | *Not reachable* (orange) | answered the search, but neither HEOS CLI nor AVR Control is reachable | – |
 
-- **Edit** / **Set up** takes the device into *Devices set up manually* with its name, serial number, IP address and control protocol and opens it on the *Settings* tab. Change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list.
+- **Edit** / **Set up** takes the device into *Devices set up manually* with its name, serial number, IP address and control protocol and opens it on the *Settings* tab. Change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list. For a device that is already set up manually, **Edit** just opens its entry.
 - **Exclude** / **Include again** change the *Excluded Devices* list.
 - Nothing is changed before you click **Save**.
 

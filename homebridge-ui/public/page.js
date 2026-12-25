@@ -1,5 +1,5 @@
 /** The plugin settings page: settings tab, devices tab and what they share. The rules are in settings.js and overview.js. */
-import { PLATFORM, DEFAULT_NAME, addManualEntry, autoAddEnabled, buildRows, deviceKind, discoveryEnabled, normalizeSerial, protocolLabel, setExcluded, summary } from "./overview.js";
+import { PLATFORM, DEFAULT_NAME, addManualEntry, autoAddEnabled, buildRows, deviceKind, discoveryEnabled, isManual, normalizeSerial, protocolLabel, setExcluded, summary } from "./overview.js";
 import * as rules from "./settings.js";
 import { format, texts } from "./texts.js";
 
@@ -672,22 +672,31 @@ function renderOverview() {
     } while (cards.length < MIN_CARDS_WHILE_SEARCHING);
   }
   byId("heos-devices").replaceChildren(...cards);
-  const actions = new Set(rows.flatMap((row) => row.actions));
+  // devices set up manually are already in the settings, "Edit" only opens them there
+  const actions = new Set(rows.filter((row) => !isManual(row)).flatMap((row) => row.actions));
   const hint = byId("heos-hint");
   hint.textContent = actions.has("setup") ? t.hintSetup : t.hintEdit;
   hint.classList.toggle("d-none", !actions.has("setup") && !actions.has("edit"));
 }
 
+/** The entry of a device on the settings tab. */
+const manualDevice = (serial) => devices.find((device) => normalizeSerial(device.data.serialNumber) === normalizeSerial(serial));
+
 function runAction(action, row) {
   if (action === "edit" || action === "setup") {
-    const device = deviceState({ ...addManualEntry({ devices: [] }, row).devices[0], inputs: [] });
-    devices.push(device);
+    const existing = manualDevice(row.serialNumber);
+    const device = existing ?? deviceState({ ...addManualEntry({ devices: [] }, row).devices[0], inputs: [] });
+    if (!existing) {
+      devices.push(device);
+      configChanged();
+    }
     openDevice(device);
-    configChanged();
     showTab("settings");
     // after the Homebridge UI has adjusted the height of the page
     setTimeout(() => settingsElement.querySelector(`[data-device="${devices.indexOf(device)}"]`)?.scrollIntoView({ block: "start", behavior: "smooth" }), 200);
-    homebridge.toast.success(format(t.toastEdit, row));
+    if (!existing) {
+      homebridge.toast.success(format(t.toastEdit, row));
+    }
     return;
   }
   config = setExcluded(config, row.serialNumber, action === "exclude");
