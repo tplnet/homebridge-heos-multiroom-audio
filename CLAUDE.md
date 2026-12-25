@@ -93,5 +93,6 @@ Notes that concern several projects (a change to port, a new rule, what still ha
 ### Git and security
 - Commit as `tplnet <tplnet@users.noreply.github.com>`; never put the maintainer's real name or e-mail into commits or files – in files and commit messages he is "tplnet" (or "the maintainer"), also in notes like "tplnet's decision".
 - Commit messages describe the change in this repository only – no reference to the other project (e.g. no "as in HEOS" / "ported from TaHoma"), even when the same change is made in both.
+- Commits made with Claude (tplnet's decision 2026-12-25): never a `Claude-Session` link, neither in commits nor in tags or pull requests. `Co-Authored-By: Claude …` only sparingly: on commits with substantial code changes, not on version, documentation or other small commits. Published commits stay as they are. Open: add this rule to the `CLAUDE.md` of the other project.
 - The default branch is `main` in all projects (TaHoma renamed from `master` on 2026-12-08); it is protected against deletion and force pushes. Security issues: private vulnerability reporting (see `SECURITY.md`).
 - Never commit credentials, tokens or gateway PINs; mask them in logs and issues.
