@@ -2,7 +2,7 @@
 
 All notable changes of this project.
 
-## 3.0.1-beta.1 (2026-12-25)
+## 3.0.1 (2026-12-25)
 
 ### Fixed
 
