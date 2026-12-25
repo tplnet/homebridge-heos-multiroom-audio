@@ -9,7 +9,7 @@ on:
     - cron: '17 5 * * 1'
   workflow_dispatch:
   push:
-    branches: [main, '3.0']
+    branches: [main]
     paths: ['package.json', 'package-lock.json', '.github/workflows/compat.yml', 'scripts/smoke-test.mjs']
 
 permissions:

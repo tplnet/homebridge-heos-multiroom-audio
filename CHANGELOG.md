@@ -2,6 +2,25 @@
 
 All notable changes of this project.
 
+## 3.0.0 (2026-12-25)
+
+New plugin settings in the Homebridge UI, and the old platform name `DenonHeosAudio` is removed. The control of the devices is the same as in 2.2.4.
+
+**Before updating, check the platform name:** in *JSON Config* of the main menu the plugin's block must say `"platform": "HeosMultiroomAudio"`. If you have never changed it since version 1.x, it still says `DenonHeosAudio`.
+
+### Changed
+
+- **Breaking: the old platform name `DenonHeosAudio` no longer works** (announced in 2.2.3). It was the name up to version 1.x and of the original plugin; versions 2.x still accepted it with a warning. A configuration that still uses it is not started anymore: Homebridge logs `No plugin was found for the platform "DenonHeosAudio" in your config.json` and the devices show *No Response*. Change only this name to `HeosMultiroomAudio` – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name). All other settings and the pairing in Apple Home stay the same.
+- **New plugin settings, tab *Settings*:** switches with short explanations and one card per manually configured device that opens for editing, instead of the generic form of the Homebridge UI.
+  - *Volume*, *When switching on*, *Inputs* and *Troubleshooting* fold and show their current value.
+  - *When switching on* is a choice between *Favorite*, *Quick Select* and *Nothing* (so far two numbers with 0 = off), *Inputs* between *Read from the device* and *Own list*.
+  - Missing or wrong entries are marked at the field, and *Save* is disabled until every device is complete.
+  - Excluded devices: *Exclude device* by serial number and *Include again*, with the names of the devices once the devices tab has been opened.
+- **New look for the tab *Devices in the network*:** one card per device with an icon and a coloured status, a summary above the list, a progress line while the search is running. *Edit* and *Set up* open the device right away on the settings tab.
+- Both tabs follow the theme colour and the dark mode of the Homebridge UI and fit on a phone, in English and German.
+- The options in `config.json` are the same. Switching off *Device discovery* keeps the list of excluded devices (it was removed from the configuration so far), and empty device or input entries of the old form are left out with the next change.
+- Technical: only `HeosMultiroomAudio` is registered (`LegacyDenonAudioPlatform` and `LEGACY_PLATFORM_NAME` removed); the name no longer clashes with the original plugin `homebridge-denon-heos-audio`. The settings page consists of `page.js`, `settings.js`, `overview.js`, `texts.js` and `page.css` in `homebridge-ui/public`. Tested with Homebridge 2.6.0.
+
 ## 3.0.0-rc.2 (2026-12-24)
 
 Release candidate: the same as 3.0.0-rc.1 except for the fix below.
