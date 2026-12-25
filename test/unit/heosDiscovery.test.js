@@ -117,6 +117,20 @@ describe("HeosDiscovery", () => {
     assert.equal(requests, 1, "the description is fetched only once");
   });
 
+  it("emits a device again when its address changes, also back to the former one", async () => {
+    let path = "/a.xml";
+    respondWith = () => [response(path)];
+    const discovery = createDiscovery({ searchIntervalMs: 20 });
+    const found = [];
+    discovery.on("device", (device) => found.push(new URL(device.location).pathname));
+    await discovery.start();
+    for (path of ["/a.xml", "/b.xml", "/a.xml"]) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    discovery.stop();
+    assert.deepEqual(found, ["/a.xml", "/b.xml", "/a.xml"]);
+  });
+
   it("ignores responses whose location points to another host", async () => {
     requests = 0;
     respondWith = () => [response("/desc.xml").replace("http://127.0.0.1:", "http://127.0.0.2:")];

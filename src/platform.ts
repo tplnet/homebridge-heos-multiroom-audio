@@ -15,7 +15,7 @@ import * as DenonProtocol from "./denonProtocol.js";
 import { isEmptyDeviceEntry, type DeviceConfig } from "./config.js";
 import { buildDiscoveredDeviceConfig } from "./discovery.js";
 import { checkControlProtocol } from "./protocolCheck.js";
-import { DiscoveredHeosDevice, HeosDiscovery } from "./heosDiscovery.js";
+import { DiscoveredHeosDevice, HeosDiscovery, readSerialNumber } from "./heosDiscovery.js";
 import { DeviceOverview, DeviceStatus } from "./deviceOverview.js";
 
 const MINUTE = 60 * 1000;
@@ -44,6 +44,11 @@ export class DenonAudioPlatform implements DynamicPlatformPlugin {
   private readonly ssdpSeenSerialNumbers = new Set<string>();
   // serial numbers of devices set up from the manual configuration or by auto-add
   private readonly activeSerialNumbers = new Set<string>();
+
+  // IP address in use and accessory of the devices that are set up, by serial number (upper case)
+  private readonly addresses = new Map<string, string>();
+  private readonly handlers = new Map<string, DenonAudioAccessory>();
+  private serialNumberAt: (ip: string) => Promise<string | undefined> = readSerialNumber;
 
   // device discovery
   private discoveryFactory: () => HeosDiscovery = () =>
@@ -305,12 +310,17 @@ export class DenonAudioPlatform implements DynamicPlatformPlugin {
   ) {
     // store a copy of the device object in the `accessory.context`
     accessory.context.device = deviceConfig;
+    const key = DenonAudioPlatform.serialKey(deviceConfig.serialNumber);
+    this.addresses.set(key, deviceConfig.ip);
     const setup = this.withCheckedProtocol(deviceConfig, supportedModes)
       .then(async (checkedConfig) => {
-        const handler = this.createAccessoryHandler(accessory, checkedConfig);
+        // the discovery may have found a new address in the meantime
+        const ip = this.addresses.get(key) ?? checkedConfig.ip;
+        const handler = this.createAccessoryHandler(accessory, { ...checkedConfig, ip });
         if (!handler) {
           return;
         }
+        this.handlers.set(key, handler);
         // the inputs are read from the device first, as the services of a published accessory should not change anymore
         await handler
           .setupInputs()
@@ -521,6 +531,7 @@ export class DenonAudioPlatform implements DynamicPlatformPlugin {
 
   async checkDiscoveredDevice(device: DiscoveredHeosDevice) {
     const serial = device.serialNumber;
+    await this.followAddress(device);
     if (this.ssdpSeenSerialNumbers.has(serial)) {
       return;
     }
@@ -565,6 +576,39 @@ export class DenonAudioPlatform implements DynamicPlatformPlugin {
           ?.controlProtocol,
       });
     }
+  }
+
+  private static serialKey(serialNumber: string): string {
+    return String(serialNumber ?? "").trim().toUpperCase();
+  }
+
+  /**
+   * Uses the discovered IP address of a device that is set up, if it can't be found at the known address anymore.
+   * The known address is asked for its serial number: another HEOS device may have taken it over in the meantime,
+   * and a device with two addresses (cable and Wi-Fi) must not switch back and forth.
+   */
+  private async followAddress(device: DiscoveredHeosDevice) {
+    const key = DenonAudioPlatform.serialKey(device.serialNumber);
+    const known = this.addresses.get(key);
+    if (known === undefined || known.trim() === device.ip) {
+      return;
+    }
+    const serialAtKnown = await this.serialNumberAt(known.trim());
+    if (serialAtKnown !== undefined && DenonAudioPlatform.serialKey(serialAtKnown) === key) {
+      this.log.debug(`Device ${device.serialNumber} was found at ${device.ip}, but still answers at ${known}: keeping that address.`);
+      return;
+    }
+    if (this.shuttingDown || this.addresses.get(key) !== known) {
+      return;
+    }
+    this.addresses.set(key, device.ip);
+    const entry = this.deviceOverview.get(device.serialNumber);
+    this.log.info(
+      `The IP address of '${entry?.name ?? device.friendlyName ?? device.serialNumber}' has changed from ${known} to ${device.ip}. The plugin uses the new address.` +
+        (entry?.status === "manual" ? ' To save it, open the plugin settings, tab "Devices in the network".' : ""),
+    );
+    this.deviceOverview.setAddress(device.serialNumber, device.ip);
+    this.handlers.get(key)?.setAddress(device.ip);
   }
 
   private recordDiscovered(

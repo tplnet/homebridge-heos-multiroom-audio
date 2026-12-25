@@ -35,7 +35,16 @@ describe("settings page: device overview", () => {
     assert.equal(s1.modelName, "Denon Home 150");
     assert.deepEqual(rows.find((row) => row.serialNumber === "S2").actions, ["edit", "exclude"]);
     // manual devices can be opened in the settings too, also when they are switched off
-    assert.deepEqual(rows.filter(isManual).map((row) => [row.serialNumber, row.actions]), [["S1", ["edit"]], ["S9", ["edit"]]]);
+    assert.deepEqual(rows.filter(isManual).map((row) => [row.serialNumber, row.actions]), [["S1", ["edit", "useAddress"]], ["S9", ["edit"]]]);
+  });
+
+  it("offers the new address of a manual device only if it differs", () => {
+    const config = { devices: [{ ...manual("S1", "Moved") }, { ...manual("S2", "Same"), ip: " 192.0.2.1 " }] };
+    const [moved, same] = buildRows(config, [found("S1", "A"), found("S2", "B")], true);
+    assert.equal(moved.ip, "192.0.2.9");
+    assert.equal(moved.newIp, "192.0.2.1");
+    assert.equal(same.newIp, undefined);
+    assert.deepEqual(same.actions, ["edit"]);
   });
 
   it("doesn't claim 'not found' while the search is running", () => {
@@ -87,7 +96,7 @@ describe("settings page: texts", () => {
       assert.ok(TEXTS.en[`status_${key}`], key);
       assert.ok(TEXTS.en[`count_${key}`], key);
     }
-    for (const key of ["edit", "setup", "exclude", "include"]) {
+    for (const key of ["edit", "setup", "exclude", "include", "useAddress"]) {
       assert.ok(TEXTS.en[`action_${key}`], key);
     }
   });

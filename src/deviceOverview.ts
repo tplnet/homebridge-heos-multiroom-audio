@@ -56,6 +56,14 @@ export class DeviceOverview {
     this.entries.set(key, { ...device, found: true });
   }
 
+  /** The device has a new IP address. */
+  setAddress(serialNumber: string, ip: string) {
+    const entry = this.get(serialNumber);
+    if (entry) {
+      entry.ip = ip;
+    }
+  }
+
   get(serialNumber: string): OverviewEntry | undefined {
     return this.entries.get(serialNumber.toUpperCase());
   }

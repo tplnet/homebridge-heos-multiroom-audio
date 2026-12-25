@@ -47,7 +47,7 @@ export class DenonAudioAccessory {
   private readonly log: Logger;
 
   private readonly name: string;
-  private readonly ip: string;
+  private ip: string;
   private readonly serialNumber: string;
   private readonly controlMode: DenonProtocol.ControlMode;
   private readonly volumeStepSize: number;
@@ -495,6 +495,13 @@ export class DenonAudioAccessory {
         timer = setTimeout(() => reject(new PromiseTimeoutException(timeout)), timeout);
       }),
     ]).finally(() => clearTimeout(timer));
+  }
+
+  /** The device has a new IP address (found by the device discovery). */
+  setAddress(ip: string) {
+    this.ip = ip;
+    this.denonClient.setHost(ip);
+    void this.fetchMetadataAios();
   }
 
   private async fetchMetadataAios() {

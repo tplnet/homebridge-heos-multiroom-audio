@@ -79,7 +79,7 @@ export function parseDeviceDescription(xml: string): { serialNumber?: string; fr
  * device, with a timeout, and the connection is always closed.
  *
  * Events:
- * - `device` (DiscoveredHeosDevice): a device was found (emitted once per description location)
+ * - `device` (DiscoveredHeosDevice): a device was found (emitted once, and again when its address changes)
  * - `error` (Error): a UDP socket failed; the discovery should be restarted
  */
 /**
@@ -91,6 +91,20 @@ export function isLocationOfSender(url: URL, remoteAddress: string): boolean {
   return url.protocol === "http:" && url.hostname === sender && !url.username && !url.password;
 }
 
+/** Serial number of the HEOS device at the address, or undefined if there is none. */
+export async function readSerialNumber(ip: string, timeoutMs = 3000): Promise<string | undefined> {
+  try {
+    const response = await fetch(`http://${ip}:60006/upnp/desc/aios_device/aios_device.xml`, { signal: AbortSignal.timeout(timeoutMs) });
+    if (!response.ok) {
+      response.body?.cancel().catch(() => {});
+      return undefined;
+    }
+    return parseDeviceDescription(await response.text()).serialNumber;
+  } catch {
+    return undefined;
+  }
+}
+
 export class HeosDiscovery extends EventEmitter {
   private readonly searchIntervalMs: number;
   private readonly fetchTimeoutMs: number;
@@ -100,7 +114,8 @@ export class HeosDiscovery extends EventEmitter {
 
   private sockets: dgram.Socket[] = [];
   private searchTimer: NodeJS.Timeout | undefined;
-  private readonly resolvedLocations = new Set<string>();
+  /** Serial number by description location. */
+  private readonly resolvedLocations = new Map<string, string>();
   private readonly pendingLocations = new Set<string>();
   private readonly requests = new Set<http.ClientRequest>();
   private stopped = false;
@@ -226,7 +241,13 @@ export class HeosDiscovery extends EventEmitter {
     this.resolve(url, remoteAddress)
       .then((device) => {
         if (device && !this.stopped) {
-          this.resolvedLocations.add(location);
+          // forget the former location of the device, so it is noticed when the device returns to it
+          for (const [other, serialNumber] of this.resolvedLocations) {
+            if (serialNumber === device.serialNumber) {
+              this.resolvedLocations.delete(other);
+            }
+          }
+          this.resolvedLocations.set(location, device.serialNumber);
           this.emit("device", device);
         }
       })

@@ -45,6 +45,7 @@ export function buildRows(config, discovered, scanFinished) {
     }
     manualSerials.add(normalizeSerial(entry.serialNumber));
     const device = found.get(normalizeSerial(entry.serialNumber));
+    const newIp = device && device.ip !== String(entry.ip ?? "").trim() ? device.ip : undefined;
     rows.push({
       serialNumber: entry.serialNumber,
       name: entry.name,
@@ -52,7 +53,8 @@ export function buildRows(config, discovered, scanFinished) {
       ip: entry.ip,
       controlProtocol: entry.controlProtocol,
       status: device || !scanFinished ? "manual" : "manualNotFound",
-      actions: ["edit"],
+      newIp,
+      actions: newIp ? ["edit", "useAddress"] : ["edit"],
     });
   }
 

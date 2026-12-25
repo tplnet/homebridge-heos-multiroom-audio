@@ -630,6 +630,7 @@ function overviewCard(row) {
     name,
     element("div", "sub", joined(row.modelName, protocolLabel(row.controlProtocol))),
     element("div", "sub address", joined(row.ip, row.serialNumber)),
+    ...(row.newIp ? [element("div", "sub", format(t.newAddress, { ip: row.newIp }))] : []),
   ]);
   card.append(tile(deviceKind(row.modelName)), info);
   if (row.actions.length > 0) {
@@ -697,6 +698,13 @@ function runAction(action, row) {
     if (!existing) {
       homebridge.toast.success(format(t.toastEdit, row));
     }
+    return;
+  }
+  if (action === "useAddress") {
+    manualDevice(row.serialNumber).data.ip = row.newIp;
+    configChanged();
+    renderOverview();
+    homebridge.toast.success(format(t.toastUseAddress, { name: row.name, ip: row.newIp }));
     return;
   }
   config = setExcluded(config, row.serialNumber, action === "exclude");

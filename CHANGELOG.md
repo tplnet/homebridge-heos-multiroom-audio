@@ -7,6 +7,7 @@ All notable changes of this project.
 ### Added
 
 - **Settings page: *Edit* also for devices set up manually.** On the tab *Devices in the network* it opens the entry of the device on the *Settings* tab, also when the device wasn't found.
+- **The plugin follows a changed IP address (*Device Discovery* on).** If a device no longer answers at its address and the search finds its serial number at another one, the plugin uses the new address without a restart and notes it in the log. This applies to devices set up manually and to automatically added ones. The configuration isn't changed by this: on the tab *Devices in the network*, a device set up manually shows the new address with the button *Use address*.
 
 ## 3.0.1 (2026-12-25)
 

@@ -97,6 +97,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 | Input changed on the receiver shows up in Home (Hybrid, 1.5.1-beta.7) | – | – | ☐ | ✅ (1.5.1-beta.7) |
 | Input changed in the HEOS app shows up in Home | – | – | ☐ | ✅ (1.5.1-beta.8) |
 | Streaming source (Spotify / AirPlay) is shown as current input | ☐ | ☐ | ✅ (2.0.0) | ✅ (1.5.1-beta.8) |
+| Changed IP address with *Device Discovery* on: the plugin uses the new address after the next search (within about 2 minutes), note in the log (3.1.0) | ☐ | ☐ | ☐ | ☐ |
 | Radio station added by its stream address: shown as *Internet Radio*, no error in the log (3.0.1-beta.1) | ☐ | ☐ | ✅ | ☐ |
 | Remote: play / pause | ✅ | ✅ | ✅ | ✅ |
 | Remote: next / previous track (radio / input: info in the log, 1.5.1-beta.7) | ✅ | ✅ | ✅ | ✅ |

@@ -72,12 +72,13 @@ The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Set
 | Status | Meaning | Buttons |
 | --- | --- | --- |
 | *Added automatically* (green) | found, added by *Add Discovered Devices Automatically* | **Edit**, **Exclude** |
-| *Set up manually* (violet) | entry under *Devices set up manually* (orange with *not found* if the search didn't find it) | **Edit** |
+| *Set up manually* (violet) | entry under *Devices set up manually* (orange with *not found* if the search didn't find it) | **Edit**; **Use address** if the device was found at another IP address |
 | *Excluded* (grey) | listed under *Excluded Devices* | **Include again**, **Edit** |
 | *Not added* (grey) | found, but adding automatically is off | **Set up** |
 | *Not reachable* (orange) | answered the search, but neither HEOS CLI nor AVR Control is reachable | – |
 
 - **Edit** / **Set up** takes the device into *Devices set up manually* with its name, serial number, IP address and control protocol and opens it on the *Settings* tab. Change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list. For a device that is already set up manually, **Edit** just opens its entry.
+- **Use address** takes the new IP address of a device into its entry.
 - **Exclude** / **Include again** change the *Excluded Devices* list.
 - Nothing is changed before you click **Save**.
 
@@ -112,7 +113,7 @@ Possible states: *added automatically*, *added manually* (with *not found in the
 ### Step 2: Give the devices a fixed IP address
 
 The plugin connects to the device's IP address. Reserve the address in your router so it doesn't change. Most routers call this a *DHCP reservation*, *static lease* or *fixed IP address*: open the router's web interface, find the list of connected devices and choose the option to always assign the same address to the speaker. The router's manual describes the exact steps.
-With automatic setup the current address is picked up at every Homebridge start; a reservation still avoids problems if the address changes while Homebridge is running.
+With *Device Discovery* on, the plugin follows a changed address: when a device no longer answers at the known address and the search (every 2 minutes) finds its serial number at another one, the plugin uses the new address and notes it in the log. This also applies to devices set up manually. The configuration isn't changed by this: to save the new address, click **Use address** on the tab *Devices in the network* of the plugin settings, then **Save**. A reservation is still recommended, as the device shows *No Response* until the search has found it.
 
 ### Step 3a: Automatic setup
 
@@ -177,7 +178,7 @@ See [Apple Home](apple-home.md).
 | `excludedSerialNumbers` | no | `[]` | Serial numbers of discovered devices that should not be added automatically. |
 | `devices[].name` | yes | | Name shown in the Home app. |
 | `devices[].serialNumber` | yes | | Serial number of the device (type label of the device, or the device overview of the discovery). |
-| `devices[].ip` | yes | | Fixed IPv4 address of the device. |
+| `devices[].ip` | yes | | IPv4 address of the device, best reserved in the router (see [Step 2](#step-2-give-the-devices-a-fixed-ip-address)). |
 | `devices[].controlProtocol` | yes | | `HEOSCLI`, `AVRCONTROL` or `HYBRID` (see [above](#choosing-a-control-protocol)). |
 | `devices[].volumeLimitEnabled` | no | `false` | Enables the volume limit. |
 | `devices[].volumeLimit` | no | `99` | 0–99. With a limit, 100 % in the Home app equals this value on the device. |

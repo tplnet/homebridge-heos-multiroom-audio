@@ -141,6 +141,11 @@ export class DenonClientHybrid implements IDenonClient {
     );
   }
 
+  public setHost(host: string): void {
+    this.clientAvrControl.setHost(host);
+    this.clientHeosCli.setHost(host);
+  }
+
   public getPower(): Promise<boolean> {
     return this.clientAvrControl.getPower();
   }

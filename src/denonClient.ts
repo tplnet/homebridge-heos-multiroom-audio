@@ -42,6 +42,8 @@ export interface IDenonClient {
   readonly defaultInputs: DefaultInput[];
 
   isConnected(): boolean;
+  /** Uses another IP address from now on (the address of the device has changed). */
+  setHost(host: string): void;
   getPower(raceStatus?: RaceStatus): Promise<boolean>;
   setPower(power: boolean): Promise<boolean>;
   getPlaying(raceStatus?: RaceStatus): Promise<Playing>;
@@ -101,7 +103,7 @@ export abstract class DenonClient implements IDenonClient {
 
   public readonly serialNumber: string;
   public readonly name: string;
-  public readonly params;
+  public params: IDenonClientConnectionParams;
   public readonly defaultInputs: DefaultInput[];
   private socket: net.Socket | undefined;
   private sendMutex;
@@ -163,13 +165,37 @@ export abstract class DenonClient implements IDenonClient {
       this.debugLog("Not connecting again yet: the last attempt failed just now.");
       throw failure.error;
     }
+    const host = this.params.host;
     try {
       await this.connectUnchecked();
       this.lastConnectFailure = undefined;
     } catch (error) {
-      this.lastConnectFailure = { error, at: Date.now() };
-      throw error;
+      if (host === this.params.host) {
+        this.lastConnectFailure = { error, at: Date.now() };
+        throw error;
+      }
     }
+    if (host !== this.params.host) {
+      // the address changed during the attempt
+      if (this.socket) {
+        this.dropConnection(this.socket);
+      }
+      await this.ensureConnected();
+    }
+  }
+
+  /** Uses another IP address from now on: closes the connection to the old one and connects again. */
+  public setHost(host: string): void {
+    if (host === this.params.host) {
+      return;
+    }
+    this.params = { ...this.params, host };
+    this.lastConnectFailure = undefined;
+    if (this.socket) {
+      this.dropConnection(this.socket, new Error("The IP address of the device has changed."));
+    }
+    // connect right away, so that changes on the device are reported again
+    this.connect().catch((error) => this.debugLog("Could not connect to the new address:", error instanceof Error ? error.message : error));
   }
 
   protected async connectUnchecked(): Promise<void> {
