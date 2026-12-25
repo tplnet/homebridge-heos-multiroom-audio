@@ -2,7 +2,7 @@
 
 All notable changes of this project.
 
-## Unreleased
+## 3.1.0-beta.1 (2026-12-25)
 
 ### Added
 
