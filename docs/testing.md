@@ -98,7 +98,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 | Input changed on the receiver shows up in Home (Hybrid, 1.5.1-beta.7) | – | – | ☐ | ✅ (1.5.1-beta.7) |
 | Input changed in the HEOS app shows up in Home | – | – | ☐ | ✅ (1.5.1-beta.8) |
 | Streaming source (Spotify / AirPlay) is shown as current input | ☐ | ☐ | ✅ (2.0.0) | ✅ (1.5.1-beta.8) |
-| Speaker icon (Home 150 / 250) or receiver icon (Home Amp, AV receiver) instead of the TV icon in Apple Home; power, inputs and the Control Center remote (volume, play / pause, skip) still work (3.1.0-beta.2) | ☐ | ☐ | ☐ | ☐ |
+| Speaker icon (Home 150 / 250) or receiver icon (Home Amp, AV receiver) instead of the TV icon in Apple Home; power, inputs and the Control Center remote (volume, play / pause, skip) still work (3.1.0-beta.2) | icon ✅, controls ☐ | icon ✅, controls ☐ | icon ✅, controls ☐ | icon ✅, controls ☐ |
 | Changed IP address with *Device Discovery* on: the plugin uses the new address after the next search (within about 2 minutes), note in the log (3.1.0-beta.1) | ✅ | ☐ | ☐ | ☐ |
 | Radio station added by its stream address: shown as *Internet Radio*, no error in the log (3.0.1-beta.1) | ☐ | ☐ | ✅ | ☐ |
 | Remote: play / pause | ✅ | ✅ | ✅ | ✅ |

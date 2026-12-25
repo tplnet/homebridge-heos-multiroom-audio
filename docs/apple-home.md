@@ -58,7 +58,7 @@ Repeat these steps for every device. You only have to do it once per device. Upd
 
 **Afterwards**
 
-- Devices added with version 3.0.1 or older may keep their TV icon, because Apple Home can remember the icon from the time a device was added. Everything works the same with either icon. To get the new icon (speaker for Denon Home speakers and other *HEOS CLI* devices, audio receiver for the Home Amp and AV receivers), remove the device from Apple Home and add it again – its room, scenes and automations then have to be set up again.
+- Devices added with version 3.0.1 or older change from the TV icon to the new one by themselves after the update (speaker for Denon Home speakers and other *HEOS CLI* devices, audio receiver for the Home Amp and AV receivers); they stay paired. If a device keeps the TV icon, close the Home app completely and open it again.
 - Tap the tile to switch the device on or off and to choose an input.
 - The Home app has no volume slider for TV accessories. Change the volume with the **Remote** in Control Center: select the device at the top of the Remote and press the iPhone's volume buttons. The Remote also plays/pauses and skips tracks.
 - If you configured inputs, you can hide or rename them in the device settings under **Inputs**.
