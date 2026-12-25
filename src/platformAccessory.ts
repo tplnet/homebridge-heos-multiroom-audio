@@ -48,6 +48,8 @@ export class DenonAudioAccessory {
 
   private readonly name: string;
   private ip: string;
+  /** The first read of the device description (never rejects). */
+  private readonly metadataRead: Promise<void>;
   private readonly serialNumber: string;
   private readonly controlMode: DenonProtocol.ControlMode;
   private readonly volumeStepSize: number;
@@ -106,8 +108,9 @@ export class DenonAudioAccessory {
     }
     this.volumeStepSize = volumeStepSize;
 
-    // set accessory category
-    accessory.category = this.platform.api.hap.Categories.TELEVISION;
+    // the category only sets the icon in the Home app; the functions come from the Television service
+    accessory.category =
+      this.controlMode === DenonProtocol.ControlMode.HEOSCLI ? this.platform.api.hap.Categories.SPEAKER : this.platform.api.hap.Categories.AUDIO_RECEIVER;
 
     // add information service
     this.informationService = this.accessory.getService(this.platform.Service.AccessoryInformation)!;
@@ -117,7 +120,7 @@ export class DenonAudioAccessory {
     this.informationService.setCharacteristic(this.platform.Characteristic.Manufacturer, "unknown");
     this.informationService.setCharacteristic(this.platform.Characteristic.Model, "unknown");
     this.informationService.setCharacteristic(this.platform.Characteristic.FirmwareRevision, "unknown");
-    void this.fetchMetadataAios();
+    this.metadataRead = this.fetchMetadataAios();
 
     // add tv service
     this.tvService = this.accessory.getService(`${this.name} TV`) || this.accessory.addService(this.platform.Service.Television, `${this.name} TV`);
@@ -296,6 +299,14 @@ export class DenonAudioAccessory {
   }
 
   async setupInputs() {
+    await this.readInputs();
+    if (this.controlMode !== DenonProtocol.ControlMode.HEOSCLI) {
+      // the model decides on the icon, which has to be set before the accessory is published
+      await this.metadataRead;
+    }
+  }
+
+  private async readInputs() {
     let deviceInputs: DefaultInput[] | undefined;
     try {
       deviceInputs = await this.withTimeout(this.denonClient.getInputSources(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
@@ -504,6 +515,11 @@ export class DenonAudioAccessory {
     void this.fetchMetadataAios();
   }
 
+  /** Denon Home speakers (Home 150, 250, 350, 200, 400, 600 …), also if they support AVR Control; not the Home Amp. */
+  static isSpeakerModel(model: string): boolean {
+    return /\bHome \d{3}\b/i.test(model);
+  }
+
   private async fetchMetadataAios() {
     try {
       const response = await fetch(`http://${this.ip}:60006/upnp/desc/aios_device/aios_device.xml`, {
@@ -523,7 +539,11 @@ export class DenonAudioAccessory {
         this.platform.Characteristic.Manufacturer,
         rootDevice?.getElementsByTagName("manufacturer")[0]?.textContent || "unknown",
       );
-      this.informationService.setCharacteristic(this.platform.Characteristic.Model, rootDevice?.getElementsByTagName("modelName")[0]?.textContent || "unknown");
+      const model = rootDevice?.getElementsByTagName("modelName")[0]?.textContent || "unknown";
+      this.informationService.setCharacteristic(this.platform.Characteristic.Model, model);
+      if (DenonAudioAccessory.isSpeakerModel(model)) {
+        this.accessory.category = this.platform.api.hap.Categories.SPEAKER;
+      }
 
       const subDevices = rootDevice?.getElementsByTagName("deviceList")[0]?.getElementsByTagName("device") ?? [];
       for (const d of subDevices) {

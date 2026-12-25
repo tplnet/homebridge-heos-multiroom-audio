@@ -10,7 +10,7 @@ Maintained fork of hov3rcraft/homebridge-denon-heos-audio, renamed to "Homebridg
 - Preview release notes: `node scripts/release-notes.mjs [version]`
 
 ## Project rules
-- Every device is an external accessory (TV category, one per device, `api.publishExternalAccessories`), because Apple Home allows only one TV per bridge. The TelevisionSpeaker service is linked to the Television service.
+- Every device is an external accessory (with a Television service; the category only sets the icon: speaker for HEOS CLI devices and Denon Home models with a number, otherwise audio receiver; one per device, `api.publishExternalAccessories`), because Apple Home allows only one TV per bridge. The TelevisionSpeaker service is linked to the Television service.
 - Stable ports: the devices of the start (manual ones and the ones discovered within the first 10 s) are published in one call, sorted by serial number; Homebridge assigns the ports in publish order. Don't publish them one by one again.
 - Control protocols: HEOS CLI (TCP 1255, JSON, player ids can be negative), AVR Control (TCP 23) and Hybrid (power via AVR Control, the rest via HEOS CLI). The configured protocol is checked against the open ports at startup.
 - Discovery: own SSDP implementation (`src/heosDiscovery.ts`, search target `urn:schemas-denon-com:device:ACT-Denon:1`); device descriptions are only fetched from the device that answered. Manually configured devices always win over automatically added ones.

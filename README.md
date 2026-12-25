@@ -18,7 +18,7 @@ Package: [`@tplnet/homebridge-heos-multiroom-audio`](https://www.npmjs.com/packa
 
 **HEOS** is the multiroom audio system of **Denon** and **Marantz**. This plugin brings your HEOS speakers, amplifiers and AV receivers – e.g. Denon Home, Denon Home Amp, Marantz Cinema, Denon AVR – into Apple Home.
 
-Each device appears in the Home app as a TV accessory, so you can:
+Each device appears in the Home app with a speaker or receiver icon and the controls of a TV, so you can:
 
 - switch it on and off
 - change the volume and mute it

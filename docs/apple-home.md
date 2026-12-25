@@ -46,7 +46,7 @@ For example if you can't scan the screen.
 1. Open the **Home** app.
 2. Tap **+** (top right) and choose **Add Accessory**.
 3. Tap **More options…** at the bottom.
-4. Wait a moment until the device appears with a TV icon, e.g. *Patio Music BF75*. Tap it.
+4. Wait a moment until the device appears with a speaker or receiver icon, e.g. *Patio Music BF75*. Tap it.
 5. The Home app says that the accessory is not certified. Tap **Add Anyway**. This is normal for Homebridge.
 6. Enter the **setup code** from the log (or from *External Accessories*), e.g. `031-45-154`.
 7. Choose the **room** and tap **Continue**.
@@ -58,6 +58,7 @@ Repeat these steps for every device. You only have to do it once per device. Upd
 
 **Afterwards**
 
+- Devices added with version 3.0.1 or older may keep their TV icon, because Apple Home can remember the icon from the time a device was added. Everything works the same with either icon. To get the new icon (speaker for Denon Home speakers and other *HEOS CLI* devices, audio receiver for the Home Amp and AV receivers), remove the device from Apple Home and add it again – its room, scenes and automations then have to be set up again.
 - Tap the tile to switch the device on or off and to choose an input.
 - The Home app has no volume slider for TV accessories. Change the volume with the **Remote** in Control Center: select the device at the top of the Remote and press the iPhone's volume buttons. The Remote also plays/pauses and skips tracks.
 - If you configured inputs, you can hide or rename them in the device settings under **Inputs**.

@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.1.0-beta.2 (2026-12-25)
+
+### Changed
+
+- **Devices appear in Apple Home with the icon of a speaker or an audio receiver instead of a TV:** Denon Home speakers and other devices with the protocol *HEOS CLI* as a speaker, the Denon Home Amp and AV receivers (*Hybrid*, *AVR Control*) as an audio receiver. Power, inputs and the Remote work as before. Devices that are already in Apple Home may keep the TV icon; to get the new one, remove the device from Apple Home and add it again – its room, scenes and automations then have to be set up again.
+
 ## 3.1.0-beta.1 (2026-12-25)
 
 ### Added

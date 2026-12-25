@@ -54,10 +54,44 @@ async function createAccessory(config = {}, device = {}) {
     setVolumeDown: async (step) => (calls.push(["down", step]), fail("setVolumeDown")),
   };
   await handler.setupInputs();
-  return { handler, logs, calls, state };
+  return { handler, logs, calls, state, accessory };
 }
 
 const identifierOf = (handler, inputID) => handler.configuredInputsByInputId.get(inputID).identifier;
+
+describe("Home app: icon", () => {
+  const categoryOf = async (controlProtocol, modelName) => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () => {
+      if (!modelName) throw new Error("not reachable");
+      return new Response(`<root><device><modelName>${modelName}</modelName></device></root>`);
+    };
+    try {
+      const { accessory } = await createAccessory({ controlProtocol });
+      const television = accessory.services.find((service) => service.UUID === hap.Service.Television.UUID);
+      assert.ok(television.linkedServices.some((service) => service.UUID === hap.Service.TelevisionSpeaker.UUID), "still has the functions of a TV");
+      return hap.Categories[accessory.category];
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  };
+
+  it("HEOS CLI devices are speakers, the others audio receivers", async () => {
+    assert.equal(await categoryOf("HEOSCLI", "Denon Home 150"), "SPEAKER");
+    assert.equal(await categoryOf("HEOSCLI"), "SPEAKER");
+    for (const protocol of ["HYBRID", "AVRCONTROL"]) {
+      assert.equal(await categoryOf(protocol, "Denon Home Amp"), "AUDIO_RECEIVER");
+      assert.equal(await categoryOf(protocol, "Marantz CINEMA 60"), "AUDIO_RECEIVER");
+      assert.equal(await categoryOf(protocol), "AUDIO_RECEIVER");
+    }
+  });
+
+  it("Denon Home speakers are speakers with every protocol", async () => {
+    for (const model of ["200", "250", "350", "400", "600"]) {
+      assert.equal(await categoryOf("HYBRID", `Denon Home ${model}`), "SPEAKER", model);
+    }
+  });
+});
 
 describe("Home app: selecting an input", () => {
   it("switches the device to the input", async () => {
