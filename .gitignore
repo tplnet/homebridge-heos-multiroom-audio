@@ -139,3 +139,6 @@ smoke-test.log
 
 # original icon files (the README uses docs/images/icon.png)
 icon/
+
+# files saved from a chat by the Claude app
+Claude outputs/

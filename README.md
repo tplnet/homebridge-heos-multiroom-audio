@@ -84,7 +84,7 @@ npm install @tplnet/homebridge-heos-multiroom-audio
 Running it on a [child bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges) is recommended.
 
 - **Beta versions:** new features are published as a beta first – how to try one: [Beta versions](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#beta-versions).
-- **Updating from 1.x:** the platform name is now `HeosMultiroomAudio` (was `DenonHeosAudio`). Your configuration keeps working up to version 2.x (the old name no longer works from 3.0.0); change the name once in *JSON Config* of the main menu (not the plugin's own) so the settings form shows it again – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name).
+- **Updating to 3.0.0:** the old platform name `DenonHeosAudio` (version 1.x and the original plugin) no longer works. If your `config.json` still uses it, change it to `HeosMultiroomAudio` in *JSON Config* of the main menu (not the plugin's own) – otherwise Homebridge logs *No plugin was found for the platform "DenonHeosAudio"* and the devices show *No Response*. See [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name).
 - <a id="switching-from-tplnethomebridge-denon-heos-audio"></a>**Switching** from `@tplnet/homebridge-denon-heos-audio` (the former name of this plugin) or from the original `homebridge-denon-heos-audio`: the two packages must not be installed at the same time – see [Switching from another package](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#switching-from-another-package).
 
 ## Quick start
@@ -98,13 +98,13 @@ The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have a second tab, *
 <details>
 <summary>Screenshots of the plugin settings</summary>
 
-<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-form.png" width="600" alt="Plugin settings, tab Settings: name, Device Discovery, Add Discovered Devices Automatically, Excluded Devices, Devices (manual setup)">
+<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-form.png" width="600" alt="Plugin settings, tab Settings: name, Device discovery, Add discovered devices automatically, cards of the devices set up manually, excluded devices">
 
-<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: example devices with IP address, serial number, protocol, status and the buttons Edit, Exclude and Include again">
+<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: a card per example device with model, protocol, IP address, serial number, coloured status and the buttons Edit, Exclude and Include again">
 
 </details>
 
-Devices you want to set up yourself (name, protocol, inputs, volume limit) are added under **Devices** in the settings form; they always keep their manual settings and also work with Device Discovery switched off. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
+Devices you want to set up yourself (name, protocol, inputs, volume limit) are added under **Devices set up manually** in the plugin settings; they always keep their manual settings and also work with Device Discovery switched off. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
 
 ## Compatibility and security
 

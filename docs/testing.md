@@ -52,6 +52,12 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 - [x] **Exclude** / **Include again** change *Excluded Devices*; after saving, the device is no longer added / added again (2.2.0-beta.2).
 - [x] Fresh installation: found devices show *not added* and **Set up**; saving works without "Config Validation Failed" (2.2.0-beta.2).
 - [x] German UI language: overview in German; **Search again** repeats the search (2.2.0-beta.2).
+- [x] New look (3.0.0-beta.1 to beta.3, light and dark mode, phone): cards with icon, status colour and summary line in the light and dark mode of the Homebridge UI and on a phone; *Edit*, *Exclude*, *Include again*, *Search again* and *Save* work as before. (Checked with example devices in Homebridge UI 5.31.0.)
+- [x] New settings tab (3.0.0-beta.3): the existing configuration is shown completely; changing a device (protocol, volume limit, when switching on, own list of inputs) and saving changes exactly these options in `config.json`; the child bridge (`_bridge`) stays.
+- [x] Settings tab: adding a device by hand; missing or wrong entries are marked and *Save* is disabled until they are complete; *Discard*, *Remove device*.
+- [x] Settings tab: *Exclude device* by serial number (3.0.0-beta.3).
+- [ ] Settings tab: *Include again*; switching off *Device discovery* hides both parts and keeps the list of excluded devices.
+- [x] Switching to the *Settings* tab and back while the search is running: the progress line continues (3.0.0-rc.2, Safari; it stopped there in 3.0.0-rc.1).
 - [x] Homebridge UI log: no errors of the settings page (`[@tplnet/homebridge-heos-multiroom-audio]`) (2.2.0-beta.2).
 
 ## 2. Automatic setup
@@ -136,6 +142,7 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [x] The settings form opens and saves without "Config validation failed" (1.3.4).
 - [x] Fresh installation (no configuration of this plugin yet): the settings form opens without "Config Validation Failed" and can be saved right away; the saved empty device entry is ignored at startup (no error). A half-filled device entry (e.g. only a name) can't be saved (2.1.1-beta.1; reproduced and checked with Homebridge UI 5.30.1).
 - [x] Platform name `HeosMultiroomAudio` (2.0.0-beta.1): a 1.x configuration (`DenonHeosAudio`) keeps working; after changing the name in *JSON Config* of the main menu and *Restart HB Service & UI* there is no warning, the child bridge, ports and Home app pairing stay the same and the settings form shows the configuration again. The plugin's own *JSON Config* doesn't show the old configuration (it offers an empty new one), and right after the update the UI still demands the old name until *Restart HB Service & UI* (cached for up to 24 h) – documented in 2.0.0-beta.2.
+- [x] 3.0.0 (3.0.0-beta.3): a configuration with `"platform": "DenonHeosAudio"` is no longer started (Homebridge logs `No plugin was found for the platform "DenonHeosAudio"`, Homebridge and other plugins keep running); after changing the name to `HeosMultiroomAudio` and restarting, the devices work again and keep their pairing in the Home app.
 - [x] With the required fields declared as a list (1.5.2-beta.1), the settings form still opens, marks name, serial number, IP address and protocol of a device entry as required and saves without errors; without a name the plugin logs a hint at startup, after saving the log lines carry the name.
 - [x] *Plugins* → ⋮ → *Plugin Logs* shows the log of this plugin, also later than right after a restart (name set in the settings, 1.5.1-beta.8).
 - [x] A power on favorite that doesn't exist (e.g. 150) is reported as a warning at startup (1.3.4, verified with 1.5.1-beta.5).

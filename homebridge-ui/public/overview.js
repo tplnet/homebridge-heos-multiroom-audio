@@ -2,6 +2,7 @@
  * Logic of the device overview on the plugin settings page (no DOM access, also used by the unit tests).
  * Mirrors the rules of the plugin (src/platform.ts): manual entries win, then excluded, then auto-add.
  */
+import { format } from "./texts.js";
 
 export const PLATFORM = "HeosMultiroomAudio";
 export const DEFAULT_NAME = "HEOS Multiroom-Audio";
@@ -74,6 +75,31 @@ export function buildRows(config, discovered, scanFinished) {
   return rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
 }
 
+/** Statuses in the order of the summary line. Manual devices the search didn't find are not counted as "in the network". */
+const SUMMARY_ORDER = ["auto", "manual", "notAdded", "excluded", "unreachable", "manualNotFound"];
+
+/** Heading and summary line above the devices, e.g. "3 devices in the network" / "2 automatic · 1 excluded". */
+export function summary(rows, t) {
+  const count = rows.filter((row) => row.status !== "manualNotFound").length;
+  const parts = SUMMARY_ORDER.map((status) => [status, rows.filter((row) => row.status === status).length]).filter(([, number]) => number > 0);
+  return {
+    title: format(count === 1 ? t.summaryOne : t.summaryMany, { count }),
+    details: parts.map(([status, number]) => format(t[`count_${status}`], { count: number })).join(" · "),
+  };
+}
+
+const PROTOCOL_LABELS = { HEOSCLI: "HEOS CLI", AVRCONTROL: "AVR Control", HYBRID: "Hybrid" };
+export const protocolLabel = (protocol) => PROTOCOL_LABELS[String(protocol ?? "").toUpperCase()] ?? protocol ?? "";
+
+/** Icon of a device: "receiver", "amp" or "speaker" (also the fallback for an unknown model). */
+export function deviceKind(modelName) {
+  const model = String(modelName ?? "");
+  if (/\b(AVR|AVC|AV ?\d|SR ?\d|NR ?\d|cinema \d|stereo \d)/i.test(model)) {
+    return "receiver";
+  }
+  return /\b(amp|link|ceol|model \w+|pm-?\d)/i.test(model) ? "amp" : "speaker";
+}
+
 /** Returns a copy of the config with a manual entry for the device (replaces the empty entry of the form). */
 export function addManualEntry(config, device) {
   const devices = (Array.isArray(config.devices) ? config.devices : []).filter((entry) => !isEmptyDeviceEntry(entry));
@@ -94,66 +120,3 @@ export function setExcluded(config, serial, excluded) {
   }
   return { ...config, excludedSerialNumbers: list };
 }
-
-export const TEXTS = {
-  en: {
-    title: "Devices in the network",
-    tabSettings: "Settings",
-    rescan: "Search again",
-    searching: "Searching …",
-    searchFailed: "The search failed: {error}",
-    intro:
-      "Opening this tab searches the network once for Denon / Marantz HEOS devices (also with Device Discovery off). Edit takes a device into Devices (manual setup) on the Settings tab, where you can change e.g. the control protocol; it stays paired in the Home app. Changes are applied with Save.",
-    noDevices: "No devices configured or found.",
-    colDevice: "Device",
-    colAddress: "IP address / serial number",
-    colProtocol: "Protocol",
-    colStatus: "Status",
-    status_manual: "set up manually",
-    status_manualNotFound: "set up manually, not found in the network",
-    status_auto: "added automatically",
-    status_excluded: "excluded",
-    status_notAdded: "not added (adding automatically is off)",
-    status_unreachable: "not reachable",
-    action_edit: "Edit",
-    action_setup: "Set up",
-    action_exclude: "Exclude",
-    action_include: "Include again",
-    toastEdit: "'{name}' was added under Devices (manual setup). Open it there, change the settings and click Save.",
-    toastExclude: "'{name}' will not be added automatically after saving.",
-    toastInclude: "'{name}' was removed from the excluded devices.",
-  },
-  de: {
-    title: "Geräte im Netzwerk",
-    tabSettings: "Einstellungen",
-    rescan: "Neu suchen",
-    searching: "Suche läuft …",
-    searchFailed: "Die Suche ist fehlgeschlagen: {error}",
-    intro:
-      "Beim Öffnen dieses Reiters wird einmal im Netzwerk nach Denon- und Marantz-HEOS-Geräten gesucht (auch bei ausgeschalteter Geräteerkennung). „Bearbeiten“ übernimmt ein Gerät im Reiter „Einstellungen“ in „Geräte (manuelle Einrichtung)“, dort kannst du z. B. das Steuerprotokoll ändern; in der Home-App bleibt es erhalten. Änderungen gelten nach „Speichern“.",
-    noDevices: "Keine Geräte konfiguriert oder gefunden.",
-    colDevice: "Gerät",
-    colAddress: "IP-Adresse / Seriennummer",
-    colProtocol: "Protokoll",
-    colStatus: "Status",
-    status_manual: "manuell eingerichtet",
-    status_manualNotFound: "manuell eingerichtet, im Netzwerk nicht gefunden",
-    status_auto: "automatisch hinzugefügt",
-    status_excluded: "ausgeschlossen",
-    status_notAdded: "nicht hinzugefügt (automatisches Hinzufügen aus)",
-    status_unreachable: "nicht erreichbar",
-    action_edit: "Bearbeiten",
-    action_setup: "Einrichten",
-    action_exclude: "Ausschließen",
-    action_include: "Wieder aufnehmen",
-    toastEdit: "„{name}“ steht jetzt unter „Geräte (manuelle Einrichtung)“. Klappe den Abschnitt auf, ändere die Einstellungen und klicke auf „Speichern“.",
-    toastExclude: "„{name}“ wird nach dem Speichern nicht mehr automatisch hinzugefügt.",
-    toastInclude: "„{name}“ ist nicht mehr ausgeschlossen.",
-  },
-};
-
-export function texts(language) {
-  return TEXTS[String(language ?? "").slice(0, 2)] ?? TEXTS.en;
-}
-
-export const format = (text, values) => text.replace(/\{(\w+)\}/g, (_match, key) => String(values[key] ?? ""));

@@ -1,220 +1,69 @@
-<style>
-  #heos-overview .table td,
-  #heos-overview .table th {
-    vertical-align: middle;
-  }
-  #heos-overview .table td:first-child {
-    min-width: 9rem;
-  }
-  #heos-overview .table td.actions div {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-  #heos-overview .table .sub {
-    display: block;
-    font-size: 0.8em;
-    opacity: 0.7;
-  }
-</style>
+<link rel="stylesheet" href="page.css" />
 
-<ul class="nav nav-tabs mb-3" role="tablist">
-  <li class="nav-item" role="presentation">
-    <button id="heos-tab-settings" class="nav-link active" type="button" role="tab" data-text="tabSettings"></button>
-  </li>
-  <li class="nav-item" role="presentation">
-    <button id="heos-tab-devices" class="nav-link" type="button" role="tab" data-text="title"></button>
-  </li>
-</ul>
+<!-- icons of the device cards (stroke = text colour) -->
+<svg class="d-none" aria-hidden="true">
+  <defs>
+    <symbol id="heos-icon-speaker" viewBox="0 0 24 24">
+      <rect x="5" y="2.5" width="14" height="19" rx="4" />
+      <circle cx="12" cy="14" r="3.6" />
+      <path d="M12 6.8h.01" />
+    </symbol>
+    <symbol id="heos-icon-amp" viewBox="0 0 24 24">
+      <rect x="2.5" y="6" width="19" height="12" rx="2.5" />
+      <circle cx="16.5" cy="12" r="2.6" />
+      <path d="M6 10h5M6 14h3" />
+    </symbol>
+    <symbol id="heos-icon-receiver" viewBox="0 0 24 24">
+      <rect x="2.5" y="5" width="19" height="13" rx="2" />
+      <path d="M6 21v-3M18 21v-3" />
+      <circle cx="6.8" cy="11.5" r="1.8" />
+      <circle cx="17.2" cy="11.5" r="1.8" />
+      <path d="M11 10h2.4M11 13h2.4" />
+    </symbol>
+    <symbol id="heos-icon-add" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="heos-icon-remove" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </symbol>
+    <symbol id="heos-icon-open" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6" />
+    </symbol>
+    <symbol id="heos-icon-close" viewBox="0 0 24 24">
+      <path d="M6 15l6-6 6 6" />
+    </symbol>
+    <symbol id="heos-icon-search" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.3 6.2" />
+      <path d="M20 5v6h-6" />
+    </symbol>
+  </defs>
+</svg>
 
-<div id="heos-overview" class="card mb-3 d-none">
-  <div class="card-body">
-    <div class="d-flex align-items-center mb-2">
-      <span class="me-auto"></span>
-      <span id="heos-searching" class="text-muted small me-2 d-none">
-        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
-        <span data-text="searching"></span>
-      </span>
-      <button id="heos-rescan" type="button" class="btn btn-sm btn-outline-primary" data-text="rescan" disabled></button>
-    </div>
-    <p class="small text-muted" data-text="intro"></p>
-    <div id="heos-error" class="alert alert-warning small d-none" role="alert"></div>
-    <div class="table-responsive">
-      <table class="table table-sm mb-0">
-        <thead>
-          <tr>
-            <th data-text="colDevice"></th>
-            <th data-text="colAddress"></th>
-            <th data-text="colProtocol"></th>
-            <th data-text="colStatus"></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="heos-rows"></tbody>
-      </table>
-    </div>
+<div id="heos-page">
+  <span id="heos-theme" class="primary-text" hidden></span>
+  <div class="tabs" role="tablist">
+    <button id="heos-tab-settings" type="button" role="tab" aria-controls="heos-settings" data-text="tabSettings"></button>
+    <button id="heos-tab-devices" type="button" role="tab" aria-controls="heos-overview" data-text="title"></button>
   </div>
+
+  <div id="heos-settings" role="tabpanel" aria-labelledby="heos-tab-settings"></div>
+
+  <div id="heos-overview" class="d-none" role="tabpanel" aria-labelledby="heos-tab-devices">
+    <div class="head">
+      <img src="icon.png" alt="" />
+      <div>
+        <h2 id="heos-title" aria-live="polite"></h2>
+        <div id="heos-details" class="sub"></div>
+      </div>
+      <button id="heos-rescan" type="button" class="action main" disabled><span data-text="rescan"></span></button>
+    </div>
+    <div id="heos-progress" class="progress-line d-none" aria-hidden="true"><div></div></div>
+    <div id="heos-error" class="alert alert-warning small d-none" role="alert"></div>
+    <ul id="heos-devices"></ul>
+    <p id="heos-hint" class="hint d-none"></p>
+  </div>
+
+  <p id="heos-invalid" class="error" role="status" hidden></p>
 </div>
 
-<script type="module">
-  import { PLATFORM, DEFAULT_NAME, buildRows, addManualEntry, setExcluded, texts, format } from "./overview.js";
-
-  const t = texts(await homebridge.i18nCurrentLang());
-  document.querySelectorAll("[data-text]").forEach((element) => (element.textContent = t[element.dataset.text]));
-
-  const rowsElement = document.getElementById("heos-rows");
-  const searchingElement = document.getElementById("heos-searching");
-  const rescanButton = document.getElementById("heos-rescan");
-  const errorElement = document.getElementById("heos-error");
-
-  let pluginConfig = await homebridge.getPluginConfig();
-  let discovered = [];
-  let scanId = 0;
-  let scanFinished = false;
-  let scanStarted = false;
-  const settingsTab = document.getElementById("heos-tab-settings");
-  const devicesTab = document.getElementById("heos-tab-devices");
-  const overviewElement = document.getElementById("heos-overview");
-
-  /** Settings tab: the schema form. Devices tab: the overview; the search starts when it is opened the first time. */
-  function showTab(tab) {
-    const devices = tab === "devices";
-    settingsTab.classList.toggle("active", !devices);
-    devicesTab.classList.toggle("active", devices);
-    overviewElement.classList.toggle("d-none", !devices);
-    if (devices) {
-      homebridge.hideSchemaForm();
-      render();
-      if (!scanStarted) {
-        scan();
-      }
-    } else {
-      // shown again, the schema form picks up changes made on the devices tab
-      homebridge.showSchemaForm();
-    }
-  }
-
-  const platformConfig = () => pluginConfig[0] ?? { platform: PLATFORM, name: DEFAULT_NAME };
-
-  async function updateConfig(config) {
-    pluginConfig = [config, ...pluginConfig.slice(1)];
-    await homebridge.updatePluginConfig(pluginConfig);
-    render();
-  }
-
-  function cell(text, sub) {
-    const td = document.createElement("td");
-    td.textContent = text ?? "";
-    if (sub) {
-      const span = document.createElement("span");
-      span.className = "sub";
-      span.textContent = sub;
-      td.append(span);
-    }
-    return td;
-  }
-
-  function render() {
-    const rows = buildRows(platformConfig(), discovered, scanFinished);
-    rowsElement.replaceChildren();
-    if (rows.length === 0) {
-      const tr = document.createElement("tr");
-      const td = cell(scanFinished ? t.noDevices : "");
-      td.className = "text-muted";
-      td.colSpan = 5;
-      tr.append(td);
-      rowsElement.append(tr);
-      return;
-    }
-    for (const row of rows) {
-      const tr = document.createElement("tr");
-      tr.append(
-        cell(row.name, row.modelName),
-        cell(row.ip, row.serialNumber),
-        cell(row.controlProtocol),
-        cell(t[`status_${row.status}`]),
-      );
-      const actions = document.createElement("div");
-      for (const action of row.actions) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = action === "edit" || action === "setup" ? "btn btn-sm btn-primary" : "btn btn-sm btn-outline-secondary";
-        button.textContent = t[`action_${action}`];
-        button.addEventListener("click", () => runAction(action, row));
-        actions.append(button);
-      }
-      const actionsCell = document.createElement("td");
-      actionsCell.className = "actions";
-      actionsCell.append(actions);
-      tr.append(actionsCell);
-      rowsElement.append(tr);
-    }
-  }
-
-  async function runAction(action, row) {
-    const config = platformConfig();
-    if (action === "edit" || action === "setup") {
-      await updateConfig(addManualEntry(config, row));
-      showTab("settings");
-      homebridge.toast.success(format(t.toastEdit, row));
-    } else if (action === "exclude") {
-      await updateConfig(setExcluded(config, row.serialNumber, true));
-      homebridge.toast.info(format(t.toastExclude, row));
-    } else if (action === "include") {
-      await updateConfig(setExcluded(config, row.serialNumber, false));
-      homebridge.toast.info(format(t.toastInclude, row));
-    }
-  }
-
-  async function scan() {
-    scanStarted = true;
-    discovered = [];
-    scanFinished = false;
-    rescanButton.disabled = true;
-    searchingElement.classList.remove("d-none");
-    errorElement.classList.add("d-none");
-    render();
-    try {
-      scanId = Date.now();
-      await homebridge.request("/scan", { scanId });
-    } catch (error) {
-      scanDone({ error: error.message ?? String(error) });
-    }
-  }
-
-  function scanDone({ error }) {
-    scanFinished = true;
-    rescanButton.disabled = false;
-    searchingElement.classList.add("d-none");
-    if (error) {
-      errorElement.textContent = format(t.searchFailed, { error });
-      errorElement.classList.remove("d-none");
-    }
-    render();
-  }
-
-  homebridge.addEventListener("device", ({ data }) => {
-    if (data.scanId === scanId && !discovered.some((device) => device.serialNumber === data.serialNumber)) {
-      discovered.push(data);
-      render();
-    }
-  });
-  homebridge.addEventListener("scan-done", ({ data }) => {
-    if (data.scanId === scanId) {
-      scanDone(data);
-    }
-  });
-  homebridge.addEventListener("configChanged", ({ data }) => {
-    pluginConfig = data;
-    render();
-  });
-  rescanButton.addEventListener("click", scan);
-  settingsTab.addEventListener("click", () => showTab("settings"));
-  devicesTab.addEventListener("click", () => showTab("devices"));
-
-  if (pluginConfig.length === 0) {
-    // not configured yet: start with the defaults, like the schema form does
-    await updateConfig({ platform: PLATFORM, name: DEFAULT_NAME });
-  }
-  showTab("settings");
-</script>
+<script type="module" src="page.js"></script>
