@@ -28,8 +28,18 @@ describe("DenonClientHeosCli.inputPayloadToInputID", () => {
     assert.equal(toId({ sid: 4711 }), "4711");
   });
 
-  it("throws without a source id", () => {
-    assert.throws(() => toId({ mid: "x" }));
+  it("shows a station with its own stream address (sid 0) as Internet Radio", () => {
+    const station = { type: "station", song: "My Station", station: "My Station", album: "", artist: "", image_url: "", album_id: "", mid: "http://stream.example:8700/live", qid: 1, sid: 0 };
+    assert.equal(toId(station), "internet_radio");
+    assert.ok(DenonClientHeosCli.DISPLAY_ONLY_INPUT_SOURCES.some((input) => input.inputID === "internet_radio"));
+    // an address of a known source keeps its source
+    assert.equal(toId({ ...station, sid: 3 }), "tunein");
+  });
+
+  it("treats a source it can't assign as unknown input instead of an error", () => {
+    assert.equal(toId({ mid: "x" }), "");
+    assert.equal(toId({ sid: 0, mid: "" }), "");
+    assert.equal(toId({ sid: 0, mid: "inputs/aux_in_1" }), "aux_in_1");
   });
 });
 

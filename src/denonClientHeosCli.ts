@@ -294,7 +294,12 @@ export class DenonClientHeosCli extends DenonClient {
   /**
    * Music sources that can't be selected as input, but are shown as current input while playing.
    */
-  public static readonly DISPLAY_ONLY_INPUT_SOURCES = [...Object.values(DenonClientHeosCli.HEOS_SOURCES), new DefaultInput("airplay", "AirPlay")];
+  public static readonly DISPLAY_ONLY_INPUT_SOURCES = [
+    ...Object.values(DenonClientHeosCli.HEOS_SOURCES),
+    new DefaultInput("airplay", "AirPlay"),
+    // stations added by their stream address: they belong to no HEOS source (sid 0)
+    new DefaultInput("internet_radio", "Internet Radio"),
+  ];
 
   /**
    * Fallback if the inputs can't be read from the device: all known physical inputs.
@@ -840,16 +845,16 @@ export class DenonClientHeosCli extends DenonClient {
       // no source yet, e.g. right after the speaker was switched on at the mains: "payload": {}
       return "";
     }
-    if (!payload.sid) {
-      throw new InvalidResponseException("Payload does not include sid!", undefined, payload_str);
-    }
-
     if (payload.mid && typeof payload.mid === "string") {
       if (payload.mid.startsWith("inputs/")) {
         return payload.mid.substring(7);
       } else if (payload.mid.startsWith("cd/")) {
         return "cd";
       }
+    }
+    if (!Number(payload.sid)) {
+      // a station with its own stream address reports sid 0 and the address as mid; anything else is shown as unknown input
+      return /^https?:/i.test(String(payload.mid)) ? "internet_radio" : "";
     }
 
     const sid = Number(payload.sid) as keyof typeof DenonClientHeosCli.HEOS_SOURCES;

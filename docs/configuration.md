@@ -220,7 +220,7 @@ The input IDs depend on the protocol:
 
 The plugin settings suggest the known IDs of the protocol as you type (*Inputs* → *Own list*).
 
-Streaming sources (Spotify, TuneIn, AirPlay, …) are recognised and shown as the *current* input, but they can't be selected from the Home app. Start them from the HEOS app, AirPlay or Spotify Connect.
+Streaming sources (Spotify, TuneIn, AirPlay, stations with their own stream address as *Internet Radio*, …) are recognised and shown as the *current* input, but they can't be selected from the Home app. Start them from the HEOS app, AirPlay or Spotify Connect.
 
 **Finding an ID manually:** select the input once with the HEOS app or the remote, then look at the Homebridge debug log. With HEOS CLI and Hybrid the ID appears as `"mid":"inputs/<id>"`, with AVR Control as `SI<ID>`.
 

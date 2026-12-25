@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.0.1-beta.1 (2026-12-25)
+
+### Fixed
+
+- **HEOS CLI / Hybrid: a radio station that was added by its stream address no longer causes errors.** While such a station played, every query of the Home app logged `An error occurred while getting current input. InvalidResponseException: Payload does not include sid!` with a stack trace, and the Home app got no answer for the input. The device reports these stations without a HEOS source (`"sid":0`). Now the input is shown as *Internet Radio*; a source the plugin doesn't know is shown as *Unknown Input* instead of an error.
+
 ## 3.0.0 (2026-12-25)
 
 New plugin settings in the Homebridge UI, and the old platform name `DenonHeosAudio` is removed. The control of the devices is the same as in 2.2.4.
