@@ -86,7 +86,7 @@ Run Homebridge with debug logging (`homebridge -D` or `npm run watch`) and keep 
 | Switch on with nothing to resume (e.g. ended Spotify session): first HEOS favorite starts | ✅ | ☐ | ✅ | – |
 | Switch on resumes a radio station that needs a few seconds to buffer (no favorite) | ✅ | ✅ | ☐ | – |
 | Hybrid: switched on from standby, the last radio station continues (not favorite 1), also if it takes about 15 seconds (3.1.1-beta.2) | – | – | ✅ | ☐ |
-| Hybrid: switched off again while the device is still starting the music: back in standby after a few seconds, no music (3.1.1-beta.4) | – | – | ☐ | ☐ |
+| Hybrid: switched off again while the device is still starting the music: back in standby after a few seconds, no music (3.1.1-beta.4) | – | – | ✅ | ☐ |
 | Tile doesn't jump back after switching on / off (1.2.2) | ✅ | ✅ | ☐ | ✅ |
 | Power on / off from the Home app | ✅ (Office, Kids Room; resumes Spotify) | ✅ | ☐ | ✅ |
 | Power state updates when changed on the device / in the HEOS app | ✅ (pause shows *Off*) | ✅ | ✅ | ✅ |
