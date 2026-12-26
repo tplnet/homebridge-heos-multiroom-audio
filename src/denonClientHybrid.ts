@@ -20,6 +20,7 @@ export class DenonClientHybrid implements IDenonClient {
   private readonly clientHeosCli;
   private readonly debugLog: (message: string, ...parameters: any[]) => void;
   private readonly inputUpdateCallback?: (input: string) => void;
+  private readonly powerUpdateCallback?: (power: boolean) => void;
   /** HEOS input ids of the device (from getInputSources), used to map AVR Control input codes. */
   private knownInputIds: string[] = [];
 
@@ -104,6 +105,7 @@ export class DenonClientHybrid implements IDenonClient {
   ) {
     this.debugLog = debugLogCallback ?? (() => {});
     this.inputUpdateCallback = inputUpdateCallback;
+    this.powerUpdateCallback = powerUpdateCallback;
     // HEOS doesn't report an input changed at the receiver itself, AVR Control does ("SI…").
     this.clientAvrControl = new DenonClientAvrControl(
       serialNumber,
@@ -112,12 +114,7 @@ export class DenonClientHybrid implements IDenonClient {
       connect_timeout,
       response_timeout,
       debugLogCallback,
-      (power) => {
-        if (!power) {
-          this.cancelResume(); // switched off at the device
-        }
-        powerUpdateCallback?.(power);
-      },
+      (power) => this.onPowerChanged(power),
       undefined,
       undefined,
       inputUpdateCallback
@@ -160,14 +157,78 @@ export class DenonClientHybrid implements IDenonClient {
   /** Number of the current attempt to resume the music after switching on; a higher number cancels the ones before. */
   private resumeRun = 0;
 
+  /** True while the device is being switched on, until the music plays or nothing more is started. */
+  private switchingOn = false;
+
+  /**
+   * A device that was switched off while it was still starting the music can be woken up again by that start (seen on
+   * a Denon Home Amp: PWSTANDBY, directly followed by PWON). For a moment after switching off, such a wake-up is
+   * therefore answered with another standby. The time is too short for somebody switching it on again on purpose.
+   */
+  private static readonly WAKE_UP_WINDOW = 3000;
+  private static readonly MAX_REPEATED_STANDBY = 3;
+  private repeatedStandbyDelayMs = 1000;
+  private wakeUpGuard: { until: number; repeats: number } | undefined;
+
   private cancelResume() {
     this.resumeRun++;
     this.clientHeosCli.cancelResume();
   }
 
+  private onPowerChanged(power: boolean) {
+    const guard = this.wakeUpGuard;
+    if (power && guard?.until === 0) {
+      return; // the next standby is already on its way
+    }
+    if (power && guard && Date.now() < guard.until && guard.repeats < DenonClientHybrid.MAX_REPEATED_STANDBY) {
+      guard.repeats++;
+      guard.until = 0; // until the next standby was sent
+      void this.repeatStandby(guard);
+      return;
+    }
+    if (!power) {
+      this.cancelResume(); // switched off at the device
+    }
+    this.powerUpdateCallback?.(power);
+  }
+
+  private async repeatStandby(guard: { until: number; repeats: number }) {
+    this.debugLog("The start of the music woke the device up after it was switched off. Switching it off again.");
+    try {
+      await new Promise((resolve) => setTimeout(resolve, this.repeatedStandbyDelayMs));
+      if (guard !== this.wakeUpGuard) {
+        return; // switched on again in the meantime
+      }
+      await this.clientHeosCli.setPlaying(Playing.STOP).catch((error) => this.debugLog("Could not stop the playback:", error instanceof Error ? error.message : error));
+      if (guard !== this.wakeUpGuard) {
+        return;
+      }
+      guard.until = Date.now() + DenonClientHybrid.WAKE_UP_WINDOW;
+      await this.clientAvrControl.setPower(false);
+    } catch (error) {
+      this.debugLog("Could not switch the device off again:", error instanceof Error ? error.message : error);
+      if (guard === this.wakeUpGuard) {
+        this.powerUpdateCallback?.(true);
+      }
+    }
+  }
+
   public async setPower(power: boolean): Promise<boolean> {
+    const guarded = this.wakeUpGuard !== undefined && (this.wakeUpGuard.until === 0 || Date.now() < this.wakeUpGuard.until);
+    this.wakeUpGuard = !power && (this.switchingOn || guarded) ? { until: Date.now() + DenonClientHybrid.WAKE_UP_WINDOW, repeats: 0 } : undefined;
     this.cancelResume();
     const run = this.resumeRun;
+    this.switchingOn = power;
+    try {
+      return await this.switchPower(power, run);
+    } finally {
+      if (run === this.resumeRun) {
+        this.switchingOn = false;
+      }
+    }
+  }
+
+  private async switchPower(power: boolean, run: number): Promise<boolean> {
     // The last source is read before switching on. AVR Control knows the receiver's real input (HEOS doesn't notice
     // an input changed on the receiver or with its remote); HEOS is only the fallback (right after waking up, a
     // receiver reports no source there for a while).

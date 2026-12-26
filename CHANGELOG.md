@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.1.1-beta.3 (2026-12-26)
+
+### Fixed
+
+- **Hybrid: a device that is switched off while it is still starting the music stays off.** A Denon Home Amp went to standby, but was woken up again by the start of the radio station it had already accepted, and played about 20 seconds later. If the device wakes up like this right after switching off, the plugin now stops the playback and switches it off again. A device that is switched on in the HEOS app or with its remote is not affected.
+
 ## 3.1.1-beta.2 (2026-12-26)
 
 ### Fixed

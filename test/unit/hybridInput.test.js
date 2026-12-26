@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
+import { Playing } from "../../dist/denonClient.js";
 import { DenonClientHybrid } from "../../dist/denonClientHybrid.js";
 
 // HEOS input ids of a Marantz Cinema 60 (browse/browse?sid=<pid>)
@@ -215,6 +216,82 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
       assert.ok(!calls.includes("resume"));
       assert.equal(cancelled, 1, "also a running attempt of the HEOS client is cancelled");
     }
+  });
+
+  describe("switched off while the music is starting", () => {
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    /** Switches on, and off again while the start of the music is running. */
+    async function onAndOff({ wakeUps = 0, off = true } = {}) {
+      const { h, calls } = hybrid({ avrInput: "NET" });
+      const reports = [];
+      h.powerUpdateCallback = (power) => reports.push(power);
+      h.repeatedStandbyDelayMs = 5;
+      let endStart;
+      h.clientHeosCli.resumePlayback = () => (calls.push("resume"), new Promise((resolve) => (endStart = resolve)));
+      h.clientHeosCli.cancelResume = () => endStart?.(false);
+      h.clientHeosCli.setPlaying = async (playing) => (assert.equal(playing, Playing.STOP), calls.push("stop"), playing);
+      const setPower = h.clientAvrControl.setPower;
+      h.clientAvrControl.setPower = async (power) => {
+        const result = await setPower(power);
+        if (!power && wakeUps-- > 0) {
+          setImmediate(() => h.onPowerChanged(true)); // the pending start wakes the device up
+        }
+        return result;
+      };
+      const on = h.setPower(true);
+      await wait(5);
+      if (off) {
+        await h.setPower(false);
+      }
+      return { h, on, calls, reports };
+    }
+
+    it("a wake-up by the pending start is answered with standby again", async () => {
+      const { on, calls, reports } = await onAndOff({ wakeUps: 2 });
+      await on;
+      await wait(60);
+      assert.deepEqual(calls, ["PWON", "resume", "PWSTANDBY", "stop", "PWSTANDBY", "stop", "PWSTANDBY"]);
+      assert.deepEqual(reports, [], "the tile stays off");
+    });
+
+    it("gives up after three times and shows the real state", async () => {
+      const { calls, reports } = await onAndOff({ wakeUps: 10 });
+      await wait(100);
+      assert.equal(calls.filter((call) => call === "PWSTANDBY").length, 4);
+      assert.deepEqual(reports, [true]);
+    });
+
+    it("switching off a second time in the meantime doesn't end the protection", async () => {
+      const { h, calls, reports } = await onAndOff({ wakeUps: 2 });
+      await h.setPower(false);
+      await wait(60);
+      assert.equal(calls.at(-1), "PWSTANDBY");
+      assert.deepEqual(reports, []);
+    });
+
+    it("switching on again on purpose wins", async () => {
+      const { h, calls } = await onAndOff({ wakeUps: 1 });
+      await wait(1);
+      void h.setPower(true);
+      await wait(40);
+      assert.equal(calls.filter((call) => call === "PWSTANDBY").length, 1);
+    });
+
+    it("later, or if nothing was being started, a device switched on elsewhere stays on", async () => {
+      const { h, calls, reports } = await onAndOff();
+      h.wakeUpGuard.until = Date.now() - 1;
+      h.onPowerChanged(true);
+      assert.deepEqual(reports, [true]);
+
+      const plain = hybrid();
+      plain.h.powerUpdateCallback = (power) => reports.push(power);
+      await plain.h.setPower(false);
+      plain.h.onPowerChanged(true);
+      await wait(20);
+      assert.deepEqual(plain.calls, ["PWSTANDBY"]);
+      assert.deepEqual(reports, [true, true]);
+      assert.equal(calls.filter((call) => call === "PWSTANDBY").length, 1);
+    });
   });
 
   it("switching off only sends standby", async () => {

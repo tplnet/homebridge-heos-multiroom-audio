@@ -345,7 +345,7 @@ export class DenonClientHeosCli extends DenonClient {
   // without any reaction of the device (no event, same play state), the command was lost: no need to wait longer
   private static readonly PLAY_REACTION_CHECKS = 3;
   private static readonly RESTART_REACTION_CHECKS = 5;
-  // a radio station the device is loading: some need much longer than others (17 seconds seen)
+  // a radio station the device is loading: a Denon Home Amp needs about 15 seconds after standby
   private static readonly STATION_CHECKS = 25;
   /** Number of the current attempt to resume playback; a higher number cancels the ones before. */
   private resumeRun = 0;
