@@ -33,7 +33,8 @@ const deviceData = () => devices.map((device) => (device.ownInputs ? device.data
 const errorsOf = (device) => rules.deviceErrors(deviceData(), devices.indexOf(device));
 const nameOf = (device) => device.data.name?.trim() || t.newDevice;
 
-/** Hands the current state to the Homebridge UI, which saves it with its button "Save". Keys are never removed, see CLAUDE.md. */
+/** Hands the current state to the Homebridge UI, which saves it with its button "Save". Keys are never removed: the Homebridge UI
+ * copies the new block over the old one, a missing key would stay saved. */
 function configChanged() {
   config = { ...config, devices: rules.devicesToSave(deviceData()) };
   homebridge.updatePluginConfig([config, ...pluginConfig.slice(1)]).catch((error) => homebridge.toast.error(String(error?.message ?? error)));

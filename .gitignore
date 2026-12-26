@@ -142,3 +142,6 @@ icon/
 
 # files saved from a chat by the Claude app
 Claude outputs/
+
+# notes for Claude sessions, only kept locally
+CLAUDE.md
