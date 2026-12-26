@@ -14,6 +14,8 @@ export const HEOS_SEARCH_TARGET = "urn:schemas-denon-com:device:ACT-Denon:1";
 
 const SSDP_ADDRESS = "239.255.255.250";
 const SSDP_PORT = 1900;
+// UDP messages can get lost: the first search is repeated, so a device isn't missed until the next regular search
+const STARTUP_SEARCH_DELAYS_MS = [2000, 4000, 6000];
 
 export interface DiscoveredHeosDevice {
   serialNumber: string;
@@ -27,6 +29,8 @@ export interface DiscoveredHeosDevice {
 export interface HeosDiscoveryOptions {
   /** How often an M-SEARCH is sent (devices switched on later are found with the next search). */
   searchIntervalMs?: number;
+  /** When the first search is repeated after the start. */
+  startupSearchDelaysMs?: number[];
   /** Timeout for fetching a device description. */
   fetchTimeoutMs?: number;
   /** Local IPv4 addresses to search from. Defaults to all external IPv4 interfaces. */
@@ -107,6 +111,8 @@ export async function readSerialNumber(ip: string, timeoutMs = 3000): Promise<st
 
 export class HeosDiscovery extends EventEmitter {
   private readonly searchIntervalMs: number;
+  private readonly startupSearchDelaysMs: number[];
+  private startupSearchTimers: NodeJS.Timeout[] = [];
   private readonly fetchTimeoutMs: number;
   private readonly interfaceAddresses?: string[];
   private readonly target: { address: string; port: number };
@@ -123,6 +129,7 @@ export class HeosDiscovery extends EventEmitter {
   constructor(options: HeosDiscoveryOptions = {}) {
     super();
     this.searchIntervalMs = options.searchIntervalMs ?? 2 * 60 * 1000;
+    this.startupSearchDelaysMs = options.startupSearchDelaysMs ?? STARTUP_SEARCH_DELAYS_MS;
     this.fetchTimeoutMs = options.fetchTimeoutMs ?? 5000;
     this.interfaceAddresses = options.interfaceAddresses;
     this.target = options.target ?? { address: SSDP_ADDRESS, port: SSDP_PORT };
@@ -147,6 +154,11 @@ export class HeosDiscovery extends EventEmitter {
     }
 
     this.search();
+    this.startupSearchTimers = this.startupSearchDelaysMs.map((delay) => {
+      const timer = setTimeout(() => this.search(), delay);
+      timer.unref?.();
+      return timer;
+    });
     this.searchTimer = setInterval(() => this.search(), this.searchIntervalMs);
     this.searchTimer.unref?.();
   }
@@ -154,6 +166,7 @@ export class HeosDiscovery extends EventEmitter {
   stop() {
     this.stopped = true;
     clearInterval(this.searchTimer);
+    this.startupSearchTimers.forEach((timer) => clearTimeout(timer));
     this.requests.forEach((request) => request.destroy());
     this.requests.clear();
     for (const socket of this.sockets) {

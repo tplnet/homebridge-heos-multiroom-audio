@@ -36,7 +36,7 @@ describe("HEOS power on", () => {
   /**
    * Fake device. `states` is the sequence of answers to get_play_state (the last one repeats).
    */
-  const device = ({ states, media = RADIO, setPlay = "success" }) => {
+  const device = ({ states, media = RADIO, setPlay = "success", favorites = [], events = {}, refuse = [] }) => {
     written = [];
     let stateIndex = 0;
     client.socket = {
@@ -46,7 +46,17 @@ describe("HEOS power on", () => {
         written.push(command);
         const [name] = command.split("?");
         let reply;
-        if (name === "player/get_play_state") {
+        // an event sent right after the command, e.g. { "player/set_play_state": "event/player_state_changed" }
+        if (events[name]) {
+          setImmediate(() => client.dataHandler(Buffer.from(heos({ heos: { command: events[name], message: `pid=${PID}&state=stop` } }))));
+        }
+        if (refuse.includes(name)) {
+          reply = { heos: { command: name, result: "fail", message: "eid=3&text=Wrong number of arguments" } };
+        } else if (name === "browse/browse") {
+          reply = { heos: { command: name, result: "success", message: `sid=1028&returned=${favorites.length}&count=${favorites.length}` }, payload: favorites };
+        } else if (name === "browse/play_stream") {
+          reply = { heos: { command: name, result: "success", message: `command under process&pid=${PID}` } };
+        } else if (name === "player/get_play_state") {
           const state = states[Math.min(stateIndex++, states.length - 1)];
           reply = { heos: { command: name, result: "success", message: `pid=${PID}&state=${state}` } };
         } else if (name === "player/get_now_playing_media") {
@@ -72,9 +82,9 @@ describe("HEOS power on", () => {
   });
 
   it("resumes a radio station that needs a few seconds to buffer", async () => {
-    device({ states: ["stop", "stop", "stop", "stop", "stop", "play"] });
+    device({ states: ["stop", "stop", "stop", "stop", "stop", "stop", "stop", "play"], events: { "player/set_play_state": "event/player_state_changed" } });
     assert.equal(await client.setPower(true), true);
-    assert.ok(!commands().includes("browse/play_preset"));
+    assert.ok(!commands().some((command) => command.startsWith("browse/")), "the device reacted: no restart, no favorite");
     assert.deepEqual(infos, []);
   });
 
@@ -108,7 +118,8 @@ describe("HEOS power on", () => {
   });
 
   it("starts the favorite if play is accepted but playback doesn't start", async () => {
-    device({ states: [...Array(9).fill("pause"), "play"] }); // stays paused until the favorite plays
+    // reacts, but stays paused until the favorite plays
+    device({ states: [...Array(9).fill("pause"), "play"], events: { "player/set_play_state": "event/player_now_playing_changed" } });
     assert.equal(await client.setPower(true), true);
     assert.deepEqual(commands(), [
       "player/get_play_state",
@@ -120,6 +131,52 @@ describe("HEOS power on", () => {
       "player/get_play_state",
     ]);
     assert.deepEqual(infos, ["Playback did not start, starting HEOS favorite 1."]);
+  });
+
+  describe("the device confirms play, but doesn't react (Denon Home Amp after standby)", () => {
+    const OWN_STATION = { type: "station", song: "My Station", station: "My Station", album: "", artist: "", mid: "http://stream.example:8700/live?a=1&b=$&", qid: 1, sid: 0 };
+    const noReaction = Array(5).fill("stop"); // before, three checks, before the restart
+
+    it("starts the last station again by its address, unchanged", async () => {
+      device({ states: [...noReaction, "stop", "unknown", "play"], media: OWN_STATION, favorites: [{ name: "Other Station", mid: "s1" }] });
+      assert.equal(await client.setPower(true), true);
+      assert.ok(written.includes(`browse/play_stream?pid=${PID}&url=${OWN_STATION.mid}`));
+      assert.ok(!commands().includes("browse/play_preset"));
+      assert.deepEqual(infos, ['The device did not react to "play", starting the last station again (My Station).']);
+    });
+
+    it("a station that is a HEOS favorite is started as favorite", async () => {
+      device({ states: [...noReaction, "play"], favorites: [{ name: "Other Station", mid: "s1" }, { name: "RADIO HAMBURG Live", mid: "s2" }] });
+      assert.equal(await client.setPower(true), true);
+      assert.deepEqual(written.filter((command) => command.startsWith("browse/play")), [`browse/play_preset?pid=${PID}&preset=2`]);
+    });
+
+    it("uses the address if the favorites can't be read", async () => {
+      device({ states: [...noReaction, "play"], media: OWN_STATION, refuse: ["browse/browse"] });
+      assert.equal(await client.setPower(true), true);
+      assert.ok(commands().includes("browse/play_stream"));
+    });
+
+    it("other sources get a second play", async () => {
+      device({ states: [...noReaction, "play"], media: { type: "song", song: "Title", artist: "Artist", mid: "spotify:track:1", sid: 4 } });
+      assert.equal(await client.setPower(true), true);
+      assert.equal(commands().filter((command) => command === "player/set_play_state").length, 2);
+      assert.ok(!commands().some((command) => command.startsWith("browse/")));
+      assert.deepEqual(infos, ['The device did not react to "play", trying again.']);
+    });
+
+    it("starts the power on favorite if that doesn't help either", async () => {
+      device({ states: [...noReaction, ...Array(5).fill("stop"), "play"], media: OWN_STATION });
+      assert.equal(await client.setPower(true), true);
+      assert.equal(commands().at(-2), "browse/play_preset");
+      assert.equal(infos.at(-1), "Playback did not start, starting HEOS favorite 1.");
+    });
+
+    it("starts the power on favorite if the device refuses the station", async () => {
+      device({ states: [...noReaction, "play"], media: OWN_STATION, refuse: ["browse/play_stream"] });
+      assert.equal(await client.setPower(true), true);
+      assert.equal(commands().at(-2), "browse/play_preset");
+    });
   });
 
   it("starts the configured favorite if the speaker refuses to play", async () => {

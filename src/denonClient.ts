@@ -293,10 +293,10 @@ export abstract class DenonClient implements IDenonClient {
 
     let commandStr = specCommand.COMMAND + (specCommand.PARAMS ?? "");
     if (pid !== undefined) {
-      commandStr = commandStr.replace("[PID]", pid.toString());
+      commandStr = commandStr.replace("[PID]", () => pid.toString());
     }
     if (value !== undefined) {
-      commandStr = commandStr.replace("[VALUE]", value);
+      commandStr = commandStr.replace("[VALUE]", () => value);
     }
 
     if (!specCommand.EXP_RES) {

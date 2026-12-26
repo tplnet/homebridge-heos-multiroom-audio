@@ -2,6 +2,13 @@
 
 All notable changes of this project.
 
+## 3.1.1-beta.1 (2026-12-26)
+
+### Fixed
+
+- **HEOS CLI / Hybrid: switching on continues the last radio station even if the device ignores the first "play", and the music starts sooner.** A Denon Home Amp confirmed "play" right after standby, but did nothing; after 8 seconds the HEOS favorite started instead of the last station (about 15 seconds until there was music). Now the plugin notices after about 3 seconds that the device doesn't react and starts the last station again itself: as HEOS favorite if it is one, otherwise by its stream address. Other sources (e.g. Spotify) get a second "play". The *Power On Favorite* / *Power On Quick Select* only starts if that doesn't help either. A device that does react still gets 8 seconds, so slow stations aren't replaced. The log shows `The device did not react to "play", starting the last station again`.
+- **Devices are found more reliably at the start.** If the first search message got lost, a device was only added with the next search 2 minutes later and showed *No Response* until then. The search is now repeated after 2, 4 and 6 seconds.
+
 ## 3.1.0 (2026-12-26)
 
 Combines 3.1.0-beta.1 and beta.2. No changes to the configuration are needed.

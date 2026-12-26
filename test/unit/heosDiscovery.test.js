@@ -117,6 +117,22 @@ describe("HeosDiscovery", () => {
     assert.equal(requests, 1, "the description is fetched only once");
   });
 
+  it("repeats the first search shortly after the start, not after a stop", async () => {
+    searches = [];
+    let answers = 0;
+    respondWith = () => (++answers === 1 ? [] : [response("/desc.xml")]); // the first answer gets lost
+    const discovery = createDiscovery({ startupSearchDelaysMs: [30, 60, 200] });
+    const found = [];
+    discovery.on("device", (device) => found.push(device));
+    await discovery.start();
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    discovery.stop();
+    assert.equal(found.length, 1);
+    assert.equal(searches.length, 3);
+    await new Promise((resolve) => setTimeout(resolve, 120));
+    assert.equal(searches.length, 3);
+  });
+
   it("emits a device again when its address changes, also back to the former one", async () => {
     let path = "/a.xml";
     respondWith = () => [response(path)];
