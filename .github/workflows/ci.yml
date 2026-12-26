@@ -37,6 +37,10 @@ jobs:
         run: npm install --no-save homebridge@${{ matrix.homebridge }}
       - run: npm run lint
       - run: npm test
+        if: matrix.node != 24 || matrix.homebridge != 'devDependency'
+      - name: Tests with coverage (shown on the summary page of the run)
+        if: matrix.node == 24 && matrix.homebridge == 'devDependency'
+        run: npm run coverage
       - name: Smoke test with simulated devices
         run: node scripts/smoke-test.mjs
       - name: Upload smoke test log

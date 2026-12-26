@@ -76,6 +76,7 @@
     "prepare": "npm run build",
     "lint": "eslint . --max-warnings=0",
     "test": "npm run build && node --test \"test/unit/**/*.test.js\"",
+    "coverage": "npm run build && node scripts/coverage.mjs \"test/unit/**/*.test.js\"",
     "smoke": "npm run build && node scripts/smoke-test.mjs",
     "check": "npm audit --omit=dev --audit-level=low && npm run lint && npm test && node scripts/smoke-test.mjs",
     "prepublishOnly": "npm run lint && npm test",

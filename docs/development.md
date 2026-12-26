@@ -8,6 +8,7 @@ cd homebridge-heos-multiroom-audio
 npm install          # also builds the plugin
 npm run lint
 npm test             # builds and runs the unit tests (no device needed)
+npm run coverage     # the same tests with a coverage report, only for information
 npm run smoke        # compatibility smoke test with simulated devices
 npm run check        # everything: audit, lint, tests, smoke test
 npm run watch        # starts a local Homebridge with test/hbConfig and rebuilds on change
