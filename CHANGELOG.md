@@ -2,6 +2,19 @@
 
 All notable changes of this project.
 
+## 3.1.0 (2026-12-26)
+
+Combines 3.1.0-beta.1 and beta.2. No changes to the configuration are needed.
+
+### Added
+
+- **The plugin follows a changed IP address (*Device Discovery* on).** If a device no longer answers at its address and the search finds its serial number at another one, the plugin uses the new address without a restart and notes it in the log. This applies to devices set up manually and to automatically added ones. The configuration isn't changed by this: on the tab *Devices in the network*, a device set up manually shows the new address with the button *Use address*.
+- **Settings page: *Edit* also for devices set up manually.** On the tab *Devices in the network* it opens the entry of the device on the *Settings* tab, also when the device wasn't found.
+
+### Changed
+
+- **Devices appear in Apple Home with the icon of a speaker or an audio receiver instead of a TV:** Denon Home speakers and other devices with the protocol *HEOS CLI* as a speaker, the Denon Home Amp and AV receivers (*Hybrid*, *AVR Control*) as an audio receiver. Devices that are already in Apple Home change their icon by themselves after the update and stay paired. Power, inputs and the Remote work as before.
+
 ## 3.1.0-beta.2 (2026-12-25)
 
 ### Changed
