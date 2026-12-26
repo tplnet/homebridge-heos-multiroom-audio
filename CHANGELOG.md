@@ -6,7 +6,7 @@ All notable changes of this project.
 
 ### Fixed
 
-- **HEOS CLI / Hybrid: a radio station that takes long to start is no longer replaced by the HEOS favorite when switching on.** Some stations need much longer than others until there is sound (17 seconds seen on a Denon Home Amp, also when started in the HEOS app); the plugin gave up after 8 seconds. If the device reacts and is loading a station, the plugin now waits up to 25 seconds. The same applies to the *Power On Favorite* itself.
+- **HEOS CLI / Hybrid: a radio station that takes long to start is no longer replaced by the HEOS favorite when switching on.** After standby, a Denon Home Amp needs about 15 seconds until it plays anything (also when started in the HEOS app); the plugin gave up after 8 seconds. If the device reacts and is loading a station, the plugin now waits up to 25 seconds. The same applies to the *Power On Favorite* itself.
 - **Switching off or choosing another input while the device is still starting the music now really stops it.** Before, the plugin could start the HEOS favorite afterwards. Switching on twice in a row (e.g. by a scene and an automation) no longer starts the music twice.
 
 ## 3.1.1-beta.1 (2026-12-26)
