@@ -221,11 +221,12 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
   describe("switched off while the music is starting", () => {
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     /** Switches on, and off again while the start of the music is running. */
-    async function onAndOff({ wakeUps = 0, off = true } = {}) {
+    async function onAndOff({ wakeUps = 0, ignored = 0, sameTime = false } = {}) {
       const { h, calls } = hybrid({ avrInput: "NET" });
       const reports = [];
       h.powerUpdateCallback = (power) => reports.push(power);
-      h.repeatedStandbyDelayMs = 5;
+      h.repeatedStopDelayMs = 3;
+      h.repeatedStandbyDelayMs = 3;
       let endStart;
       h.clientHeosCli.resumePlayback = () => (calls.push("resume"), new Promise((resolve) => (endStart = resolve)));
       h.clientHeosCli.cancelResume = () => endStart?.(false);
@@ -233,16 +234,22 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
       const setPower = h.clientAvrControl.setPower;
       h.clientAvrControl.setPower = async (power) => {
         const result = await setPower(power);
+        if (!power && calls.includes("stop") && ignored-- > 0) {
+          throw new Error("response for command 'PWSTANDBY' timed out");
+        }
         if (!power && wakeUps-- > 0) {
-          setImmediate(() => h.onPowerChanged(true)); // the pending start wakes the device up
+          // the pending start wakes the device up
+          if (sameTime) {
+            h.onPowerChanged(true);
+          } else {
+            setImmediate(() => h.onPowerChanged(true));
+          }
         }
         return result;
       };
       const on = h.setPower(true);
       await wait(5);
-      if (off) {
-        await h.setPower(false);
-      }
+      await h.setPower(false);
       return { h, on, calls, reports };
     }
 
@@ -252,6 +259,20 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
       await wait(60);
       assert.deepEqual(calls, ["PWON", "resume", "PWSTANDBY", "stop", "PWSTANDBY", "stop", "PWSTANDBY"]);
       assert.deepEqual(reports, [], "the tile stays off");
+    });
+
+    it("also if the wake-up arrives together with the answer", async () => {
+      const { calls, reports } = await onAndOff({ wakeUps: 2, sameTime: true });
+      await wait(60);
+      assert.equal(calls.filter((call) => call === "PWSTANDBY").length, 3);
+      assert.deepEqual(reports, []);
+    });
+
+    it("tries again if the device ignores the standby shortly after waking up", async () => {
+      const { calls, reports } = await onAndOff({ wakeUps: 1, ignored: 1 });
+      await wait(60);
+      assert.deepEqual(calls, ["PWON", "resume", "PWSTANDBY", "stop", "PWSTANDBY", "stop", "PWSTANDBY"]);
+      assert.deepEqual(reports, []);
     });
 
     it("gives up after three times and shows the real state", async () => {

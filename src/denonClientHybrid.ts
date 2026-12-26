@@ -8,6 +8,15 @@ import { DenonClientAvrControl } from "./denonClientAvrControl.js";
 import { DenonClientHeosCli } from "./denonClientHeosCli.js";
 import { ControlMode } from "./controlMode.js";
 
+/** Protection against waking up right after switching off, see DenonClientHybrid.WAKE_UP_WINDOW. */
+interface WakeUpGuard {
+  until: number;
+  repeats: number;
+  /** repeatStandby() is running; it handles further wake-ups. */
+  repeating: boolean;
+  wokenUp: boolean;
+}
+
 export class DenonClientHybrid implements IDenonClient {
   public readonly controlMode = ControlMode.HYBRID;
   public readonly serialNumber: string;
@@ -167,8 +176,11 @@ export class DenonClientHybrid implements IDenonClient {
    */
   private static readonly WAKE_UP_WINDOW = 3000;
   private static readonly MAX_REPEATED_STANDBY = 3;
-  private repeatedStandbyDelayMs = 1000;
-  private wakeUpGuard: { until: number; repeats: number } | undefined;
+  /** Pause after the wake-up, before the playback is stopped. */
+  private repeatedStopDelayMs = 1000;
+  /** Pause after that: the device ignores a standby command shortly after waking up (1 s too early, 6 s fine). */
+  private repeatedStandbyDelayMs = 4000;
+  private wakeUpGuard: WakeUpGuard | undefined;
 
   private cancelResume() {
     this.resumeRun++;
@@ -177,12 +189,11 @@ export class DenonClientHybrid implements IDenonClient {
 
   private onPowerChanged(power: boolean) {
     const guard = this.wakeUpGuard;
-    if (power && guard?.until === 0) {
-      return; // the next standby is already on its way
+    if (power && guard?.repeating) {
+      guard.wokenUp = true; // handled by repeatStandby()
+      return;
     }
-    if (power && guard && Date.now() < guard.until && guard.repeats < DenonClientHybrid.MAX_REPEATED_STANDBY) {
-      guard.repeats++;
-      guard.until = 0; // until the next standby was sent
+    if (power && guard && Date.now() < guard.until) {
       void this.repeatStandby(guard);
       return;
     }
@@ -192,30 +203,50 @@ export class DenonClientHybrid implements IDenonClient {
     this.powerUpdateCallback?.(power);
   }
 
-  private async repeatStandby(guard: { until: number; repeats: number }) {
+  private async repeatStandby(guard: WakeUpGuard) {
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const reason = (error: unknown) => (error instanceof Error ? error.message : error);
+    guard.repeating = true;
     this.debugLog("The start of the music woke the device up after it was switched off. Switching it off again.");
-    try {
-      await new Promise((resolve) => setTimeout(resolve, this.repeatedStandbyDelayMs));
+    while (guard.repeats < DenonClientHybrid.MAX_REPEATED_STANDBY) {
+      guard.repeats++;
+      await wait(this.repeatedStopDelayMs);
       if (guard !== this.wakeUpGuard) {
-        return; // switched on again in the meantime
+        return; // switched on or off again in the meantime
       }
-      await this.clientHeosCli.setPlaying(Playing.STOP).catch((error) => this.debugLog("Could not stop the playback:", error instanceof Error ? error.message : error));
+      await this.clientHeosCli.setPlaying(Playing.STOP).catch((error) => this.debugLog("Could not stop the playback:", reason(error)));
+      await wait(this.repeatedStandbyDelayMs);
       if (guard !== this.wakeUpGuard) {
         return;
       }
-      guard.until = Date.now() + DenonClientHybrid.WAKE_UP_WINDOW;
-      await this.clientAvrControl.setPower(false);
-    } catch (error) {
-      this.debugLog("Could not switch the device off again:", error instanceof Error ? error.message : error);
-      if (guard === this.wakeUpGuard) {
-        this.powerUpdateCallback?.(true);
+      guard.wokenUp = false;
+      try {
+        await this.clientAvrControl.setPower(false);
+      } catch (error) {
+        this.debugLog("Could not switch the device off again:", reason(error));
+        continue;
       }
+      if (guard !== this.wakeUpGuard) {
+        return;
+      }
+      if (!guard.wokenUp) {
+        guard.repeating = false;
+        guard.until = Date.now() + DenonClientHybrid.WAKE_UP_WINDOW;
+        return;
+      }
+    }
+    if (guard === this.wakeUpGuard) {
+      this.wakeUpGuard = undefined;
+      this.powerUpdateCallback?.(true); // give up and show the real state
     }
   }
 
   public async setPower(power: boolean): Promise<boolean> {
-    const guarded = this.wakeUpGuard !== undefined && (this.wakeUpGuard.until === 0 || Date.now() < this.wakeUpGuard.until);
-    this.wakeUpGuard = !power && (this.switchingOn || guarded) ? { until: Date.now() + DenonClientHybrid.WAKE_UP_WINDOW, repeats: 0 } : undefined;
+    const guarded = this.wakeUpGuard !== undefined && (this.wakeUpGuard.repeating || Date.now() < this.wakeUpGuard.until);
+    this.wakeUpGuard =
+      !power && (this.switchingOn || guarded)
+        ? { until: Date.now() + DenonClientHybrid.WAKE_UP_WINDOW, repeats: 0, repeating: false, wokenUp: false }
+        : undefined;
     this.cancelResume();
     const run = this.resumeRun;
     this.switchingOn = power;

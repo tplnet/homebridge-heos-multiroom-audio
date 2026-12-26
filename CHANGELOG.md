@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.1.1-beta.4 (2026-12-26)
+
+### Fixed
+
+- **Hybrid: a device that is switched off while it is still starting the music really goes to standby.** With beta.3 the music no longer started, but a Denon Home Amp stayed on: it ignores a standby command right after waking up. The plugin now waits a few seconds before switching it off again, and repeats that if the device doesn't answer.
+
 ## 3.1.1-beta.3 (2026-12-26)
 
 ### Fixed
