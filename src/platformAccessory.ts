@@ -70,6 +70,7 @@ export class DenonAudioAccessory {
   private volumeChangeOngoing = false;
   private pendingActive: { value: boolean; until: number } | undefined;
   private powerChangeInProgress = false;
+  private powerChangeNumber = 0;
   /** The power change running in the background (for tests). */
   private powerChange: Promise<void> | undefined;
   private playingChangeOngoing = false;
@@ -689,6 +690,11 @@ export class DenonAudioAccessory {
       await this.setActiveWhileUnreachable(active);
       return;
     }
+    if (active && this.powerChangeInProgress && this.pendingActive?.value === true) {
+      this.log.debug("Already switching on.");
+      return;
+    }
+    const change = ++this.powerChangeNumber;
     // Report the requested state right away: switching on can take a few seconds (e.g. when the power on favorite is
     // started), and the device reports intermediate states during that time.
     this.pendingActive = { value: active, until: Number.POSITIVE_INFINITY };
@@ -698,12 +704,18 @@ export class DenonAudioAccessory {
     this.powerChange = this.denonClient
       .setPower(active)
       .then(() => {
+        if (change !== this.powerChangeNumber) {
+          return; // switched again in the meantime
+        }
         this.pendingActive = { value: active, until: Date.now() + DenonAudioAccessory.POWER_STATE_SETTLE_TIME };
         this.markReachable();
       })
       .catch(async (error) => {
-        this.pendingActive = undefined;
         this.logCommandError("setting power status", error);
+        if (change !== this.powerChangeNumber) {
+          return;
+        }
+        this.pendingActive = undefined;
         // show the real state again – if the device can't tell it either (unreachable), don't guess the old state:
         // that made the tile jump back to "On" while the device was switched off at the mains
         const deviceState = await this.denonClient.getPower().catch(() => undefined);
@@ -717,7 +729,9 @@ export class DenonAudioAccessory {
         }
       })
       .finally(() => {
-        this.powerChangeInProgress = false;
+        if (change === this.powerChangeNumber) {
+          this.powerChangeInProgress = false;
+        }
       });
   }
 

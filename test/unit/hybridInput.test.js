@@ -14,7 +14,8 @@ function hybridWithoutConnections(knownInputIds, heosInput = "spotify") {
     knownInputIds,
     debugLog: () => {},
     inputUpdateCallback: (input) => reported.push(input),
-    clientHeosCli: { getInput: async () => heosInput },
+    clientHeosCli: { cancelResume: () => {},
+      getInput: async () => heosInput },
   });
   return { hybrid, reported };
 }
@@ -112,6 +113,7 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
     Object.assign(h, {
       knownInputIds,
       resumeDelayMs: 0,
+      resumeRun: 0,
       debugLog: () => {},
       clientAvrControl: {
         setPower: async (power) => (calls.push(power ? "PWON" : "PWSTANDBY"), power),
@@ -127,6 +129,7 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
           if (answer instanceof Error) throw answer;
           return answer;
         },
+        cancelResume: () => {},
         resumePlayback: async () => {
           calls.push("resume");
           if (resumeFails) throw new Error("timeout");
@@ -196,6 +199,22 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
     const { h, calls } = hybrid({ resumeFails: true });
     assert.equal(await h.setPower(true), true);
     assert.deepEqual(calls, ["PWON", "resume"]);
+  });
+
+  it("switched off or to another input right after switching on: the music doesn't start", async () => {
+    for (const interrupt of [(h) => h.setPower(false), (h) => h.onAvrInputChanged("AUX1")]) {
+      const { h, calls } = hybrid({ avrInput: "NET" });
+      h.resumeDelayMs = 20;
+      let cancelled = 0;
+      h.clientHeosCli.cancelResume = () => cancelled++;
+      const on = h.setPower(true);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      cancelled = 0;
+      await interrupt(h);
+      await on;
+      assert.ok(!calls.includes("resume"));
+      assert.equal(cancelled, 1, "also a running attempt of the HEOS client is cancelled");
+    }
   });
 
   it("switching off only sends standby", async () => {

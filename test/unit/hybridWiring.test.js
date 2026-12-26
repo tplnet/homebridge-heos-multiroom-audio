@@ -59,12 +59,15 @@ describe("Hybrid: set up of the two connections", () => {
   });
 
   it("power changes come from AVR Control, mute, volume and source from HEOS", () => {
-    const power = () => {};
+    const powerReports = [];
+    const power = (on) => powerReports.push(on);
     const mute = () => {};
     const volume = () => {};
     const input = () => {};
     const hybrid = createHybrid({ power, mute, volume, input });
-    assert.equal(hybrid.clientAvrControl.powerUpdateCallback, power);
+    hybrid.clientAvrControl.powerUpdateCallback(true);
+    hybrid.clientAvrControl.powerUpdateCallback(false);
+    assert.deepEqual(powerReports, [true, false]);
     assert.equal(hybrid.clientAvrControl.muteUpdateCallback, undefined);
     assert.equal(hybrid.clientAvrControl.volumeUpdateCallback, undefined);
     assert.equal(hybrid.clientHeosCli.powerUpdateCallback, undefined);

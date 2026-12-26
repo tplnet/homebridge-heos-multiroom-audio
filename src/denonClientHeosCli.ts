@@ -24,6 +24,14 @@ interface HeosResponse {
   payload?: unknown;
 }
 
+type PlaybackResult = "playing" | "notStarted" | "noReaction" | "cancelled";
+
+/** Play state and number of playback events before a command. */
+interface PlaybackSnapshot {
+  state?: string;
+  events: number;
+}
+
 /** Answer to player/get_now_playing_media (the fields used here). */
 interface NowPlayingMedia {
   type?: string;
@@ -337,6 +345,10 @@ export class DenonClientHeosCli extends DenonClient {
   // without any reaction of the device (no event, same play state), the command was lost: no need to wait longer
   private static readonly PLAY_REACTION_CHECKS = 3;
   private static readonly RESTART_REACTION_CHECKS = 5;
+  // a radio station the device is loading: some need much longer than others (17 seconds seen)
+  private static readonly STATION_CHECKS = 25;
+  /** Number of the current attempt to resume playback; a higher number cancels the ones before. */
+  private resumeRun = 0;
   /** Counts the events about the playback of this player. */
   private playbackEvents = 0;
   /** Log for actions the user should see without debug logging (e.g. starting the power on favorite). */
@@ -613,6 +625,13 @@ export class DenonClientHeosCli extends DenonClient {
   }
 
   public async setPlaying(playing: Playing): Promise<Playing> {
+    if (playing !== Playing.PLAY) {
+      this.cancelResume();
+    }
+    return this.sendPlaying(playing);
+  }
+
+  private async sendPlaying(playing: Playing): Promise<Playing> {
     const response = await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.SET, {
       value: findValueByMap(DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES, playing),
     });
@@ -671,7 +690,11 @@ export class DenonClientHeosCli extends DenonClient {
     if (!power) {
       playing = isPlaying[await this.setPlaying(Playing.STOP)];
     } else {
+      const run = this.resumeRun + 1;
       playing = await this.resumePlayback();
+      if (run !== this.resumeRun) {
+        return playing; // cancelled: the state belongs to the newer command
+      }
     }
     this.powerUpdateCallback?.(playing);
     return playing;
@@ -682,6 +705,7 @@ export class DenonClientHeosCli extends DenonClient {
    * Also used by Hybrid after switching the device on.
    */
   public async resumePlayback(): Promise<boolean> {
+    const run = ++this.resumeRun;
     const PLAY = DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES.PLAY.VALUE;
     const rawState = await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.GET, {});
     if (rawState === PLAY) {
@@ -694,24 +718,24 @@ export class DenonClientHeosCli extends DenonClient {
     if (fallback) {
       if (rawState === DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES.UNKNOWN.VALUE) {
         this.infoLog(`Nothing to resume, starting ${fallback.label}.`);
-        return this.startFallback(fallback);
+        return this.startFallback(fallback, run);
       }
       media = await this.readMedia();
       if (media && DenonClientHeosCli.isEmptyMedia(media)) {
         this.infoLog(`Nothing to resume (no current media), starting ${fallback.label}.`);
-        return this.startFallback(fallback);
+        return this.startFallback(fallback, run);
       }
     }
 
     const before = { state: rawState, events: this.playbackEvents };
     try {
-      await this.setPlaying(Playing.PLAY);
+      await this.sendPlaying(Playing.PLAY);
     } catch (error) {
       if (!(error instanceof CommandFailedException) || !fallback) {
         throw error;
       }
       this.infoLog(`The speaker refused to resume playback, starting ${fallback.label}.`);
-      return this.startFallback(fallback);
+      return this.startFallback(fallback, run);
     }
 
     if (!fallback) {
@@ -719,32 +743,49 @@ export class DenonClientHeosCli extends DenonClient {
     }
 
     // Some devices accept "play" without having anything to play (they stay paused), so check that playback started.
-    const result = await this.waitForPlayback(DenonClientHeosCli.PLAY_REACTION_CHECKS, before);
-    if (result === "playing") {
-      return true;
+    const checks = DenonClientHeosCli.isStation(media) ? DenonClientHeosCli.STATION_CHECKS : DenonClientHeosCli.PLAY_VERIFY_CHECKS;
+    let result = await this.waitForPlayback(run, before, checks, DenonClientHeosCli.PLAY_REACTION_CHECKS);
+    if (result === "noReaction") {
+      result = await this.restartMedia(media, run);
     }
-    if (result === "noReaction" && (await this.restartMedia(media))) {
-      return true;
+    if (result === "playing" || result === "cancelled") {
+      return result === "playing";
     }
     this.infoLog(`Playback did not start, starting ${fallback.label}.`);
-    return this.startFallback(fallback);
+    return this.startFallback(fallback, run);
+  }
+
+  /** Stops waiting for playback and starting a fallback: the device was switched off or something else was chosen. */
+  public cancelResume() {
+    this.resumeRun++;
+  }
+
+  private static isStation(media: NowPlayingMedia | undefined): media is NowPlayingMedia & { mid: string } {
+    return media?.type === "station" && typeof media.mid === "string" && /^https?:\/\/\S+$/i.test(media.mid);
   }
 
   /**
-   * "playing" as soon as the device reports "play", "notStarted" if it doesn't within PLAY_VERIFY_CHECKS intervals.
-   * With reactionChecks: "noReaction" if there was neither an event nor another play state by then, compared to
+   * "playing" as soon as the device reports "play", "notStarted" if it doesn't within `checks` intervals.
+   * "noReaction" if there was neither an event nor another play state after `reactionChecks` intervals, compared to
    * `before` (taken before the command was sent: an event can arrive before the answer).
+   * "cancelled" if a newer command came in between.
    */
-  private async waitForPlayback(reactionChecks?: number, before?: { state: string; events: number }): Promise<"playing" | "notStarted" | "noReaction"> {
+  private async waitForPlayback(run: number, before: PlaybackSnapshot, checks: number, reactionChecks: number): Promise<PlaybackResult> {
     const PLAY = DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES.PLAY.VALUE;
     let reacted = false;
-    for (let check = 1; check <= DenonClientHeosCli.PLAY_VERIFY_CHECKS; check++) {
+    for (let check = 1; check <= checks; check++) {
       await new Promise((resolve) => setTimeout(resolve, this.playVerifyIntervalMs));
+      if (run !== this.resumeRun) {
+        return "cancelled";
+      }
       const state = await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.GET, {});
+      if (run !== this.resumeRun) {
+        return "cancelled";
+      }
       if (state === PLAY) {
         return "playing";
       }
-      reacted ||= state !== before?.state || this.playbackEvents !== before?.events;
+      reacted ||= (before.state !== undefined && state !== before.state) || this.playbackEvents !== before.events;
       if (check === reactionChecks && !reacted) {
         return "noReaction";
       }
@@ -756,15 +797,19 @@ export class DenonClientHeosCli extends DenonClient {
    * Starts the last media again after the device confirmed "play" without doing anything (seen on a Denon Home Amp
    * right after standby): a radio station as HEOS favorite or by its address, other sources with a second "play".
    */
-  private async restartMedia(media: NowPlayingMedia | undefined): Promise<boolean> {
+  private async restartMedia(media: NowPlayingMedia | undefined, run: number): Promise<PlaybackResult> {
     try {
-      const before = { state: await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.GET, {}), events: this.playbackEvents };
+      const before = await this.playbackSnapshot();
       if (before.state === DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES.PLAY.VALUE) {
-        return true;
+        return "playing";
       }
-      if (media?.type === "station" && typeof media.mid === "string" && /^https?:\/\/\S+$/i.test(media.mid)) {
+      const station = DenonClientHeosCli.isStation(media);
+      if (station) {
         this.infoLog(`The device did not react to "play", starting the last station again${media.station ? ` (${media.station})` : ""}.`);
         const favorite = await this.findFavorite(media);
+        if (run !== this.resumeRun) {
+          return "cancelled";
+        }
         if (favorite > 0) {
           await this.playFavorite(favorite);
         } else {
@@ -772,16 +817,21 @@ export class DenonClientHeosCli extends DenonClient {
         }
       } else {
         this.infoLog('The device did not react to "play", trying again.');
-        await this.setPlaying(Playing.PLAY);
+        await this.sendPlaying(Playing.PLAY);
       }
-      return (await this.waitForPlayback(DenonClientHeosCli.RESTART_REACTION_CHECKS, before)) === "playing";
+      const checks = station ? DenonClientHeosCli.STATION_CHECKS : DenonClientHeosCli.PLAY_VERIFY_CHECKS;
+      return await this.waitForPlayback(run, before, checks, DenonClientHeosCli.RESTART_REACTION_CHECKS);
     } catch (error) {
       if (error instanceof ConnectionTimeoutException) {
         throw error;
       }
       this.debugLog("Could not start the last media again:", error instanceof Error ? error.message : error);
-      return false;
+      return run === this.resumeRun ? "notStarted" : "cancelled";
     }
+  }
+
+  private async playbackSnapshot(): Promise<PlaybackSnapshot> {
+    return { state: await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.GET, {}), events: this.playbackEvents };
   }
 
   /** Number of the HEOS favorite with this station (keeps its source and cover), 0 if there is none. */
@@ -798,17 +848,23 @@ export class DenonClientHeosCli extends DenonClient {
 
   /**
    * Starts the favorite / Quick Select slot and checks that it plays. A device that was idle for days sometimes
-   * confirms the command but doesn't start (seen on a Denon Home Amp), so it is tried a second time.
+   * confirms the command but doesn't start (seen on a Denon Home Amp), so it is tried a second time. If the device
+   * does react, it is loading the station: that is not interrupted for longer.
    */
-  private async startFallback(fallback: { label: string; start: () => Promise<boolean> }): Promise<boolean> {
-    await fallback.start();
-    if ((await this.waitForPlayback()) === "playing") {
-      return true;
-    }
-    this.infoLog(`${fallback.label} did not start, trying again.`);
-    await fallback.start();
-    if ((await this.waitForPlayback()) === "playing") {
-      return true;
+  private async startFallback(fallback: { label: string; start: () => Promise<boolean> }, run: number): Promise<boolean> {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (run !== this.resumeRun) {
+        return false;
+      }
+      if (attempt === 2) {
+        this.infoLog(`${fallback.label} did not start, trying again.`);
+      }
+      const events = this.playbackEvents;
+      await fallback.start();
+      const result = await this.waitForPlayback(run, { events }, DenonClientHeosCli.STATION_CHECKS, DenonClientHeosCli.PLAY_VERIFY_CHECKS);
+      if (result === "playing" || result === "cancelled") {
+        return result === "playing";
+      }
     }
     this.infoLog(`${fallback.label} did not start. Check that it plays in the HEOS app.`);
     return false;
@@ -1005,6 +1061,7 @@ export class DenonClientHeosCli extends DenonClient {
   }
 
   public async setInput(inputID: string): Promise<string> {
+    this.cancelResume();
     const response = await this.sendCommand(DenonClientHeosCli.PROTOCOL.INPUT, CommandMode.SET, {
       value: inputID,
     });

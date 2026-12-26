@@ -1,7 +1,7 @@
 import { after, before, beforeEach, describe, it } from "node:test";
 import assert from "node:assert/strict";
 
-import { CommandFailedException } from "../../dist/denonClient.js";
+import { CommandFailedException, Playing } from "../../dist/denonClient.js";
 import { DenonClientHeosCli } from "../../dist/denonClientHeosCli.js";
 
 const PID = -555;
@@ -10,6 +10,7 @@ const heos = (obj) => JSON.stringify(obj) + "\r\n";
 // "now playing" payloads as reported by real devices
 const RADIO = { type: "station", song: "", station: "RADIO HAMBURG Live", album: "", artist: "", mid: "https://stream.example/live", qid: 1, sid: 3 };
 const EMPTY = { type: "station", song: "", station: "", album: "", artist: "", album_id: "1", mid: "1", qid: 1, sid: 4 };
+const SPOTIFY = { type: "song", song: "Title", station: "", album: "Album", artist: "Artist", mid: "spotify:track:1", sid: 4 };
 const AUX = { type: "station", song: "", station: "", album: "", artist: "", mid: "inputs/aux_in_1", sid: 1027 };
 
 describe("HEOS power on", () => {
@@ -119,7 +120,7 @@ describe("HEOS power on", () => {
 
   it("starts the favorite if play is accepted but playback doesn't start", async () => {
     // reacts, but stays paused until the favorite plays
-    device({ states: [...Array(9).fill("pause"), "play"], events: { "player/set_play_state": "event/player_now_playing_changed" } });
+    device({ states: [...Array(9).fill("pause"), "play"], media: SPOTIFY, events: { "player/set_play_state": "event/player_now_playing_changed" } });
     assert.equal(await client.setPower(true), true);
     assert.deepEqual(commands(), [
       "player/get_play_state",
@@ -158,11 +159,23 @@ describe("HEOS power on", () => {
     });
 
     it("other sources get a second play", async () => {
-      device({ states: [...noReaction, "play"], media: { type: "song", song: "Title", artist: "Artist", mid: "spotify:track:1", sid: 4 } });
+      device({ states: [...noReaction, "play"], media: SPOTIFY });
       assert.equal(await client.setPower(true), true);
       assert.equal(commands().filter((command) => command === "player/set_play_state").length, 2);
       assert.ok(!commands().some((command) => command.startsWith("browse/")));
       assert.deepEqual(infos, ['The device did not react to "play", trying again.']);
+    });
+
+    it("waits up to 25 seconds for a slow station if the device reacts to the restart", async () => {
+      const slow = { media: OWN_STATION, favorites: [{ name: "My Station", mid: OWN_STATION.mid }], events: { "browse/play_preset": "event/player_state_changed" } };
+      device({ states: [...noReaction, ...Array(17).fill("stop"), "play"], ...slow });
+      assert.equal(await client.setPower(true), true);
+      assert.equal(commands().filter((command) => command === "browse/play_preset").length, 1, "the station isn't interrupted");
+
+      device({ states: [...noReaction, ...Array(25).fill("stop"), "play"], ...slow });
+      client.setPowerOnFavorite(4, (message) => infos.push(message));
+      assert.equal(await client.setPower(true), true);
+      assert.equal(written.at(-2), `browse/play_preset?pid=${PID}&preset=4`, "the favorite after that");
     });
 
     it("starts the power on favorite if that doesn't help either", async () => {
@@ -217,6 +230,27 @@ describe("HEOS power on", () => {
       "HEOS favorite 1 did not start. Check that it plays in the HEOS app.",
     ]);
     assert.deepEqual(powerUpdates, [false]);
+  });
+
+  it("switching off, pausing or choosing an input while waiting: nothing is started afterwards", async () => {
+    for (const interrupt of [() => client.setPower(false), () => client.setPlaying(Playing.PAUSE), () => client.cancelResume()]) {
+      device({ states: ["stop"], events: { "player/set_play_state": "event/player_state_changed" } });
+      powerUpdates.length = 0;
+      const on = client.setPower(true);
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      await interrupt();
+      assert.equal(await on, false);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      assert.ok(!commands().some((command) => command.startsWith("browse/")));
+      assert.deepEqual(infos, []);
+      assert.ok(!powerUpdates.includes(true));
+    }
+  });
+
+  it("a slow power on favorite isn't interrupted while the device is loading it", async () => {
+    device({ states: ["unknown", ...Array(17).fill("unknown"), "play"], events: { "browse/play_preset": "event/player_state_changed" } });
+    assert.equal(await client.setPower(true), true);
+    assert.equal(commands().filter((command) => command === "browse/play_preset").length, 1);
   });
 
   it("switching off still sends stop", async () => {

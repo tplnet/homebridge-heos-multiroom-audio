@@ -100,6 +100,26 @@ describe("power state after switching", () => {
     assert.equal(await handler.getActive(), true);
   });
 
+  it("switching off while still switching on: the older command doesn't change the state anymore", async () => {
+    const { handler } = createAccessory();
+    const finish = [];
+    const sent = [];
+    handler.denonClient.setPower = (power) => (sent.push(power), new Promise((resolve) => finish.push(resolve)));
+    await handler.setActive(hap.Characteristic.Active.ACTIVE);
+    await handler.setActive(hap.Characteristic.Active.ACTIVE); // e.g. a scene and an automation
+    assert.deepEqual(sent, [true], "a second 'on' doesn't start again");
+    const first = handler.powerChange;
+    await handler.setActive(hap.Characteristic.Active.INACTIVE);
+    finish[0](true);
+    await first;
+    assert.equal(await handler.getActive(), false);
+    assert.equal(handler.powerChangeInProgress, true);
+    finish[1](false);
+    await handler.powerChange;
+    assert.equal(await handler.getActive(), false);
+    assert.equal(handler.powerChangeInProgress, false);
+  });
+
   it("shows the real state again if switching fails", async () => {
     const { handler } = createAccessory();
     handler.denonClient.getPower = async () => false;

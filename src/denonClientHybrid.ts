@@ -112,7 +112,12 @@ export class DenonClientHybrid implements IDenonClient {
       connect_timeout,
       response_timeout,
       debugLogCallback,
-      powerUpdateCallback,
+      (power) => {
+        if (!power) {
+          this.cancelResume(); // switched off at the device
+        }
+        powerUpdateCallback?.(power);
+      },
       undefined,
       undefined,
       inputUpdateCallback
@@ -152,8 +157,17 @@ export class DenonClientHybrid implements IDenonClient {
 
   /** Time HEOS gets after the device was switched on before playback is resumed (overridable for tests). */
   private resumeDelayMs = 1500;
+  /** Number of the current attempt to resume the music after switching on; a higher number cancels the ones before. */
+  private resumeRun = 0;
+
+  private cancelResume() {
+    this.resumeRun++;
+    this.clientHeosCli.cancelResume();
+  }
 
   public async setPower(power: boolean): Promise<boolean> {
+    this.cancelResume();
+    const run = this.resumeRun;
     // The last source is read before switching on. AVR Control knows the receiver's real input (HEOS doesn't notice
     // an input changed on the receiver or with its remote); HEOS is only the fallback (right after waking up, a
     // receiver reports no source there for a while).
@@ -163,12 +177,12 @@ export class DenonClientHybrid implements IDenonClient {
     if (power) {
       if (avrInput !== undefined) {
         if (DenonClientHybrid.isHeosMusicSource(avrInput)) {
-          await this.resumeHeosPlayback();
+          await this.resumeHeosPlayback(run);
         } else {
           this.debugLog(`Switched on, the receiver's input is ${avrInput}: not resuming playback.`);
         }
       } else {
-        await this.resumeAfterPowerOn(inputBefore);
+        await this.resumeAfterPowerOn(inputBefore, run);
       }
     }
     return result;
@@ -189,9 +203,12 @@ export class DenonClientHybrid implements IDenonClient {
     }
   }
 
-  private async resumeHeosPlayback() {
+  private async resumeHeosPlayback(run: number) {
     try {
       await new Promise((resolve) => setTimeout(resolve, this.resumeDelayMs));
+      if (run !== this.resumeRun) {
+        return;
+      }
       await this.clientHeosCli.resumePlayback();
     } catch (error) {
       this.debugLog("Could not resume playback after switching on:", error instanceof Error ? error.message : error);
@@ -211,7 +228,7 @@ export class DenonClientHybrid implements IDenonClient {
    * Like HEOS CLI, switching on continues the music, or starts the power on favorite / Quick Select slot if there
    * is nothing to resume. Not if an input (TV, HDMI, optical …) was the last source: then the device is only switched on.
    */
-  private async resumeAfterPowerOn(inputBefore: string | undefined) {
+  private async resumeAfterPowerOn(inputBefore: string | undefined, run: number) {
     try {
       if (inputBefore !== undefined && this.isPhysicalInput(inputBefore)) {
         this.debugLog(`Switched on, the last source is the input ${inputBefore}: not resuming playback.`);
@@ -221,6 +238,9 @@ export class DenonClientHybrid implements IDenonClient {
       const input = await this.readInput();
       if (input !== undefined && this.isPhysicalInput(input)) {
         this.debugLog(`Switched on, the current source is the input ${input}: not resuming playback.`);
+        return;
+      }
+      if (run !== this.resumeRun) {
         return;
       }
       await this.clientHeosCli.resumePlayback();
@@ -321,6 +341,9 @@ export class DenonClientHybrid implements IDenonClient {
   }
 
   private onAvrInputChanged(avrInput: string) {
+    if (!DenonClientHybrid.isHeosMusicSource(avrInput)) {
+      this.cancelResume(); // another input was chosen: don't switch back to music
+    }
     const inputID = DenonClientHybrid.heosInputFromAvrInput(
       avrInput,
       this.knownInputIds,

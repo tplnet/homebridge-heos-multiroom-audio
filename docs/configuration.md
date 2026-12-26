@@ -32,7 +32,7 @@ The plugin settings in the Homebridge UI cover everything described here (in Eng
 So with *HEOS CLI* an automation bound to the tile switches off at every pause; with *Hybrid* only when the device really goes to standby.
 
 **Why does "power" mean "playback" with HEOS CLI?** HEOS speakers have no real standby command. The plugin therefore treats "playing" as on and "stopped/paused" as off.
-Switching on resumes the last source. If there is nothing to resume (e.g. after the speaker was restarted or a streaming session ended), or playback doesn't start within 8 seconds, the first HEOS favorite is started, so switching on also works in scenes and automations. You can choose another favorite or turn this off with `powerOnFavorite`. If a device confirms the start but doesn't react at all within about 3 seconds (seen on a Denon Home Amp right after standby), the plugin first starts the last radio station again itself.
+Switching on resumes the last source. If there is nothing to resume (e.g. after the speaker was restarted or a streaming session ended), or playback doesn't start within 8 seconds (25 seconds for a radio station the device is loading), the first HEOS favorite is started, so switching on also works in scenes and automations. You can choose another favorite or turn this off with `powerOnFavorite`. If a device confirms the start but doesn't react at all within about 3 seconds (seen on a Denon Home Amp right after standby), the plugin first starts the last radio station again itself.
 
 What is started when there is nothing to resume, in this order:
 
