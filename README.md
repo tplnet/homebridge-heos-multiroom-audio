@@ -128,7 +128,14 @@ Which connections it uses: [Security and privacy](https://github.com/tplnet/home
 
 ## Contributing
 
-Bug reports, device reports and pull requests are welcome: <https://github.com/tplnet/homebridge-heos-multiroom-audio/issues>. What to include: see [Reporting a problem](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md#reporting-a-problem).
+You can help to support more devices, also without programming:
+
+- **Tell us what works:** the device model is the most important part, especially for devices the maintainer does not have (other HEOS speakers, soundbars, AV receivers). Use the [device report](https://github.com/tplnet/homebridge-heos-multiroom-audio/issues/new?template=2_device_report.yml).
+- **Send a debug log** of a device that is not found or behaves wrongly, see [Reporting a problem](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md#reporting-a-problem).
+- **Test a beta** and tell us whether your devices still work, see [Beta versions](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#beta-versions).
+- **Contribute code:** see [Development](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/development.md). Please open an issue before a larger change.
+
+All reports and requests: <https://github.com/tplnet/homebridge-heos-multiroom-audio/issues>. There is no guarantee that a request will be implemented, see the [disclaimer](#disclaimer).
 
 ## Disclaimer
 
