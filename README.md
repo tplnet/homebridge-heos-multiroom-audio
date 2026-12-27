@@ -46,54 +46,43 @@ Each device appears in the Home app with a speaker or receiver icon and the cont
 
 ## Which devices work?
 
-Any Denon or Marantz device that supports **HEOS** and/or the network control protocol known as **AVR Control** (Telnet port 23).
-The plugin talks to the device directly over your local network. No cloud and no HEOS account are needed.
+Any Denon or Marantz device with **HEOS** and/or the network control protocol **AVR Control** (Telnet port 23). The plugin talks to it directly in your local network – without the cloud, and it doesn't need your HEOS login.
 
-Devices used for testing this fork:
-
-| Device | Type | Recommended protocol |
+| Device used for testing | Type | Recommended protocol |
 | --- | --- | --- |
-| Denon Home 150 | Smart speaker | HEOS CLI |
-| Denon Home 250 | Smart speaker | HEOS CLI |
-| Denon Home Amp | Streaming amplifier | Hybrid |
-| Marantz Cinema 60 | AV receiver | Hybrid |
+| Denon Home 150 / 250 | Smart speaker | HEOS CLI (on / off = play / stop) |
+| Denon Home Amp | Streaming amplifier | Hybrid (real standby) |
+| Marantz Cinema 60 | AV receiver | Hybrid (real standby) |
 
-Not sure what your device supports? Turn on **Device Discovery** (off by default): the log lists every device found with the recommended protocol.
-
-**Control protocols:** *HEOS CLI* for speakers (on/off = play/stop), *Hybrid* for AV receivers and amplifiers with HEOS (real standby), *AVR Control* for receivers without HEOS – see [Choosing a control protocol](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#choosing-a-control-protocol).
-
-> **Requirement for HEOS CLI:** at least one favorite in the HEOS app (*Music → Favorites*, e.g. a radio station). A speaker that has nothing to resume starts this favorite when it is switched on.
+Receivers without HEOS use *AVR Control*. The plugin finds your devices and recommends the protocol – see [Choosing a control protocol](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#choosing-a-control-protocol).
 
 ## Requirements
 
-- Homebridge 1.8 or newer (2.x supported, tested with Homebridge 2.6)
-- Node.js 22.12+, 24 or 26
-- Denon or Marantz devices with HEOS and/or AVR Control in the same network as Homebridge (no VLAN or guest network separation)
-- *AVR Control* and *Hybrid* keep a permanent connection to the receiver on port 23. Many Denon and Marantz receivers accept only one such connection at a time, so Home Assistant or another plugin that also uses AVR Control can be locked out – see [Troubleshooting](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md#another-app-cant-connect-to-the-receiver-port-23).
+- Homebridge 1.8 or newer (2.x supported, tested with Homebridge 2.6), Node.js 22.12+, 24 or 26
+- The devices are in the same network as Homebridge (no VLAN or guest network separation)
+- At least one favorite in the HEOS app (*Music → Favorites*, e.g. a radio station): it starts when a device is switched on and has nothing to resume
+- *AVR Control* and *Hybrid*: many receivers accept only [one connection on port 23](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md#another-app-cant-connect-to-the-receiver-port-23), so another app such as Home Assistant can be locked out
 
 ## Installation
 
-**Homebridge UI:** go to **Plugins**, search for `@tplnet/homebridge-heos-multiroom-audio` (or *HEOS*) and click **Install**. Restart Homebridge afterwards.
+In the Homebridge UI, go to **Plugins**, search for *HEOS* or `@tplnet/homebridge-heos-multiroom-audio`, click **Install** and restart Homebridge. Running it on a [child bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges) is recommended.
 
-**Terminal:** run in the Homebridge storage directory (e.g. `/var/lib/homebridge`, or `/volume1/homebridge` on a Synology NAS):
+Or in the terminal, in the Homebridge storage directory (e.g. `/var/lib/homebridge`, on a Synology NAS `/volume1/homebridge`):
 
 ```bash
 npm install @tplnet/homebridge-heos-multiroom-audio
 ```
 
-Running it on a [child bridge](https://github.com/homebridge/homebridge/wiki/Child-Bridges) is recommended.
-
-- **Beta versions:** new features are published as a beta first – how to try one: [Beta versions](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#beta-versions).
-- **Updating to 3.0.0:** the old platform name `DenonHeosAudio` (version 1.x and the original plugin) no longer works. If your `config.json` still uses it, change it to `HeosMultiroomAudio` in *JSON Config* of the main menu (not the plugin's own) – otherwise Homebridge logs *No plugin was found for the platform "DenonHeosAudio"* and the devices show *No Response*. See [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name).
-- <a id="switching-from-tplnethomebridge-denon-heos-audio"></a>**Switching** from `@tplnet/homebridge-denon-heos-audio` (the former name of this plugin) or from the original `homebridge-denon-heos-audio`: the two packages must not be installed at the same time – see [Switching from another package](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#switching-from-another-package).
+- **Updating from 1.x or 2.x:** the platform name must be `HeosMultiroomAudio`, the old `DenonHeosAudio` no longer works since 3.0.0 – see [Platform name](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#platform-name).
+- <a id="switching-from-tplnethomebridge-denon-heos-audio"></a>**Switching** from `@tplnet/homebridge-denon-heos-audio` or the original `homebridge-denon-heos-audio`: remove the old package first – see [Switching from another package](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#switching-from-another-package).
+- **Trying new features early:** [Beta versions](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md#beta-versions).
 
 ## Quick start
 
-1. In the plugin settings, enable **Device Discovery** and **Add Discovered Devices Automatically**, then restart Homebridge. About 30 seconds after the start the log shows an overview of all devices and whether they were added.
-2. Give the devices a fixed IP address in your router (DHCP reservation).
-3. Add each device to the Home app once: in the Homebridge UI open **Plugins** → **⋮** on this plugin → **External Accessories**, choose the device and scan its QR code with the Home app (**+** → **Add Accessory**) – see [Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md).
+1. In the plugin settings, turn on **Device discovery** and **Add discovered devices automatically**, save and restart Homebridge.
+2. Add each device to the Home app once: **Plugins** → **⋮** on this plugin → **External Accessories**, choose the device and scan its QR code with the Home app – [step by step](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md).
 
-The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have a second tab, **Devices in the network**: it lists the devices found in the network, and each automatically added device can be taken into the manual setup with **Edit** – e.g. to change its control protocol – or excluded.
+That's it. To change a device (name, protocol, inputs, volume limit), open the tab **Devices in the network** in the plugin settings and click **Edit**. Devices can also be set up by hand, without the discovery. A fixed IP address (DHCP reservation in the router) is recommended. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
 
 <details>
 <summary>Screenshots of the plugin settings</summary>
@@ -103,8 +92,6 @@ The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have a second tab, *
 <img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: a card per example device with model, protocol, IP address, serial number, coloured status and the buttons Edit, Exclude and Include again">
 
 </details>
-
-Devices you want to set up yourself (name, protocol, inputs, volume limit) are added under **Devices set up manually** in the plugin settings; they always keep their manual settings and also work with Device Discovery switched off. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
 
 ## Compatibility and security
 
