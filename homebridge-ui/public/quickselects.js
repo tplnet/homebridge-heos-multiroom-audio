@@ -42,13 +42,22 @@ export function switchError(config, entry) {
 
 export const invalidSwitches = (config) => listOf(config).filter((entry) => switchError(config, entry));
 
-/** Suggested name: Siri takes "music" for its own player, "HEOS" is not mixed up. */
-export function suggestedName(config, device, slot, slotName) {
-  const clean = (value) => text(value).replace(/[^\p{L}\p{N}\p{Zs}’'&!._:;()/,-]/gu, " ").replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-  const name = clean(`HEOS ${clean(device)} ${clean(slotName) || slot}`);
-  // two buttons can have the same name, e.g. "Spotify"
-  const taken = listOf(config).some((entry) => text(entry.name).toLowerCase() === name.toLowerCase());
-  return taken ? `${name} ${slot}` : name;
+/** Words that don't help to tell devices apart; "music" is also taken by Siri for its own player. */
+const GENERIC_WORDS = /(?<![\p{L}\p{N}])(lautsprecher|speakers?|musik|music|audio|heos)(?![\p{L}\p{N}])/giu;
+const clean = (value) => text(value).replace(/[^\p{L}\p{N}\p{Zs}’'&!._:;()/,-]/gu, " ").replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+
+/**
+ * Suggested name, e.g. "Radio One Kitchen": the Home app cuts off long names, so what tells the switches apart comes first.
+ * @param slots all slots of the device: buttons with the same name (e.g. "Spotify") get their number
+ */
+export function suggestedName(config, device, slot, slots = []) {
+  const slotName = clean(slots.find((entry) => entry.slot === slot)?.name);
+  const place = clean(clean(device).replace(GENERIC_WORDS, " ")) || clean(device);
+  const named = (label) => clean(`${label} ${place}`);
+  const label = slotName || `Quick Select ${slot}`;
+  const doubled = slotName !== "" && slots.filter((entry) => clean(entry.name).toLowerCase() === slotName.toLowerCase()).length > 1;
+  const taken = (name) => listOf(config).some((entry) => text(entry.name).toLowerCase() === name.toLowerCase());
+  return doubled || taken(named(label)) ? named(`${label} ${slot}`) : named(label);
 }
 
 /** The slots to show: those the device reports, and switches for slots it doesn't (so they can be switched off). */

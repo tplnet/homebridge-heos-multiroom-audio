@@ -30,14 +30,17 @@ describe("Quick Selects tab: switches", () => {
     assert.deepEqual(invalidSwitches({}), []);
   });
 
-  it("suggests a valid name of its own for every slot", () => {
-    const config = withSwitch({}, SERIAL, 2, suggestedName({}, "Kitchen", 2, "Spotify"));
-    assert.equal(switchOf(config, SERIAL, 2).name, "HEOS Kitchen Spotify");
-    assert.equal(suggestedName(config, "Kitchen", 3, "Spotify"), "HEOS Kitchen Spotify 3");
-    assert.equal(suggestedName({}, "Kitchen", 1, ""), "HEOS Kitchen 1");
-    const odd = suggestedName({}, "♥ Kitchen", 1, "★ Radio (1)");
-    assert.equal(odd, "HEOS Kitchen Radio (1");
-    assert.equal(sanitizeAccessoryName(odd, "x"), odd);
+  it("suggests a short name that starts with what tells the switches apart", () => {
+    const slots = [{ slot: 1, name: "Radio One" }, { slot: 2, name: "Spotify" }, { slot: 3, name: "Spotify" }, { slot: 4, name: "" }, { slot: 5, name: "★ News (1)" }];
+    const names = (device, config = {}) => slots.map(({ slot }) => suggestedName(config, device, slot, slots));
+    assert.deepEqual(names("Kitchen Speaker"), ["Radio One Kitchen", "Spotify 2 Kitchen", "Spotify 3 Kitchen", "Quick Select 4 Kitchen", "News (1 Kitchen"]);
+    assert.equal(names("Küche Lautsprecher")[0], "Radio One Küche");
+    assert.equal(names("Terrasse Musik")[0], "Radio One Terrasse");
+    assert.equal(names("Musikzimmer")[0], "Radio One Musikzimmer");
+    assert.equal(names("HEOS Speaker")[0], "Radio One HEOS Speaker", "nothing would be left");
+    // the same station on another device with the same name
+    assert.equal(names("Kitchen", withSwitch({}, "OTHER", 1, "radio one kitchen"))[0], "Radio One 1 Kitchen");
+    for (const name of names("♥ Kitchen")) assert.equal(sanitizeAccessoryName(name, "x"), name);
   });
 
   it("shows the slots of the device and switches for slots it doesn't have", () => {

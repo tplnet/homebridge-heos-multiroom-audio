@@ -882,7 +882,7 @@ function quickSlot(row, id, { slot, name, exists }) {
     configChanged();
   };
   const toggle = checkbox(key, `${format(t.quickSelectSwitch, { slot })}${name ? `, ${name}` : ""}`, Boolean(current), (on) => {
-    change(on ? quick.suggestedName(config, row.name, slot, name) : undefined);
+    change(on ? quick.suggestedName(config, row.name, slot, reportedSlots.get(id)?.slots) : undefined);
     renderQuickSelects(on ? `${key}.name` : key);
   });
   const parts = [element("span", "number", String(slot)), label, toggle];

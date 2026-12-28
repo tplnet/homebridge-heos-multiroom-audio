@@ -91,5 +91,6 @@ The Quick Selects of a device (the numbered buttons, *Smart Select* on Marantz r
 - The switch is on while its Quick Select is playing and goes off when something else is played. For music services such as Spotify the plugin only sees the service, not the playlist.
 - A Quick Select started with the button on the device or in the HEOS app doesn't switch the switch on.
 - The volume stays as it is (tested with a Denon Home 150).
-- **Siri:** say the name of the switch, e.g. *"Hey Siri, turn on HEOS Kitchen Radio"*. Avoid the word *music* in the name: Siri tends to use it for its own player.
+- **Names:** the plugin suggests the name of the Quick Select followed by the device, e.g. *Radio One Kitchen*. Every name can be changed; put what tells the switches apart first, because the Home app cuts off long names.
+- **Siri:** say the name of the switch, e.g. *"Hey Siri, turn on Radio One Kitchen"*. If Siri plays something in its own music player instead, choose another name, e.g. with *HEOS* in it, and avoid the word *music*.
 - **Separate tiles:** the Home app can show the switches inside the tile of the device. To get a tile for each of them, open the settings of the device in the Home app and choose *Show as Separate Tiles*, if it offers that.

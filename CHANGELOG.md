@@ -6,6 +6,7 @@ All notable changes of this project.
 
 ### Changed
 
+- **Quick Select switches: shorter suggested names that can still be told apart when the Home app cuts them off.** The name of the Quick Select comes first, then the device without words like *Speaker* or *Music*: *Radio One Kitchen* instead of *HEOS Kitchen Speaker Radio One*. Quick Selects with the same name (e.g. *Spotify*) get their number. Names that are already saved stay as they are: change them on the tab *Quick Selects*, or switch the switch off and on again there for a new suggestion.
 - Settings page: the tab *Quick Selects* shows the search like *Devices in the network*, with a progress line and the button *Search again*, which also reads the Quick Selects of the devices again.
 
 ## 3.2.0-beta.1 (2026-12-28)
