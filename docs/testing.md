@@ -128,7 +128,8 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 
 - [x] The tab *Quick Selects* lists the devices with their Quick Selects; switches can be turned on, renamed and saved.
 - [x] After a restart the switches appear at the device in Apple Home without adding it again; *Show as Separate Tiles* gives each of them a tile (3.2.0-beta.3, Denon Home 150).
-- [ ] *On* plays the right Quick Select: radio station, Spotify, from standby (Hybrid).
+- [x] *On* plays the right Quick Select: radio station and Spotify; the switch stays on when Spotify plays the next song (3.2.0-beta.3, Denon Home 150).
+- [ ] *On* from standby (Hybrid).
 - [ ] *Off* switches the device off; choosing another source switches the switch off.
 - [x] Siri understands the name of the switch (3.2.0-beta.3).
 - [ ] The switch works in a scene.
