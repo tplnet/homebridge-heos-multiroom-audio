@@ -132,7 +132,7 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [ ] *On* from standby (Hybrid).
 - [ ] *Off* switches the device off; choosing another source switches the switch off.
 - [x] Siri understands the name of the switch (3.2.0-beta.3).
-- [ ] The switch works in a scene.
+- [x] The switch works in a scene, together with a light (3.2.0-beta.3).
 
 ## 5. Robustness
 
