@@ -85,6 +85,16 @@ export interface IDenonClient {
    * Names of the Quick Select slots of the device, in the order of the slot numbers (1, 2, …).
    */
   getQuickSelects?(): Promise<string[]>;
+  /**
+   * Plays a Quick Select slot; a device in standby is switched on for it.
+   * @returns false if it didn't start, or if another command came in between
+   */
+  startQuickSelect?(slot: number): Promise<boolean>;
+  /**
+   * Identifies what the device is playing: a radio station by itself, music services (e.g. Spotify) only by the service,
+   * because their titles change all the time. Undefined if there is nothing to tell.
+   */
+  getSourceKey?(): Promise<string | undefined>;
 }
 
 export abstract class DenonClient implements IDenonClient {

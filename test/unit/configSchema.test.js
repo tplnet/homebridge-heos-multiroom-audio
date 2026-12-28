@@ -43,6 +43,7 @@ describe("config.schema.json", () => {
       "devices",
       "excludedSerialNumbers",
       "name",
+      "quickSelectSwitches",
     ]);
   });
 });
@@ -166,7 +167,7 @@ describe("settings form layout", () => {
         }
       });
     walk(schema.layout);
-    assert.equal(arrays.length, 3);
+    assert.equal(arrays.length, 4);
     arrays.forEach((array) =>
       assert.equal(
         array.orderable,

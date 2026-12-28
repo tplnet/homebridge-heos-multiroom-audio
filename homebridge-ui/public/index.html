@@ -44,6 +44,7 @@
   <div class="tabs" role="tablist">
     <button id="heos-tab-settings" type="button" role="tab" aria-controls="heos-settings" data-text="tabSettings"></button>
     <button id="heos-tab-devices" type="button" role="tab" aria-controls="heos-overview" data-text="title"></button>
+    <button id="heos-tab-quick" type="button" role="tab" aria-controls="heos-quick" data-text="tabQuickSelects"></button>
   </div>
 
   <div id="heos-settings" role="tabpanel" aria-labelledby="heos-tab-settings"></div>
@@ -62,6 +63,8 @@
     <ul id="heos-devices"></ul>
     <p id="heos-hint" class="hint d-none"></p>
   </div>
+
+  <div id="heos-quick" class="d-none" role="tabpanel" aria-labelledby="heos-tab-quick"></div>
 
   <p id="heos-invalid" class="error" role="status" hidden></p>
 </div>

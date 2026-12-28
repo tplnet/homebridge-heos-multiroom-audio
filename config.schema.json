@@ -233,8 +233,35 @@
             }
           },
           "anyOf": [
-            { "required": ["name", "serialNumber", "ip", "controlProtocol"] },
-            { "not": { "anyOf": [{ "required": ["name"] }, { "required": ["serialNumber"] }, { "required": ["ip"] }] } }
+            {
+              "required": [
+                "name",
+                "serialNumber",
+                "ip",
+                "controlProtocol"
+              ]
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "serialNumber"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ip"
+                    ]
+                  }
+                ]
+              }
+            }
           ]
         }
       },
@@ -248,8 +275,43 @@
         "title": "Log Level",
         "description": "If console log is enabled, only log messages at this log level or below it will be displayed in the console.",
         "type": "string",
-        "enum": ["error", "warn", "success", "info", "debug"],
+        "enum": [
+          "error",
+          "warn",
+          "success",
+          "info",
+          "debug"
+        ],
         "default": "debug"
+      },
+      "quickSelectSwitches": {
+        "title": "Quick Select Switches",
+        "description": "Switches in Apple Home that play one Quick Select of a device (protocols HEOS CLI and Hybrid). They are set up on the tab 'Quick Selects' of the plugin settings.",
+        "type": "array",
+        "orderable": false,
+        "default": [],
+        "listItems": 0,
+        "items": {
+          "type": "object",
+          "properties": {
+            "serialNumber": {
+              "title": "Serial Number of the Device",
+              "type": "string"
+            },
+            "slot": {
+              "title": "Quick Select",
+              "description": "Number of the Quick Select. How many there are depends on the model, e.g. Denon Home 150: 1–3.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "name": {
+              "title": "Name in Apple Home",
+              "type": "string",
+              "placeholder": "HEOS Kitchen Radio"
+            }
+          }
+        }
       }
     }
   },
@@ -266,7 +328,9 @@
       "key": "excludedSerialNumbers",
       "type": "array",
       "orderable": false,
-      "items": ["excludedSerialNumbers[]"],
+      "items": [
+        "excludedSerialNumbers[]"
+      ],
       "listItems": 0,
       "condition": {
         "functionBody": "return model.deviceDiscovery === true && model.autoAddDiscoveredDevices === true;"
@@ -347,8 +411,34 @@
                   "title": "Troubleshooting",
                   "expandable": true,
                   "expanded": false,
-                  "items": ["devices[].debug"]
+                  "items": [
+                    "devices[].debug"
+                  ]
                 }
+              ]
+            }
+          ],
+          "listItems": 0
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Quick Select Switches",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        {
+          "key": "quickSelectSwitches",
+          "type": "array",
+          "orderable": false,
+          "items": [
+            {
+              "type": "div",
+              "items": [
+                "quickSelectSwitches[].serialNumber",
+                "quickSelectSwitches[].slot",
+                "quickSelectSwitches[].name"
               ]
             }
           ],
@@ -362,7 +452,10 @@
       "description": "Only needed when looking for errors.",
       "expandable": true,
       "expanded": false,
-      "items": ["consoleLogEnabled", "consoleLogLevel"]
+      "items": [
+        "consoleLogEnabled",
+        "consoleLogLevel"
+      ]
     }
   ]
 }

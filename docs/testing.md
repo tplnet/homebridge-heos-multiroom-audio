@@ -124,6 +124,14 @@ Inputs are read from the device (log: `Inputs reported by the device: …`). Ver
 
 Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control of "Kids Room" (negative id) verified with tplnet.7.
 
+### Quick Select switches (HEOS CLI and Hybrid)
+
+- [ ] The tab *Quick Selects* lists the devices with their Quick Selects; switches can be turned on, renamed and saved.
+- [ ] After a restart the switches appear at the device in Apple Home without adding it again.
+- [ ] *On* plays the right Quick Select: radio station, Spotify, from standby (Hybrid).
+- [ ] *Off* switches the device off; choosing another source switches the switch off.
+- [ ] Siri understands the name of the switch; the switch works in a scene.
+
 ## 5. Robustness
 
 - [x] Unplug a device for a minute and plug it back in. It becomes responsive again without restarting Homebridge (Denon Home 150, 1.5.1-beta.5).

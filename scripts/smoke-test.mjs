@@ -43,6 +43,7 @@ function startHeos() {
           if (command === "system/register_for_change_events") ok("enable=on");
           else if (command === "player/get_players") ok("", players);
           else if (command === "player/get_volume") ok(`pid=${pid}&level=25`);
+          else if (command === "player/get_quickselects") ok(`pid=${pid}`, [{ id: 1, name: "Radio" }, { id: 2, name: "News" }]);
           else if (command === "player/get_mute") ok(`pid=${pid}&state=off`);
           else if (command === "player/get_play_state") ok(`pid=${pid}&state=play`);
           else if (command === "player/get_now_playing_media") ok(`pid=${pid}`, { sid: 1027, mid: "inputs/aux_in_1" });
@@ -121,7 +122,7 @@ fs.writeFileSync(
   path.join(storage, "config.json"),
   JSON.stringify({
     bridge: { name: "Smoke", username: "0E:AA:BB:CC:DD:EE", port: 51899, pin: "031-45-154" },
-    platforms: [{ platform: "HeosMultiroomAudio", deviceDiscovery: false, devices }],
+    platforms: [{ platform: "HeosMultiroomAudio", deviceDiscovery: false, devices, quickSelectSwitches: [{ serialNumber: "SMOKE-HEOS", slot: 1, name: "HEOS Smoke Radio" }] }],
   }),
 );
 
@@ -160,6 +161,7 @@ const checks = [
   ["empty device entry of the settings form ignored", output.includes("Ignoring an empty device entry") && !output.includes("'undefined'")],
   ["connected to the HEOS device", output.includes("[Smoke HEOS] New connection established.")],
   ["inputs read from the device (negative player id)", output.includes("[Smoke HEOS] Inputs reported by the device: AUX In (aux_in_1)")],
+  ["Quick Select switch added to the device", output.includes("[Smoke HEOS] Quick Select switches in Apple Home: 1: HEOS Smoke Radio")],
   ["no HAP-NodeJS warnings", !output.includes("HAP-NodeJS WARNING")],
   ["no deprecation warnings", !/deprecat/i.test(output)],
   ["accepted as compatible (engines)", !/does not satisfy|is not compatible|incompatible/i.test(output)],

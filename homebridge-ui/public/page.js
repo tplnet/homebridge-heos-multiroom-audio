@@ -1,5 +1,6 @@
 /** The plugin settings page: settings tab, devices tab and what they share. The rules are in settings.js and overview.js. */
 import { PLATFORM, DEFAULT_NAME, addManualEntry, autoAddEnabled, buildRows, deviceKind, discoveryEnabled, isManual, normalizeSerial, protocolLabel, setExcluded, summary } from "./overview.js";
+import * as quick from "./quickselects.js";
 import * as rules from "./settings.js";
 import { format, texts } from "./texts.js";
 
@@ -12,7 +13,9 @@ const t = texts(await homebridge.i18nCurrentLang());
 const byId = (id) => document.getElementById(id);
 const settingsTab = byId("heos-tab-settings");
 const devicesTab = byId("heos-tab-devices");
+const quickTab = byId("heos-tab-quick");
 const settingsElement = byId("heos-settings");
+const quickElement = byId("heos-quick");
 const overviewElement = byId("heos-overview");
 const invalidElement = byId("heos-invalid");
 
@@ -43,9 +46,10 @@ function configChanged() {
 
 function updateSaveButton() {
   const invalid = devices.filter((device) => Object.keys(errorsOf(device)).length > 0);
-  invalidElement.hidden = invalid.length === 0;
-  invalidElement.textContent = invalid.length === 0 ? "" : format(t.invalid, { names: invalid.map(nameOf).join(", ") });
-  if (invalid.length > 0) {
+  const names = [...invalid.map(nameOf), ...(quick.invalidSwitches(config).length > 0 ? [t.tabQuickSelects] : [])];
+  invalidElement.hidden = names.length === 0;
+  invalidElement.textContent = names.length === 0 ? "" : format(t.invalid, { names: names.join(", ") });
+  if (names.length > 0) {
     homebridge.disableSaveButton?.();
   } else {
     homebridge.enableSaveButton?.();
@@ -759,24 +763,153 @@ function scanDone({ error }) {
     errorElement.classList.remove("d-none");
   }
   renderOverview();
+  renderQuickSelects();
 }
+
+/* ---------- Quick Selects tab ---------- */
+
+/** What the devices report, by serial number: { ip, slots } or { ip, error }; without both it is still being read. */
+const reportedSlots = new Map();
+let openQuickDevice;
+
+async function readSlots({ serialNumber, ip }) {
+  const key = normalizeSerial(serialNumber);
+  const entry = { ip };
+  reportedSlots.set(key, entry);
+  try {
+    entry.slots = await homebridge.request("/quick-selects", { serialNumber, ip });
+  } catch {
+    entry.error = true;
+  }
+  if (reportedSlots.get(key) === entry) {
+    renderQuickSelects();
+  }
+}
+
+const quickRows = () => quick.quickSelectDevices(config, buildRows(config, discovered, scanFinished), scanFinished);
+
+/** Builds the tab from the current state; the focus stays on the same control. */
+function renderQuickSelects(focusKey = quickElement.contains(document.activeElement) ? document.activeElement.dataset.key : undefined) {
+  if (quickTab.getAttribute("aria-selected") !== "true") {
+    return;
+  }
+  quickErrors = [];
+  const rows = quickRows();
+  for (const row of rows) {
+    const ip = row.newIp ?? row.ip;
+    if (ip && row.status !== "unused" && reportedSlots.get(normalizeSerial(row.serialNumber))?.ip !== ip) {
+      void readSlots({ serialNumber: row.serialNumber, ip });
+    }
+  }
+  const cards = rows.map(quickCard);
+  if (!scanFinished) {
+    cards.push(panel([element("div", "item help", t.searching)]));
+  } else if (rows.length === 0) {
+    cards.push(panel([element("div", "item help", t.noQuickSelectDevices)]));
+  }
+  quickElement.replaceChildren(section(t.quickSelectSwitches, t.quickSelectSwitchesHelp, cards), element("p", "hint", t.quickSelectHint));
+  if (focusKey) {
+    quickElement.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus();
+  }
+}
+
+function quickCard(row) {
+  const id = normalizeSerial(row.serialNumber);
+  const open = openQuickDevice === id;
+  const count = quick.switchesOf(config, row.serialNumber).length;
+  const switches = count === 0 ? t.switchesNone : count === 1 ? t.switchesOne : format(t.switchesMany, { count });
+  const info = element("div", "info", [
+    element("h3", "", row.name),
+    element("div", "sub", joined(row.modelName, protocolLabel(row.controlProtocol))),
+    element("div", "sub", row.status === "unused" ? t.switchesUnused : switches),
+  ]);
+  const setOpen = (value) => {
+    openQuickDevice = value;
+    renderQuickSelects(`${id}.toggle`);
+  };
+  const toggle = open
+    ? button("plain", [icon("close", 20)], () => setOpen(undefined), { label: t.collapse, key: `${id}.toggle` })
+    : button("action main", t.action_edit, () => setOpen(id), { label: `${t.action_edit}: ${row.name}`, key: `${id}.toggle` });
+  const kind = row.modelName ? deviceKind(row.modelName) : row.controlProtocol === "HYBRID" ? "receiver" : "speaker";
+  const head = element("div", "item", [tile(kind), info, toggle]);
+  return open ? panel([head, ...quickSlots(row, id)], "panel open") : panel([head]);
+}
+
+function quickSlots(row, id) {
+  const reported = reportedSlots.get(id);
+  const slots = quick.slotsToShow(config, row.serialNumber, reported?.slots);
+  const parts = slots.map((entry) => quickSlot(row, id, entry));
+  if (reported?.error) {
+    parts.unshift(element("div", "item error", t.slotsFailed));
+  } else if (reported && !reported.slots) {
+    parts.unshift(element("div", "item help", t.slotsLoading));
+  } else if (reported && slots.length === 0) {
+    parts.push(element("div", "item help", t.slotsNone));
+  }
+  return parts;
+}
+
+function quickSlot(row, id, { slot, name, exists }) {
+  const key = `${id}.${slot}`;
+  const label = element("div", "info", [element("div", "label", name || format(t.slotUnnamed, { slot })), element("div", "help", exists ? "" : t.slotMissing)]);
+  const current = quick.switchOf(config, row.serialNumber, slot);
+  const change = (value) => {
+    config = quick.withSwitch(config, row.serialNumber, slot, value);
+    configChanged();
+  };
+  const toggle = checkbox(key, `${format(t.quickSelectSwitch, { slot })}${name ? `, ${name}` : ""}`, Boolean(current), (on) => {
+    change(on ? quick.suggestedName(config, row.name, slot, name) : undefined);
+    renderQuickSelects(on ? `${key}.name` : key);
+  });
+  const parts = [element("span", "number", String(slot)), label, toggle];
+  if (current) {
+    const error = element("span", "error");
+    error.id = `heos-error-${key.replace(/[^\w-]/g, "-")}`;
+    const input = textInput(`${key}.name`, current.name, (value) => {
+      change(value);
+      quickErrors.forEach((show) => show());
+    });
+    input.setAttribute("aria-describedby", error.id);
+    const show = () => {
+      const entry = quick.switchOf(config, row.serialNumber, slot);
+      const code = entry && quick.switchError(config, entry);
+      error.textContent = code ? t[code] : "";
+      input.setAttribute("aria-invalid", String(Boolean(code)));
+    };
+    quickErrors.push(show);
+    show();
+    parts.push(element("label", "field", [t.switchName, input, error]));
+  }
+  return element("div", "slot", parts);
+}
+
+/** Updates the errors of the open device while typing. */
+let quickErrors = [];
 
 /* ---------- page ---------- */
 
-/** The search starts when the devices tab is opened the first time, not with the settings. */
+/** The search starts when the devices or the Quick Selects tab is opened the first time, not with the settings. */
 function showTab(tab) {
-  const showDevices = tab === "devices";
-  settingsTab.setAttribute("aria-selected", String(!showDevices));
-  devicesTab.setAttribute("aria-selected", String(showDevices));
-  overviewElement.classList.toggle("d-none", !showDevices);
-  settingsElement.classList.toggle("d-none", showDevices);
+  for (const [name, tabElement, content] of [
+    ["settings", settingsTab, settingsElement],
+    ["devices", devicesTab, overviewElement],
+    ["quick", quickTab, quickElement],
+  ]) {
+    tabElement.setAttribute("aria-selected", String(name === tab));
+    content.classList.toggle("d-none", name !== tab);
+  }
   applyAccent();
-  if (!showDevices) {
+  if (tab === "settings") {
     renderSettings();
-  } else if (scanStarted) {
-    renderOverview();
-  } else {
+    return;
+  }
+  if (!scanStarted) {
     scan();
+  }
+  if (tab === "quick") {
+    renderQuickSelects();
+  } else {
+    renderOverview();
   }
 }
 
@@ -786,10 +919,12 @@ rescanButton.setAttribute("aria-label", t.rescan);
 rescanButton.addEventListener("click", scan);
 settingsTab.addEventListener("click", () => showTab("settings"));
 devicesTab.addEventListener("click", () => showTab("devices"));
+quickTab.addEventListener("click", () => showTab("quick"));
 homebridge.addEventListener("device", ({ data }) => {
   if (data.scanId === scanId && !discovered.some((device) => device.serialNumber === data.serialNumber)) {
     discovered.push(data);
     renderOverview();
+    renderQuickSelects();
   }
 });
 homebridge.addEventListener("scan-done", ({ data }) => {

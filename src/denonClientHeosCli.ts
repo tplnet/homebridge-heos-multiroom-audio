@@ -34,6 +34,8 @@ interface PlaybackSnapshot {
 
 /** Answer to player/get_now_playing_media (the fields used here). */
 interface NowPlayingMedia {
+  /** Music service, e.g. 3 = TuneIn, 4 = Spotify. */
+  sid?: number | string;
   type?: string;
   mid?: string;
   station?: string;
@@ -753,6 +755,35 @@ export class DenonClientHeosCli extends DenonClient {
     }
     this.infoLog(`Playback did not start, starting ${fallback.label}.`);
     return this.startFallback(fallback, run);
+  }
+
+  public async startQuickSelect(slot: number): Promise<boolean> {
+    const run = ++this.resumeRun;
+    const PLAY = DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES.PLAY.VALUE;
+    if ((await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.GET, {})) === PLAY) {
+      // otherwise the old music would be taken for the new one
+      await this.sendPlaying(Playing.STOP);
+    }
+    const playing = await this.startFallback({ label: `Quick Select ${slot}`, start: () => this.playQuickSelect(slot) }, run);
+    if (run === this.resumeRun) {
+      this.powerUpdateCallback?.(playing);
+    }
+    return playing && run === this.resumeRun;
+  }
+
+  public async getSourceKey(): Promise<string | undefined> {
+    const media = await this.readMedia();
+    return media && DenonClientHeosCli.sourceKey(media);
+  }
+
+  public static sourceKey(media: NowPlayingMedia): string | undefined {
+    if (typeof media.mid === "string" && media.mid.startsWith("inputs/")) {
+      return media.mid;
+    }
+    if (DenonClientHeosCli.isEmptyMedia(media)) {
+      return undefined;
+    }
+    return DenonClientHeosCli.isStation(media) ? `station:${media.station || media.mid}` : `source:${String(media.sid)}`;
   }
 
   /** Stops waiting for playback and starting a fallback: the device was switched off or something else was chosen. */

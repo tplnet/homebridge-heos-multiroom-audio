@@ -82,3 +82,14 @@ Repeat these steps for every device. You only have to do it once per device. Upd
 | Remote → *Back*, *Info*, up / down | No function (TV menu buttons; a speaker has no menu) |
 | Siri, scenes and automations | Power and inputs |
 | Homebridge UI (*Speaker* tile) or apps that show all accessory settings (e.g. Eve, Controller for HomeKit) | Set the volume directly, mute / unmute |
+
+## Quick Select switches
+
+The Quick Selects of a device (the numbered buttons, *Smart Select* on Marantz receivers) can be switches in Apple Home. Turn them on in the plugin settings on the tab *Quick Selects*, save and restart the plugin. The switches belong to the device that is already in Apple Home, nothing has to be added again.
+
+- **On** plays the Quick Select; a device in standby is switched on for it. **Off** switches the device off.
+- The switch is on while its Quick Select is playing and goes off when something else is played. For music services such as Spotify the plugin only sees the service, not the playlist.
+- A Quick Select started with the button on the device or in the HEOS app doesn't switch the switch on.
+- The volume stays as it is (tested with a Denon Home 150).
+- **Siri:** say the name of the switch, e.g. *"Hey Siri, turn on HEOS Kitchen Radio"*. Avoid the word *music* in the name: Siri tends to use it for its own player.
+- **Separate tiles:** the Home app can show the switches inside the tile of the device. To get a tile for each of them, open the settings of the device in the Home app and choose *Show as Separate Tiles*, if it offers that.

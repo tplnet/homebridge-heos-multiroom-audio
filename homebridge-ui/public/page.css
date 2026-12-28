@@ -65,7 +65,8 @@ body.dark-mode #heos-page {
   opacity: 1;
 }
 #heos-overview,
-#heos-settings {
+#heos-settings,
+#heos-quick {
   margin-bottom: 1rem;
 }
 #heos-overview .head {
@@ -256,73 +257,73 @@ body.dark-mode #heos-overview li {
   }
 }
 
-/* ---------- settings tab ---------- */
+/* ---------- settings and Quick Selects tab ---------- */
 
-#heos-settings section {
+:is(#heos-settings, #heos-quick) section {
   margin-bottom: 1.5rem;
 }
-#heos-settings .section-head {
+:is(#heos-settings, #heos-quick) .section-head {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 10px;
 }
-#heos-settings .section-head > div,
-#heos-settings .item > div:first-child,
-#heos-settings .line > div:first-child {
+:is(#heos-settings, #heos-quick) .section-head > div,
+:is(#heos-settings, #heos-quick) .item > div:first-child,
+:is(#heos-settings, #heos-quick) .line > div:first-child {
   flex: 1;
   min-width: 0;
 }
-#heos-settings .help {
+:is(#heos-settings, #heos-quick) .help {
   font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--heos-muted);
 }
-#heos-settings .help:empty {
+:is(#heos-settings, #heos-quick) .help:empty {
   display: none;
 }
-#heos-settings .panel {
+:is(#heos-settings, #heos-quick) .panel {
   border: 1px solid var(--heos-line);
   border-radius: 14px;
 }
-body.dark-mode #heos-settings .panel {
+body.dark-mode :is(#heos-settings, #heos-quick) .panel {
   background: color-mix(in srgb, currentColor 4%, transparent);
 }
-#heos-settings .panel + .panel {
+:is(#heos-settings, #heos-quick) .panel + .panel {
   margin-top: 10px;
 }
-#heos-settings .panel.open {
+:is(#heos-settings, #heos-quick) .panel.open {
   border-color: color-mix(in srgb, var(--heos-accent) 45%, transparent);
 }
-#heos-settings .panel > * + * {
+:is(#heos-settings, #heos-quick) .panel > * + * {
   border-top: 1px solid var(--heos-line);
 }
-#heos-settings .item {
+:is(#heos-settings, #heos-quick) .item {
   display: flex;
   align-items: center;
   gap: 16px;
   margin: 0;
   padding: 14px 16px;
 }
-#heos-settings .item > .tile:first-child {
+:is(#heos-settings, #heos-quick) .item > .tile:first-child {
   flex: none;
 }
-#heos-settings .line {
+:is(#heos-settings, #heos-quick) .line {
   display: flex;
   align-items: center;
   gap: 14px;
   margin: 0;
 }
-#heos-settings .label {
+:is(#heos-settings, #heos-quick) .label {
   font-size: 0.9375rem;
   line-height: 1.5;
   font-weight: 500;
 }
-#heos-settings .line .label {
+:is(#heos-settings, #heos-quick) .line .label {
   font-size: 0.875rem;
   font-weight: 400;
 }
-#heos-settings h4 {
+:is(#heos-settings, #heos-quick) h4 {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -330,21 +331,21 @@ body.dark-mode #heos-settings .panel {
 }
 
 /* parts of the device editor */
-#heos-settings .group,
-#heos-settings .group.folds > .body {
+:is(#heos-settings, #heos-quick) .group,
+:is(#heos-settings, #heos-quick) .group.folds > .body {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 16px;
 }
-#heos-settings .group.folds {
+:is(#heos-settings, #heos-quick) .group.folds {
   gap: 0;
   padding: 0;
 }
-#heos-settings .group.folds > .body {
+:is(#heos-settings, #heos-quick) .group.folds > .body {
   padding-top: 2px;
 }
-#heos-settings button.fold {
+:is(#heos-settings, #heos-quick) button.fold {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -357,13 +358,13 @@ body.dark-mode #heos-settings .panel {
   font-weight: 600;
   text-align: left;
 }
-#heos-settings button.fold span:first-child {
+:is(#heos-settings, #heos-quick) button.fold span:first-child {
   flex: 1;
 }
-#heos-settings button.fold .help {
+:is(#heos-settings, #heos-quick) button.fold .help {
   font-weight: 400;
 }
-#heos-settings button.plain {
+:is(#heos-settings, #heos-quick) button.plain {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -375,8 +376,8 @@ body.dark-mode #heos-settings .panel {
   border-radius: 10px;
   background: transparent;
 }
-#heos-settings button.plain:hover,
-#heos-settings button.fold:hover {
+:is(#heos-settings, #heos-quick) button.plain:hover,
+:is(#heos-settings, #heos-quick) button.fold:hover {
   background: var(--heos-soft);
 }
 #heos-page button.danger {
@@ -384,25 +385,25 @@ body.dark-mode #heos-settings .panel {
   border-color: currentColor;
   background: transparent;
 }
-#heos-settings .buttons {
+:is(#heos-settings, #heos-quick) .buttons {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   padding: 14px 16px;
 }
-#heos-settings .buttons.end {
+:is(#heos-settings, #heos-quick) .buttons.end {
   justify-content: flex-end;
   padding: 0;
 }
 
 /* controls */
-#heos-settings .fields {
+:is(#heos-settings, #heos-quick) .fields {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
 }
-#heos-settings .field,
-#heos-settings .in-list {
+:is(#heos-settings, #heos-quick) .field,
+:is(#heos-settings, #heos-quick) .in-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -412,18 +413,18 @@ body.dark-mode #heos-settings .panel {
   line-height: 1.4;
   font-weight: 500;
 }
-#heos-settings .field {
+:is(#heos-settings, #heos-quick) .field {
   flex: 1 1 200px;
 }
-#heos-settings .field.wide {
+:is(#heos-settings, #heos-quick) .field.wide {
   flex-basis: 100%;
 }
-#heos-settings .field .help {
+:is(#heos-settings, #heos-quick) .field .help {
   font-size: 0.75rem;
   font-weight: 400;
 }
-#heos-settings input[type="text"],
-#heos-settings select {
+:is(#heos-settings, #heos-quick) input[type="text"],
+:is(#heos-settings, #heos-quick) select {
   width: 100%;
   height: 44px;
   box-sizing: border-box;
@@ -437,22 +438,22 @@ body.dark-mode #heos-settings .panel {
   font-size: 1rem;
   font-weight: 400;
 }
-#heos-settings select option {
+:is(#heos-settings, #heos-quick) select option {
   color: #000;
 }
-#heos-settings .item > input[type="text"],
-#heos-settings .item > select {
+:is(#heos-settings, #heos-quick) .item > input[type="text"],
+:is(#heos-settings, #heos-quick) .item > select {
   width: 260px;
   max-width: 50%;
   flex: none;
 }
-#heos-settings input:focus-visible,
-#heos-settings select:focus-visible,
-#heos-settings .segments label:has(:focus-visible) {
+:is(#heos-settings, #heos-quick) input:focus-visible,
+:is(#heos-settings, #heos-quick) select:focus-visible,
+:is(#heos-settings, #heos-quick) .segments label:has(:focus-visible) {
   outline: 2px solid var(--heos-accent);
   outline-offset: 1px;
 }
-#heos-settings input[aria-invalid="true"] {
+:is(#heos-settings, #heos-quick) input[aria-invalid="true"] {
   border: 2px solid var(--heos-red);
 }
 #heos-page .error {
@@ -463,7 +464,7 @@ body.dark-mode #heos-settings .panel {
 #heos-page .error:empty {
   display: none;
 }
-#heos-settings input[role="switch"] {
+:is(#heos-settings, #heos-quick) input[role="switch"] {
   appearance: none;
   color: inherit;
   position: relative;
@@ -477,7 +478,7 @@ body.dark-mode #heos-settings .panel {
   cursor: pointer;
   transition: background-color 0.15s;
 }
-#heos-settings input[role="switch"]::after {
+:is(#heos-settings, #heos-quick) input[role="switch"]::after {
   content: "";
   position: absolute;
   top: 3px;
@@ -489,13 +490,13 @@ body.dark-mode #heos-settings .panel {
   box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
   transition: transform 0.15s;
 }
-#heos-settings input[role="switch"]:checked {
+:is(#heos-settings, #heos-quick) input[role="switch"]:checked {
   background: var(--heos-switch);
 }
-#heos-settings input[role="switch"]:checked::after {
+:is(#heos-settings, #heos-quick) input[role="switch"]:checked::after {
   transform: translateX(22px);
 }
-#heos-settings .segments {
+:is(#heos-settings, #heos-quick) .segments {
   position: relative;
   display: flex;
   gap: 4px;
@@ -503,7 +504,7 @@ body.dark-mode #heos-settings .panel {
   border-radius: 12px;
   background: var(--heos-soft);
 }
-#heos-settings .segments label {
+:is(#heos-settings, #heos-quick) .segments label {
   display: flex;
   flex: 1;
   align-items: center;
@@ -518,17 +519,17 @@ body.dark-mode #heos-settings .panel {
   text-align: center;
   cursor: pointer;
 }
-#heos-settings .segments label:has(:checked) {
+:is(#heos-settings, #heos-quick) .segments label:has(:checked) {
   background: var(--heos-selected);
   box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
   font-weight: 600;
 }
-#heos-settings .segments input {
+:is(#heos-settings, #heos-quick) .segments input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-#heos-settings .stepper {
+:is(#heos-settings, #heos-quick) .stepper {
   display: flex;
   flex: none;
   align-items: center;
@@ -536,7 +537,7 @@ body.dark-mode #heos-settings .panel {
   border-radius: 10px;
   background: var(--heos-field);
 }
-#heos-settings .stepper button {
+:is(#heos-settings, #heos-quick) .stepper button {
   width: 44px;
   height: 42px;
   padding: 0;
@@ -545,7 +546,7 @@ body.dark-mode #heos-settings .panel {
   background: transparent;
   font-size: 1.25rem;
 }
-#heos-settings .stepper input[type="text"] {
+:is(#heos-settings, #heos-quick) .stepper input[type="text"] {
   width: 40px;
   height: 42px;
   padding: 0;
@@ -555,24 +556,53 @@ body.dark-mode #heos-settings .panel {
   font-weight: 500;
   text-align: center;
 }
-#heos-settings .stepper .unit {
+:is(#heos-settings, #heos-quick) .stepper .unit {
   font-size: 0.9375rem;
 }
 
 /* own list of inputs */
-#heos-settings .input-entry {
+:is(#heos-settings, #heos-quick) .input-entry {
   display: flex;
   align-items: flex-start;
   gap: 8px;
 }
-#heos-settings .input-entry .field {
+:is(#heos-settings, #heos-quick) .input-entry .field {
   flex: 1 1 0;
 }
-#heos-settings .input-entry .in-list {
+:is(#heos-settings, #heos-quick) .input-entry .in-list {
   flex: none;
 }
-#heos-settings .input-entry button {
+:is(#heos-settings, #heos-quick) .input-entry button {
   margin-top: 24px;
+}
+
+/* Quick Selects tab */
+#heos-quick .slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+#heos-quick .slot .info .label {
+  overflow-wrap: anywhere;
+}
+#heos-quick .number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--heos-accent);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+#heos-quick .slot .field {
+  flex: 1 0 100%;
+  padding-left: 44px;
 }
 
 #heos-invalid {
@@ -583,40 +613,47 @@ body.dark-mode #heos-settings .panel {
 }
 
 @media (max-width: 575px) {
-  #heos-settings .section-head button {
+  :is(#heos-settings, #heos-quick) .section-head button {
     width: 44px;
     flex: none;
     padding: 0;
   }
-  #heos-settings .section-head button span {
+  :is(#heos-settings, #heos-quick) .section-head button span {
     display: none;
   }
-  #heos-settings .item.stacks {
+  :is(#heos-settings, #heos-quick) .item.stacks {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
-  #heos-settings .item.stacks > input[type="text"] {
+  :is(#heos-settings, #heos-quick) .item.stacks > input[type="text"] {
     width: 100%;
     max-width: none;
   }
-  #heos-settings .input-entry {
+  :is(#heos-settings, #heos-quick) .input-entry {
     flex-wrap: wrap;
     padding: 12px;
     border: 1px solid var(--heos-line);
     border-radius: 12px;
   }
-  #heos-settings .input-entry .field {
+  :is(#heos-settings, #heos-quick) .input-entry .field {
     flex: 1 1 40%;
   }
-  #heos-settings .input-entry .in-list {
+  :is(#heos-settings, #heos-quick) .input-entry .in-list {
     flex: 1 1 60%;
     flex-direction: row-reverse;
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
   }
-  #heos-settings .input-entry button {
+  :is(#heos-settings, #heos-quick) .input-entry button {
     margin-top: 0;
+  }
+  #heos-page .tabs button {
+    padding: 0 4px;
+    font-size: 0.8125rem;
+  }
+  #heos-quick .slot .field {
+    padding-left: 0;
   }
 }

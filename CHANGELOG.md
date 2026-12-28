@@ -2,6 +2,15 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.1 (2026-12-28)
+
+### Added
+
+- **Quick Selects as switches in Apple Home.** On the new tab *Quick Selects* of the plugin settings, every Quick Select of a device can get a switch with a name of its own. It plays exactly this Quick Select (a radio station, a Spotify playlist, …): in the Home app, with Siri, in scenes and automations. The switches belong to the device, so nothing has to be added to Apple Home again. For the protocols HEOS CLI and Hybrid, also for devices that were added automatically. See [Quick Select switches](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#quick-select-switches).
+  - A device in standby is switched on for it. *Off* switches the device off.
+  - The switch is on while its Quick Select is playing, and goes off when something else is played. For music services such as Spotify the plugin only sees the service, not the playlist.
+  - A Quick Select started with the button on the device doesn't switch the switch on.
+
 ## 3.1.1-beta.6 (2026-12-28)
 
 ### Fixed

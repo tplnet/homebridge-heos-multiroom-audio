@@ -93,6 +93,10 @@ Missing or wrong entries are marked at the field. **Save** is only possible when
 
 <img src="images/settings-device.png" width="600" alt="Plugin settings, a device being edited: name, IP address, serial number, control protocol, volume limit and the folded parts When switching on, Inputs and Troubleshooting">
 
+### Quick Selects tab
+
+The tab *Quick Selects* shows the Quick Selects of every device that is set up (manually or automatically) with *HEOS CLI* or *Hybrid*. Each of them can get a [switch in Apple Home](apple-home.md#quick-select-switches). What is on the buttons is set in the HEOS app or on the device itself.
+
 ### Step 1: Find your devices
 
 In the plugin settings, enable **Device Discovery** (off by default) and restart Homebridge. About 30 seconds after the start, the log shows an **overview of all devices** – the ones found in the network and the manually configured ones – and whether they were added:
@@ -190,6 +194,10 @@ See [Apple Home](apple-home.md).
 | `devices[].inputs[].inputID` | yes | | Input ID (depends on the protocol, see below). Entries without input ID or name are ignored. |
 | `devices[].inputs[].name` | yes | | Name shown in the Home app. |
 | `devices[].inputs[].showInList` | no | `true` | Hide the input from the input list without removing it. |
+| `quickSelectSwitches` | no | `[]` | [Switches in Apple Home](apple-home.md#quick-select-switches) that play one Quick Select of a device (HEOS CLI and Hybrid). Set up on the tab *Quick Selects* of the plugin settings. |
+| `quickSelectSwitches[].serialNumber` | yes | | Serial number of the device, also of an automatically added one. |
+| `quickSelectSwitches[].slot` | yes | | Number of the Quick Select, 1–6 (depends on the model, e.g. 1–3 on a Denon Home 150). |
+| `quickSelectSwitches[].name` | no | device name and number | Name of the switch in Apple Home. |
 | `consoleLogEnabled` | no | `false` | Writes the plugin log directly to the console (debugging only). |
 | `consoleLogLevel` | no | `debug` | Log level for the console log. |
 
