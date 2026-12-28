@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.2 (2026-12-28)
+
+### Changed
+
+- Settings page: the tab *Quick Selects* shows the search like *Devices in the network*, with a progress line and the button *Search again*, which also reads the Quick Selects of the devices again.
+
 ## 3.2.0-beta.1 (2026-12-28)
 
 ### Added

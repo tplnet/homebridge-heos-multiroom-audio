@@ -16,6 +16,7 @@ const devicesTab = byId("heos-tab-devices");
 const quickTab = byId("heos-tab-quick");
 const settingsElement = byId("heos-settings");
 const quickElement = byId("heos-quick");
+const searchElement = byId("heos-search");
 const overviewElement = byId("heos-overview");
 const invalidElement = byId("heos-invalid");
 
@@ -652,27 +653,45 @@ function overviewCard(row) {
   return card;
 }
 
-function placeholderCard() {
+function placeholderCard(tag = "li", className = "placeholder-card") {
   const bars = [130, 210, 180].map((width) => {
     const bar = element("div", "bar");
     bar.style.width = `${width}px`;
     return bar;
   });
-  const card = element("li", "placeholder-card", [element("div", "tile"), element("div", "info", bars)]);
+  const card = element(tag, className, [element("div", "tile"), element("div", "info", bars)]);
   card.setAttribute("aria-hidden", "true");
   return card;
 }
 
+const isSelected = (tab) => tab.getAttribute("aria-selected") === "true";
+
+/** Heading above the devices / Quick Selects: the progress of the search, then a summary for the tab. */
+function renderSearch() {
+  const rows = buildRows(config, discovered, scanFinished);
+  let title = t.searching;
+  let details = format(discovered.length === 1 ? t.foundSoFarOne : t.foundSoFarMany, { count: discovered.length });
+  if (scanFinished && isSelected(quickTab)) {
+    const count = quickRows().filter((row) => row.status !== "unused").length;
+    title = format(count === 1 ? t.quickDevicesOne : t.quickDevicesMany, { count });
+    details = switchCount(quick.switchCount(config));
+  } else if (scanFinished) {
+    ({ title, details } = summary(rows, t));
+    details = rows.length > 0 ? details : t.noDevices;
+  }
+  // only what changed, otherwise a screen reader would read it out again
+  for (const [id, text] of [["heos-title", title], ["heos-details", details]]) {
+    if (byId(id).textContent !== text) {
+      byId(id).textContent = text;
+    }
+  }
+}
+
 function renderOverview() {
+  renderSearch();
   const rows = buildRows(config, discovered, scanFinished);
   const cards = rows.map(overviewCard);
-  if (scanFinished) {
-    const { title, details } = summary(rows, t);
-    byId("heos-title").textContent = title;
-    byId("heos-details").textContent = rows.length > 0 ? details : t.noDevices;
-  } else {
-    byId("heos-title").textContent = t.searching;
-    byId("heos-details").textContent = format(discovered.length === 1 ? t.foundSoFarOne : t.foundSoFarMany, { count: discovered.length });
+  if (!scanFinished) {
     do {
       cards.push(placeholderCard());
     } while (cards.length < MIN_CARDS_WHILE_SEARCHING);
@@ -738,10 +757,12 @@ function showProgress(durationMs) {
 async function scan() {
   scanStarted = true;
   discovered = [];
+  reportedSlots.clear();
   scanFinished = false;
   rescanButton.disabled = true;
   errorElement.classList.add("d-none");
   renderOverview();
+  renderQuickSelects();
   const id = Date.now();
   scanId = id;
   try {
@@ -786,13 +807,15 @@ async function readSlots({ serialNumber, ip }) {
   }
 }
 
+const switchCount = (count) => (count === 0 ? t.switchesNone : count === 1 ? t.switchesOne : format(t.switchesMany, { count }));
 const quickRows = () => quick.quickSelectDevices(config, buildRows(config, discovered, scanFinished), scanFinished);
 
 /** Builds the tab from the current state; the focus stays on the same control. */
 function renderQuickSelects(focusKey = quickElement.contains(document.activeElement) ? document.activeElement.dataset.key : undefined) {
-  if (quickTab.getAttribute("aria-selected") !== "true") {
+  if (!isSelected(quickTab)) {
     return;
   }
+  renderSearch();
   quickErrors = [];
   const rows = quickRows();
   for (const row of rows) {
@@ -803,7 +826,9 @@ function renderQuickSelects(focusKey = quickElement.contains(document.activeElem
   }
   const cards = rows.map(quickCard);
   if (!scanFinished) {
-    cards.push(panel([element("div", "item help", t.searching)]));
+    do {
+      cards.push(panel([placeholderCard("div", "item placeholder-card")]));
+    } while (cards.length < MIN_CARDS_WHILE_SEARCHING);
   } else if (rows.length === 0) {
     cards.push(panel([element("div", "item help", t.noQuickSelectDevices)]));
   }
@@ -817,11 +842,10 @@ function quickCard(row) {
   const id = normalizeSerial(row.serialNumber);
   const open = openQuickDevice === id;
   const count = quick.switchesOf(config, row.serialNumber).length;
-  const switches = count === 0 ? t.switchesNone : count === 1 ? t.switchesOne : format(t.switchesMany, { count });
   const info = element("div", "info", [
     element("h3", "", row.name),
     element("div", "sub", joined(row.modelName, protocolLabel(row.controlProtocol))),
-    element("div", "sub", row.status === "unused" ? t.switchesUnused : switches),
+    element("div", "sub", row.status === "unused" ? t.switchesUnused : switchCount(count)),
   ]);
   const setOpen = (value) => {
     openQuickDevice = value;
@@ -898,6 +922,7 @@ function showTab(tab) {
     tabElement.setAttribute("aria-selected", String(name === tab));
     content.classList.toggle("d-none", name !== tab);
   }
+  searchElement.classList.toggle("d-none", tab === "settings");
   applyAccent();
   if (tab === "settings") {
     renderSettings();

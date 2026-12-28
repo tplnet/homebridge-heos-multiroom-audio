@@ -11,6 +11,9 @@ const text = (value) => (typeof value === "string" ? value.trim() : "");
 /** The switches of a device. */
 export const switchesOf = (config, serial) => listOf(config).filter((entry) => normalizeSerial(entry.serialNumber) === normalizeSerial(serial));
 
+/** Number of switches of all devices. */
+export const switchCount = (config) => listOf(config).length;
+
 export const switchOf = (config, serial, slot) => listOf(config).find((entry) => isSame(entry, serial, slot));
 
 /** Returns a copy of the config with a switch for the slot (new or renamed), or without it if the name is undefined. */

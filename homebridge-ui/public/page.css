@@ -69,18 +69,18 @@ body.dark-mode #heos-page {
 #heos-quick {
   margin-bottom: 1rem;
 }
-#heos-overview .head {
+#heos-search .head {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-bottom: 1rem;
 }
-#heos-overview .head img {
+#heos-search .head img {
   width: 48px;
   height: 48px;
   flex: none;
 }
-#heos-overview .head > div {
+#heos-search .head > div {
   flex: 1;
   min-width: 0;
 }
@@ -127,14 +127,14 @@ body.dark-mode #heos-page {
   border-color: color-mix(in srgb, currentColor 45%, transparent);
   background: transparent;
 }
-#heos-overview .progress-line {
+#heos-search .progress-line {
   height: 4px;
   margin-bottom: 1rem;
   border-radius: 2px;
   background: var(--heos-line);
   overflow: hidden;
 }
-#heos-overview .progress-line div {
+#heos-search .progress-line div {
   width: 0;
   transition: width 0.2s linear;
   height: 100%;
@@ -217,12 +217,12 @@ body.dark-mode #heos-overview li {
   display: flex;
   gap: 8px;
 }
-#heos-overview .placeholder-card .tile,
-#heos-overview .placeholder-card .bar {
+:is(#heos-overview, #heos-quick) .placeholder-card .tile,
+:is(#heos-overview, #heos-quick) .placeholder-card .bar {
   color: inherit;
   background: var(--heos-line);
 }
-#heos-overview .placeholder-card .bar {
+:is(#heos-overview, #heos-quick) .placeholder-card .bar {
   height: 11px;
   margin: 9px 0;
   border-radius: 6px;
@@ -237,11 +237,11 @@ body.dark-mode #heos-overview li {
   background: var(--heos-soft);
 }
 @media (max-width: 575px) {
-  #heos-overview #heos-rescan {
+  #heos-search #heos-rescan {
     width: 44px;
     padding: 0;
   }
-  #heos-overview #heos-rescan span {
+  #heos-search #heos-rescan span {
     display: none;
   }
   #heos-overview li {
