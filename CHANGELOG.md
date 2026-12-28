@@ -2,6 +2,18 @@
 
 All notable changes of this project.
 
+## 3.1.1-beta.5 (2026-12-28)
+
+### Fixed
+
+- **Names with umlauts and other special characters are always read correctly.** If the answer of a device arrived in several parts and was split in the middle of such a character, "Küche" could become "K��che", for example in the names of favorites, Quick Selects and inputs.
+- An unreadable device description no longer writes messages of the XML parser to the console, past the plugin log.
+- A discovered device that reports neither a name nor a model always gets a name that Apple Home accepts.
+
+### Internal
+
+- New unit tests check fixed rules with 1,000 random and deliberately odd values each (fast-check, only used for development), for example that nothing a device sends can crash the plugin.
+
 ## 3.1.1-beta.4 (2026-12-26)
 
 ### Fixed

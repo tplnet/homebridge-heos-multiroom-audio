@@ -533,7 +533,7 @@ export class DenonAudioAccessory {
       }
 
       const text = await response.text();
-      const xmlDoc = new DOMParser().parseFromString(text, "text/xml");
+      const xmlDoc = new DOMParser({ onError: () => {} }).parseFromString(text, "text/xml");
       const rootDevice = xmlDoc.getElementsByTagName("device")[0];
 
       this.informationService.setCharacteristic(

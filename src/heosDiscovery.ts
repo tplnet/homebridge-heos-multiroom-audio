@@ -59,7 +59,8 @@ export function parseSsdpMessage(text: string): { startLine: string; headers: Re
  * Extracts the identifying fields of the root device from a UPnP device description.
  */
 export function parseDeviceDescription(xml: string): { serialNumber?: string; friendlyName?: string; modelName?: string; manufacturer?: string } {
-  const doc = new DOMParser().parseFromString(xml, "text/xml");
+  // without onError, the parser writes every problem straight to the console (unusable text still throws an error)
+  const doc = new DOMParser({ onError: () => {} }).parseFromString(xml, "text/xml");
   const root = doc.getElementsByTagName("device")[0];
   const text = (tag: string) => {
     // prefer the root device's own field, fall back to the first occurrence in the document

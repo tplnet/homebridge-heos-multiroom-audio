@@ -53,7 +53,7 @@ export function buildDiscoveredDeviceConfig(device: DiscoveredDevice): DeviceCon
     return undefined;
   }
   return {
-    name: sanitizeAccessoryName(device.friendlyName ?? device.modelName, `Denon ${device.serialNumber}`),
+    name: sanitizeAccessoryName(device.friendlyName ?? device.modelName, sanitizeAccessoryName(`Denon ${device.serialNumber}`, "Denon")),
     serialNumber: device.serialNumber,
     ip: device.ip,
     controlProtocol: controlProtocol,

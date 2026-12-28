@@ -1,5 +1,6 @@
 import { Mutex } from "async-mutex";
 import * as net from "net";
+import { StringDecoder } from "node:string_decoder";
 
 interface IDenonClientConnectionParams {
   readonly host: string;
@@ -108,6 +109,8 @@ export abstract class DenonClient implements IDenonClient {
   private socket: net.Socket | undefined;
   private sendMutex;
   private pendingData: string;
+  /** Keeps the bytes of a character (e.g. an umlaut) that is split between two packets. */
+  private decoder: StringDecoder;
   /** Counts the data events from the device (to see whether anything came back while a command was waiting). */
   private dataReceived = 0;
   protected responseCallback: ResponseCallback | undefined;
@@ -137,6 +140,7 @@ export abstract class DenonClient implements IDenonClient {
     this.socket = undefined;
     this.sendMutex = new Mutex();
     this.pendingData = "";
+    this.decoder = new StringDecoder("utf8");
     this.responseCallback = undefined;
 
     this.debugLogCallback = debugLogCallback;
@@ -201,6 +205,7 @@ export abstract class DenonClient implements IDenonClient {
   protected async connectUnchecked(): Promise<void> {
     this.debugLog("Establishing new connection...");
     this.pendingData = "";
+    this.decoder = new StringDecoder("utf8");
     this.responseCallback = undefined;
 
     let newSocket: net.Socket | undefined;
@@ -384,7 +389,7 @@ export abstract class DenonClient implements IDenonClient {
   private dataHandler(incomingData: Buffer | string) {
     // Socket 'data' events are delivered sequentially on the event loop, so no locking is required here.
     this.dataReceived++;
-    const currentData = this.pendingData + incomingData.toString();
+    const currentData = this.pendingData + (typeof incomingData === "string" ? incomingData : this.decoder.write(incomingData));
     const chunks = currentData.split(this.params.response_separator);
     this.pendingData = chunks.pop() ?? "";
 
