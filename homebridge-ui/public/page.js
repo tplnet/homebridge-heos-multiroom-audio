@@ -16,7 +16,6 @@ const devicesTab = byId("heos-tab-devices");
 const quickTab = byId("heos-tab-quick");
 const settingsElement = byId("heos-settings");
 const quickElement = byId("heos-quick");
-const searchElement = byId("heos-search");
 const overviewElement = byId("heos-overview");
 const invalidElement = byId("heos-invalid");
 
@@ -666,12 +665,15 @@ function placeholderCard(tag = "li", className = "placeholder-card") {
 
 const isSelected = (tab) => tab.getAttribute("aria-selected") === "true";
 
-/** Heading above the devices / Quick Selects: the progress of the search, then a summary for the tab. */
-function renderSearch() {
+/** Heading of the tab: the plugin (settings), or the progress of the search and then a summary (devices, Quick Selects). */
+function renderHead() {
   const rows = buildRows(config, discovered, scanFinished);
   let title = t.searching;
   let details = format(discovered.length === 1 ? t.foundSoFarOne : t.foundSoFarMany, { count: discovered.length });
-  if (scanFinished && isSelected(quickTab)) {
+  if (isSelected(settingsTab)) {
+    title = DEFAULT_NAME;
+    details = t.pluginDescription;
+  } else if (scanFinished && isSelected(quickTab)) {
     const count = quickRows().filter((row) => row.status !== "unused").length;
     title = format(count === 1 ? t.quickDevicesOne : t.quickDevicesMany, { count });
     details = switchCount(quick.switchCount(config));
@@ -688,7 +690,7 @@ function renderSearch() {
 }
 
 function renderOverview() {
-  renderSearch();
+  renderHead();
   const rows = buildRows(config, discovered, scanFinished);
   const cards = rows.map(overviewCard);
   if (!scanFinished) {
@@ -815,7 +817,7 @@ function renderQuickSelects(focusKey = quickElement.contains(document.activeElem
   if (!isSelected(quickTab)) {
     return;
   }
-  renderSearch();
+  renderHead();
   quickErrors = [];
   const rows = quickRows();
   for (const row of rows) {
@@ -922,9 +924,12 @@ function showTab(tab) {
     tabElement.setAttribute("aria-selected", String(name === tab));
     content.classList.toggle("d-none", name !== tab);
   }
-  searchElement.classList.toggle("d-none", tab === "settings");
+  rescanButton.classList.toggle("d-none", tab === "settings");
+  progressElement.hidden = tab === "settings";
+  errorElement.hidden = tab === "settings";
   applyAccent();
   if (tab === "settings") {
+    renderHead();
     renderSettings();
     return;
   }

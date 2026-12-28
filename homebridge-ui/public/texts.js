@@ -3,6 +3,7 @@ export const TEXTS = {
   en: {
     title: "Devices in the network",
     tabSettings: "Settings",
+    pluginDescription: "Denon and Marantz speakers and receivers in Apple Home",
     tabQuickSelects: "Quick Selects",
     quickDevicesOne: "{count} device with Quick Selects",
     quickDevicesMany: "{count} devices with Quick Selects",
@@ -150,6 +151,7 @@ export const TEXTS = {
   de: {
     title: "Geräte im Netzwerk",
     tabSettings: "Einstellungen",
+    pluginDescription: "Lautsprecher und Receiver von Denon und Marantz in Apple Home",
     tabQuickSelects: "Quick Selects",
     quickDevicesOne: "{count} Gerät mit Quick Selects",
     quickDevicesMany: "{count} Geräte mit Quick Selects",

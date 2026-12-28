@@ -47,10 +47,8 @@
     <button id="heos-tab-quick" type="button" role="tab" aria-controls="heos-quick" data-text="tabQuickSelects"></button>
   </div>
 
-  <div id="heos-settings" role="tabpanel" aria-labelledby="heos-tab-settings"></div>
-
-  <!-- the search, shown above the devices and the Quick Selects -->
-  <div id="heos-search" class="d-none">
+  <!-- shown on all tabs, the search only above the devices and the Quick Selects -->
+  <div id="heos-head">
     <div class="head">
       <img src="icon.png" alt="" />
       <div>
@@ -62,6 +60,8 @@
     <div id="heos-progress" class="progress-line d-none" aria-hidden="true"><div></div></div>
     <div id="heos-error" class="alert alert-warning small d-none" role="alert"></div>
   </div>
+
+  <div id="heos-settings" role="tabpanel" aria-labelledby="heos-tab-settings"></div>
 
   <div id="heos-overview" class="d-none" role="tabpanel" aria-labelledby="heos-tab-devices">
     <ul id="heos-devices"></ul>

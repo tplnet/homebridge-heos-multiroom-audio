@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.3 (2026-12-28)
+
+### Changed
+
+- Settings page: the tab *Settings* starts with the icon and the name of the plugin, so all tabs have the same heading.
+
 ## 3.2.0-beta.2 (2026-12-28)
 
 ### Changed
