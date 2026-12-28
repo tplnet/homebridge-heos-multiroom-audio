@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.1.1-beta.6 (2026-12-28)
+
+### Fixed
+
+- **Homebridge UI 5.31: the window *Plugin Logs* is no longer empty while the *Console Log* of the plugin is switched on.** Since this version the Homebridge UI also looks at the colour of the timestamp and counted these lines as lines of Homebridge itself, so they could also appear in the window of another plugin. Lines written before the update stay where they are. The normal log was not affected.
+
 ## 3.1.1-beta.5 (2026-12-28)
 
 ### Added

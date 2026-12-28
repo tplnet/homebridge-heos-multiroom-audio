@@ -30,7 +30,8 @@ export class ConsoleLogger {
 
   /**
    * @param prefix shown in cyan like the prefix of the Homebridge log, so the Homebridge UI
-   *   ("Plugin Logs") recognizes the lines as lines of this plugin
+   *   ("Plugin Logs") recognizes the lines as lines of this plugin. The timestamp has to be white as well:
+   *   since Homebridge UI 5.31 a line with an uncoloured timestamp counts as a line of Homebridge itself
    */
   constructor(logLevel: LogLevel, prefix?: string, datetimePrefix = false) {
     this.prefix = prefix;
@@ -45,7 +46,7 @@ export class ConsoleLogger {
       if (this.prefix) {
         const prefix = `\x1b[36m[${this.prefix}]\x1b[39m`;
         fullMessage = this.datetimePrefix
-          ? `[${formatTimestamp(new Date())}] ${prefix} ${message}`
+          ? `\x1b[37m[${formatTimestamp(new Date())}] \x1b[39m${prefix} ${message}`
           : `${prefix} ${message}`;
       } else {
         fullMessage = this.datetimePrefix
