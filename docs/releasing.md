@@ -18,7 +18,7 @@ so a compromised workflow or repository can't publish on its own.
    This runs all checks first (`npm audit`, lint, unit tests, smoke test), stops if `CHANGELOG.md` has no section for the new version,
    then sets the version, commits, tags (`v1.1.0`) and pushes commit and tag.
 3. The workflow checks the tag against `package.json`, runs `npm audit`, lint, tests, the smoke test against the latest Homebridge release and the malware scan (OSV-Scanner, ClamAV),
-   **stages** the package on npm (with provenance) and creates the GitHub release with the notes from `CHANGELOG.md`.
+   **stages** the package on npm (with provenance) and creates the GitHub release with the notes from `CHANGELOG.md`, the package (`.tgz`) and its signed build provenance (`.intoto.jsonl`).
 4. **Approve** the staged version: npmjs.com → package → **Staged Packages**, or
 
    ```bash

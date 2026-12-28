@@ -19,6 +19,7 @@ jobs:
     permissions:
       contents: write   # create the GitHub release
       id-token: write   # npm trusted publishing (OIDC) + provenance
+      attestations: write   # build provenance of the package (signed, attached to the GitHub release)
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,7 +47,22 @@ jobs:
           echo "HOMEBRIDGE_VERSION=$(node -p "require('homebridge/package.json').version")" >> "$GITHUB_ENV"
       - name: Malware scan (OSV + ClamAV)
         uses: ./.github/actions/malware-scan
+      - name: Pack the package (the same file goes to npm and to the GitHub release)
+        id: pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/release"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release"
+          FILE=$(ls "$RUNNER_TEMP"/release/*.tgz)
+          test -f "$FILE"
+          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+      - name: Sign the build provenance of the package
+        id: attest
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ steps.pack.outputs.file }}
       - name: Stage the package on npm
+        env:
+          PACKAGE_FILE: ${{ steps.pack.outputs.file }}
         shell: bash   # -eo pipefail: fail the step if npm fails despite tee
         run: |
           VERSION=$(node -p "require('./package.json').version")
@@ -60,7 +76,7 @@ jobs:
             if [ "$PRE_ID" = "rc" ]; then PRE_ID=beta; fi
             TAG_ARGS="--tag ${PRE_ID}"
           fi
-          npm stage publish $TAG_ARGS 2>&1 | tee stage.log
+          npm stage publish "$PACKAGE_FILE" $TAG_ARGS 2>&1 | tee stage.log
           STAGE_ID=$(grep -oE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' stage.log | tail -1 || true)
           {
             echo "### ${GITHUB_REF_NAME} staged on npm – approval required"
@@ -72,10 +88,15 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          PACKAGE_FILE: ${{ steps.pack.outputs.file }}
+          BUNDLE_FILE: ${{ steps.attest.outputs.bundle-path }}
         shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           FLAGS=""
           if [[ "$VERSION" == *-* ]]; then FLAGS="--prerelease"; fi
-          node scripts/release-notes.mjs "$VERSION" "$GITHUB_REF_NAME" --checks > release-notes.md
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$VERSION" --notes-file release-notes.md --generate-notes $FLAGS
+          PROVENANCE=1 node scripts/release-notes.mjs "$VERSION" "$GITHUB_REF_NAME" --checks > release-notes.md
+          # Signed build provenance next to the package, under the usual file name
+          PROVENANCE_FILE="${PACKAGE_FILE%.tgz}.intoto.jsonl"
+          cp "$BUNDLE_FILE" "$PROVENANCE_FILE"
+          gh release create "$GITHUB_REF_NAME" "$PACKAGE_FILE" "$PROVENANCE_FILE" --verify-tag --title "$VERSION" --notes-file release-notes.md --generate-notes $FLAGS

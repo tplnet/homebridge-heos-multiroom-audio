@@ -4,6 +4,10 @@ All notable changes of this project.
 
 ## 3.1.1-beta.5 (2026-12-28)
 
+### Added
+
+- **Signed releases:** the package and its signed build provenance are attached to the GitHub release, so that everyone can check that it was built from this repository.
+
 ### Fixed
 
 - **Names with umlauts and other special characters are always read correctly.** If the answer of a device arrived in several parts and was split in the middle of such a character, "Küche" could become "K��che", for example in the names of favorites, Quick Selects and inputs.

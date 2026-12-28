@@ -102,7 +102,7 @@ Kept compatible with the **newest Homebridge release** and free of **known vulne
 - **Malware:** OSV-Scanner and ClamAV; install scripts of dependencies never run in the build
 - **Code analysis:** CodeQL and OpenSSF Scorecard
 - **Updates:** Dependabot, weekly
-- **Releases:** npm Trusted Publishing with provenance, each version approved by the maintainer; GitHub Actions pinned to fixed versions
+- **Releases:** signed, npm Trusted Publishing with provenance, each version approved by the maintainer; GitHub Actions pinned to fixed versions
 
 Details: [Security and privacy](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/security-and-privacy.md). Found a security issue? Please report it privately, see [SECURITY.md](SECURITY.md).
 
