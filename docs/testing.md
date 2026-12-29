@@ -140,11 +140,11 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 
 - [x] *Add favorite* on the tab *Switches* lists the favorites; switches can be added and saved, a name that is already taken is recognised (3.2.0-beta.4).
 - [x] *On* plays a station with its own address; *Off* switches the device off (3.2.0-beta.4, Denon Home 150).
-- [ ] *On* plays a TuneIn station.
+- [x] *On* plays a TuneIn station (3.2.0 betas, Denon Home 150).
 - [x] The same station as Quick Select: both switches are on, *Off* switches both off (3.2.0-beta.4, Denon Home 150).
-- [ ] *On* from standby (Hybrid).
-- [ ] The switch goes on when the station is started in the HEOS app, and off when something else is played.
-- [ ] After sorting the favorites in the HEOS app, the switch still plays its station.
+- [x] *On* from standby (Hybrid) (3.2.0 betas, Denon Home Amp).
+- [x] The switch goes on when the station is started in the HEOS app, and off when something else is played (3.2.0 betas).
+- [x] After sorting the favorites in the HEOS app, the switch still plays its station (3.2.0 betas).
 - [ ] A station removed from the favorites: the switch starts nothing, the log tells why.
 - [ ] A device that isn't signed in to the HEOS account: hint on the tab *Switches*.
 
