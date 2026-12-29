@@ -234,7 +234,10 @@ export class DenonAudioAccessory {
   private quickSelectsRead: Promise<string[]> | undefined;
 
   private readFavorites(): Promise<string[]> {
-    this.favoritesRead ??= this.withTimeout(this.denonClient.getFavorites!(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
+    // the favorite switches need the stations: read once for both
+    const read = async () =>
+      this.watchesStations() ? (await this.readFavoriteStations()).map(({ name }, index) => name || `Favorite ${index + 1}`) : this.denonClient.getFavorites!();
+    this.favoritesRead ??= this.withTimeout(read(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
     return this.favoritesRead;
   }
 
@@ -315,7 +318,8 @@ export class DenonAudioAccessory {
     this.scheduleNowPlaying();
     let favorites: FavoriteStation[];
     try {
-      favorites = await this.withTimeout(this.readFavoriteStations(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
+      const justRead = await this.favoritesRead?.then(() => true, () => false);
+      favorites = justRead && this.favoriteStations ? this.favoriteStations.list : await this.withTimeout(this.readFavoriteStations(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
     } catch (error) {
       const reason = error instanceof Error ? error.message : error;
       if (retries === DenonAudioAccessory.FAVORITES_RETRIES) {

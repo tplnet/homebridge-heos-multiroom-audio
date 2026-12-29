@@ -2,6 +2,13 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.8 (2026-12-29)
+
+### Fixed
+
+- **Favorite switches: a device that loses its sign-in to the HEOS account for a moment no longer makes the start fail right away** (seen on a Denon Home 150; favorites are missing in the HEOS app then, too). The plugin waits up to 20 seconds until the device is signed in again and then starts the station. If that doesn't happen, the log names the reason.
+- At the start, the HEOS favorites are only read once per device instead of twice.
+
 ## 3.2.0-beta.7 (2026-12-29)
 
 ### Fixed

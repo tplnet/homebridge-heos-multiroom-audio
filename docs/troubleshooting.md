@@ -52,6 +52,9 @@ The Homebridge UI shows only the lines that start with the name from the plugin 
 **A device is added automatically although I don't want it in Apple Home.**
 Add its serial number to `excludedSerialNumbers` and restart Homebridge. Then remove it from the Home app.
 
+**A favorite switch goes off again, "not signed in to the HEOS account" in the log.**
+HEOS favorites belong to the HEOS account, and the device itself is signed in to it, not the plugin. The device sometimes loses this for a moment; the favorites are then missing in the HEOS app, too. The plugin waits for up to 20 seconds. If it happens often, check the account in the HEOS app and restart the device.
+
 ## Debug log
 
 **For a single device:** switch on *Debug log* in the device entry of the plugin settings (section *Troubleshooting*), save and restart the plugin. All commands sent to this device and its answers (HEOS and AVR Control) then appear in the normal log, marked with `[debug]`, together with the supported protocols, inputs, HEOS favorites and Quick Select slots the device reports at startup. The other devices and the Debug Mode of Homebridge are not affected. Switch it off again when you are done. Only for devices with an entry in the settings (automatically added devices: use the child bridge debug mode below).

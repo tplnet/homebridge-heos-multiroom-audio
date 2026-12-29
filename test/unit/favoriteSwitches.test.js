@@ -281,14 +281,64 @@ describe("Favorite switches: HEOS CLI and Hybrid", () => {
   function heosClient(answers) {
     const client = new DenonClientHeosCli(SERIAL, "Kitchen", "127.0.0.1", 200, 200, () => {});
     client.playVerifyIntervalMs = 1;
+    client.signInIntervalMs = 1;
+    const infos = [];
+    client.setPowerOnFavorite(1, (message) => infos.push(message));
     const sent = [];
     const P = DenonClientHeosCli.PROTOCOL;
     client.sendCommand = async (command, _mode, { value } = {}) => {
       if (command === P.PLAY_PRESET) sent.push(`preset ${value}`);
+      if (command === P.ACCOUNT) return answers.account?.() ?? "signed_in";
       return command === P.PLAY_STATE ? (value ?? answers.state()) : command === P.INPUT ? JSON.stringify(answers.media) : JSON.stringify(answers.favorites ?? []);
     };
-    return { client, sent };
+    return { client, sent, infos };
   }
+
+  it("waits until the device is signed in again", async () => {
+    const accounts = ["signed_out", "signed_out", "signed_in"];
+    const { client, sent, infos } = heosClient({ state: () => (sent.length > 0 ? "play" : "stop"), account: () => (accounts.length > 1 ? accounts.shift() : accounts[0]) });
+    assert.equal(await client.startFavorite(async () => 3, "Radio"), true);
+    assert.deepEqual(sent, ["preset 3"]);
+    assert.match(infos.join(), /not signed in to the HEOS account at the moment/);
+  });
+
+  it("starts nothing if the device stays signed out, and tells why", async () => {
+    const { client, sent, infos } = heosClient({ state: () => "stop", account: () => "signed_out" });
+    assert.equal(await client.startFavorite(async () => 3, "Radio"), false);
+    assert.deepEqual(sent, []);
+    assert.match(infos.at(-1), /still not signed in/);
+  });
+
+  it("tries again if the sign-in got lost while starting, but not for other reasons", async () => {
+    const accounts = ["signed_in", "signed_out", "signed_out", "signed_in"];
+    const lost = heosClient({ state: () => (lost.sent.length > 2 ? "play" : "stop"), account: () => (accounts.length > 1 ? accounts.shift() : accounts[0]) });
+    assert.equal(await lost.client.startFavorite(async () => 3, "Radio"), true);
+    assert.equal(lost.sent.length, 3);
+    const other = heosClient({ state: () => "stop" });
+    assert.equal(await other.client.startFavorite(async () => 3, "Radio"), false);
+    assert.equal(other.sent.length, 2);
+  });
+
+  it("switching off while waiting for the sign-in cancels the start", async () => {
+    const { client, sent } = heosClient({ state: () => "stop", account: () => "signed_out" });
+    client.signInIntervalMs = 5;
+    const starting = client.startFavorite(async () => 3, "Radio");
+    await tick(8);
+    client.cancelResume();
+    assert.equal(await starting, false);
+    assert.deepEqual(sent, []);
+  });
+
+  it("never writes the user name of the account to the debug log", async () => {
+    const lines = [];
+    const client = new DenonClientHeosCli(SERIAL, "Kitchen", "127.0.0.1", 200, 200, (...parts) => lines.push(parts.join(" ")));
+    let answer;
+    client.responseCallback = { command: "system/check_account", expectedResponse: /^(signed_in|signed_out)/, callback: (value) => (answer = value), reject() {} };
+    client.responseRouter('{"heos": {"command": "system/check_account", "result": "success", "message": "signed_in&un=user@example.com"}}');
+    assert.equal(answer, "signed_in");
+    assert.match(lines.join(), /un=\*\*\*/);
+    assert.doesNotMatch(lines.join(), /example\.com/);
+  });
 
   it("starts the favorite, unless something else was chosen while it was looked up", async () => {
     const states = ["stop", "unknown", "play"];

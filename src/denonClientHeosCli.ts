@@ -229,6 +229,13 @@ export class DenonClientHeosCli extends DenonClient {
         TIMEOUT: 6000,
       },
     },
+    ACCOUNT: {
+      // whether the device is signed in to a HEOS account; the answer also holds the user name (masked in the debug log)
+      GET: {
+        COMMAND: "system/check_account",
+        EXP_RES: /^(signed_in|signed_out)/,
+      },
+    },
     MORE_FAVORITES: {
       // further favorites if there are more than fit into one answer ("50,99")
       GET: {
@@ -501,6 +508,8 @@ export class DenonClientHeosCli extends DenonClient {
   }
 
   protected responseRouter(response: string) {
+    // never write the user name of the HEOS account to the log
+    const shown = response.replace(/\bun=[^&"]*/g, "un=***");
     let r_obj: HeosResponse;
     try {
       r_obj = JSON.parse(response);
@@ -521,7 +530,7 @@ export class DenonClientHeosCli extends DenonClient {
     // The HEOS CLI specification uses "result"; "success" is checked for backwards compatibility.
     const result = r_obj.heos.result ?? r_obj.heos.success;
     if (result !== undefined && result !== "success") {
-      this.debugLog("Received failure response:", response);
+      this.debugLog("Received failure response:", shown);
       const { errorId, errorText } = DenonClientHeosCli.parseError(r_obj.heos.message);
       this.rejectPendingResponse(new CommandFailedException(pending.command, errorId, errorText));
       return;
@@ -549,7 +558,7 @@ export class DenonClientHeosCli extends DenonClient {
       out = JSON.stringify(r_obj.payload);
     }
 
-    this.debugLog("Received response:", response);
+    this.debugLog("Received response:", shown);
     this.responseCallback = undefined;
     pending.callback(out);
     if (this.params.all_responses_to_generic) {
@@ -777,9 +786,56 @@ export class DenonClientHeosCli extends DenonClient {
   }
 
   public async startFavorite(preset: () => Promise<number>, label: string): Promise<boolean> {
-    const run = ++this.resumeRun;
+    let run = ++this.resumeRun;
     const number = await preset();
-    return run === this.resumeRun && this.startSource({ label, start: () => this.playFavorite(number) });
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      if (run !== this.resumeRun || !(await this.waitForSignIn(run, label)) || run !== this.resumeRun) {
+        return false;
+      }
+      const starting = this.startSource({ label, start: () => this.playFavorite(number) });
+      run = this.resumeRun;
+      if (await starting) {
+        return true;
+      }
+      if (run !== this.resumeRun || (await this.isSignedIn()) !== false) {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  /** How often and when (ms) the device is asked whether it is signed in again (overridable for tests). */
+  private static readonly SIGN_IN_CHECKS = 10;
+  private signInIntervalMs = 2000;
+
+  /** Whether the device is signed in to a HEOS account, undefined if it doesn't tell. */
+  private async isSignedIn(): Promise<boolean | undefined> {
+    try {
+      return (await this.sendCommand(DenonClientHeosCli.PROTOCOL.ACCOUNT, CommandMode.GET, {})) === "signed_in";
+    } catch (error) {
+      this.debugLog("Could not check the HEOS account:", error instanceof Error ? error.message : error);
+      return undefined;
+    }
+  }
+
+  /** HEOS favorites only play while the device is signed in. It sometimes loses that for a moment and gets it back by itself. */
+  private async waitForSignIn(run: number, label: string): Promise<boolean> {
+    for (let check = 0; check <= DenonClientHeosCli.SIGN_IN_CHECKS; check++) {
+      if (check > 0) {
+        await new Promise((resolve) => setTimeout(resolve, this.signInIntervalMs));
+        if (run !== this.resumeRun) {
+          return false;
+        }
+      }
+      if ((await this.isSignedIn()) !== false) {
+        return true;
+      }
+      if (check === 0) {
+        this.infoLog(`The device is not signed in to the HEOS account at the moment. Waiting for it before starting ${label}.`);
+      }
+    }
+    this.infoLog(`${label} can't be started: the device is still not signed in to the HEOS account. Check the account in the HEOS app.`);
+    return false;
   }
 
   private async startSource(source: { label: string; start: () => Promise<boolean> }): Promise<boolean> {
