@@ -252,6 +252,8 @@ function deviceCard(device, index) {
   const name = element("h3", "");
   const details = element("div", "sub");
   const address = element("div", "sub address");
+  // easily forgotten after looking for an error
+  const debugOn = element("div", "status debug", t.debugOn);
   live(() => {
     const { data, isNew, allTouched } = device;
     const errors = Object.keys(errorsOf(device)).length;
@@ -266,6 +268,7 @@ function deviceCard(device, index) {
       details.textContent = errors === 1 ? t.missingOne : format(t.missingMany, { count: errors });
     }
     address.textContent = joined(data.ip, data.serialNumber);
+    debugOn.hidden = !rules.valueOf(data, "debug");
   });
   const model = found(device.data.serialNumber)?.modelName;
   const kind = model ? deviceKind(model) : device.data.controlProtocol === "HEOSCLI" ? "speaker" : "receiver";
@@ -280,7 +283,7 @@ function deviceCard(device, index) {
         },
         { label: `${t.action_edit}: ${nameOf(device)}`, key: `${id}.toggle` },
       );
-  const head = element("div", "item", [tile(kind), element("div", "info", [name, details, address]), toggle]);
+  const head = element("div", "item", [tile(kind), element("div", "info", [name, details, address, debugOn]), toggle]);
   head.dataset.device = id;
   return device.open ? panel([head, ...deviceEditor(device, index, id)], "panel open") : panel([head]);
 }

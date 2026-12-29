@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.6 (2026-12-29)
+
+### Added
+
+- Settings page: a red note *Debug log on* on the card of a device that was set up manually, so that the debug log isn't forgotten after looking for an error.
+
 ## 3.2.0-beta.5 (2026-12-29)
 
 ### Fixed

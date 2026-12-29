@@ -209,6 +209,14 @@ body.dark-mode #heos-overview li {
 #heos-page .status.auto {
   color: var(--heos-green);
 }
+#heos-page .status.debug {
+  margin-top: 6px;
+  white-space: nowrap;
+  color: var(--heos-red);
+}
+#heos-page .status[hidden] {
+  display: none;
+}
 #heos-overview .status.manual {
   color: var(--heos-violet);
 }
