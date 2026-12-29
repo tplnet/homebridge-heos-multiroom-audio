@@ -13,7 +13,7 @@ import {
   RaceStatus,
 } from "./denonClient.js";
 import { ControlMode } from "./controlMode.js";
-import { readAllFavorites, type FavoriteStation, type NowPlaying } from "./favorites.js";
+import { isTuneInId, readAllFavorites, type FavoriteStation, type NowPlaying } from "./favorites.js";
 
 interface HeosResponse {
   heos: {
@@ -826,7 +826,11 @@ export class DenonClientHeosCli extends DenonClient {
     if (DenonClientHeosCli.isEmptyMedia(media)) {
       return undefined;
     }
-    return DenonClientHeosCli.isStation(media) ? `station:${media.station || media.mid}` : `source:${String(media.sid)}`;
+    if (!DenonClientHeosCli.isStation(media)) {
+      return `source:${String(media.sid)}`;
+    }
+    // the TuneIn id first: the name can be empty for a moment, e.g. right after the start of a station
+    return `station:${media.album_id && isTuneInId(media.album_id) ? media.album_id : media.station || media.mid}`;
   }
 
   /** Stops waiting for playback and starting a fallback: the device was switched off or something else was chosen. */

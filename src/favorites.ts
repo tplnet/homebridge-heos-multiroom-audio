@@ -13,7 +13,7 @@ export interface NowPlaying {
 }
 
 const sameName = (a: string | undefined, b: string | undefined) => Boolean(a?.trim()) && a!.trim().toLowerCase() === b?.trim().toLowerCase();
-const isTuneInId = (id: string) => /^s\d+$/.test(id);
+export const isTuneInId = (id: string) => /^s\d+$/.test(id);
 
 /** The favorites in an answer to browse/browse?sid=1028, in the order of their numbers. */
 export function favoriteStationsOf(payload: unknown): FavoriteStation[] {

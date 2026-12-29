@@ -2,6 +2,12 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.7 (2026-12-29)
+
+### Fixed
+
+- Quick Select switches: a TuneIn station is now recognised by its id instead of its name. A speaker can report an empty name for a moment, which could have switched the switch off and on again.
+
 ## 3.2.0-beta.6 (2026-12-29)
 
 ### Added

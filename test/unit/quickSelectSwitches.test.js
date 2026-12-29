@@ -187,6 +187,10 @@ describe("Quick Select switches: HEOS", () => {
     const key = DenonClientHeosCli.sourceKey;
     assert.equal(key(RADIO), key({ ...RADIO, song: "Next song", mid: "https://stream.example/other-server" }));
     assert.notEqual(key(RADIO), key({ ...RADIO, station: "Radio Two" }));
+    const tuneIn = { ...RADIO, album_id: "s12345" };
+    assert.equal(key(tuneIn), key({ ...tuneIn, station: "" }), "the name is empty for a moment");
+    assert.notEqual(key(tuneIn), key({ ...tuneIn, album_id: "s999" }));
+    assert.equal(key({ ...RADIO, album_id: "1" }), key({ ...RADIO, album_id: "" }), "own address: no TuneIn id");
     assert.equal(key({ type: "station", station: "Song A", mid: "spotify:track:1", sid: 4 }), key({ type: "station", station: "Song B", mid: "spotify:track:2", sid: 4 }));
     assert.equal(key({ mid: "inputs/aux_in_1", sid: 1027 }), "inputs/aux_in_1");
     assert.equal(key({ song: "", station: "", sid: 4, mid: "1" }), undefined);
