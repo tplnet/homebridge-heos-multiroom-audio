@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const hap = await import("@homebridge/hap-nodejs").catch(() => import("hap-nodejs"));
 
 import { favoriteSwitchesOf } from "../../dist/config.js";
-import { FAVORITES_PAGE, favoriteNumber, isStation, readAllFavorites } from "../../dist/favorites.js";
+import { FAVORITES_PAGE, favoriteNumber, isOtherStation, isStation, readAllFavorites } from "../../dist/favorites.js";
 import { DenonClientHeosCli } from "../../dist/denonClientHeosCli.js";
 import { DenonClientHybrid } from "../../dist/denonClientHybrid.js";
 import { DenonAudioAccessory } from "../../dist/platformAccessory.js";
@@ -14,6 +14,7 @@ const SERIAL = "BLT012345678";
 const tick = (ms = 10) => new Promise((resolve) => setTimeout(resolve, ms));
 DenonAudioAccessory.QUICK_SELECT_SETTLE_TIME = 1;
 DenonAudioAccessory.NOW_PLAYING_DELAY = 1;
+DenonAudioAccessory.FAVORITES_RETRY_DELAY = 5;
 
 const ONE = { mid: "s12345", name: "Radio One" };
 const OWN = { mid: "http://stream.example/own", name: "Own Station" };
@@ -47,6 +48,13 @@ describe("Favorite switches: configuration and rules", () => {
     assert.ok(isStation(OWN, { playing: true, ids: ["1", "http://other.example"], station: "own station" }));
     assert.ok(!isStation(ONE, { playing: true, ids: ["s999", "https://server.example/live"], station: "Radio One" }), "another station with the same name");
     assert.ok(!isStation({ mid: "s1", name: "" }, { playing: true, ids: [], station: undefined }));
+  });
+
+  it("tells when surely another station plays", () => {
+    assert.ok(!isOtherStation(ONE, plays(ONE), [ONE, OWN]));
+    assert.ok(isOtherStation(ONE, plays(OWN), [ONE, OWN]), "another favorite");
+    assert.ok(isOtherStation(ONE, { playing: true, ids: ["s999"] }, [ONE]), "another TuneIn id");
+    assert.ok(!isOtherStation(OWN, { playing: true, ids: ["x"], station: "Something" }, [ONE, OWN]), "not known");
   });
 
   it("reads a long list page by page, also from devices that don't know pages", async () => {
@@ -191,16 +199,58 @@ describe("Favorite switches: Apple Home", () => {
   });
 
   it("goes off if the favorites can't be read or the station doesn't start", async () => {
-    const { device, logs, on, set } = createAccessory();
+    const { device, on, set } = createAccessory();
     device.start = async () => false;
     await set(RADIO_ONE, true);
     assert.equal(on()[RADIO_ONE], false);
-    device.readFavorites = async () => {
+    const other = createAccessory();
+    other.device.readFavorites = async () => {
       throw new Error("boom");
     };
+    await other.set(RADIO_ONE, true);
+    assert.equal(other.on()[RADIO_ONE], false);
+    assert.deepEqual(other.calls, []);
+    assert.equal(other.logs.error.length, 1);
+  });
+
+  it("reads the favorites again after a while if that fails at the start", async () => {
+    const { handler, device, logs } = createAccessory();
+    let attempts = 0;
+    device.readFavorites = async () => {
+      if (++attempts < 3) throw new Error("timed out");
+      return device.favorites;
+    };
+    await handler.checkPowerOnSource();
+    await tick(40);
+    assert.equal(attempts, 3);
+    assert.equal(logs.warn.length, 1, "only one warning");
+    assert.match(logs.info.at(-1), /could be read now/);
+  });
+
+  it("starts with the list read before if the device doesn't send it", async () => {
+    const { handler, calls, device, logs, on, set } = createAccessory();
+    await handler.checkPowerOnSource();
+    device.readFavorites = async () => {
+      throw new Error("timed out");
+    };
+    device.start = async () => ((device.now = plays(ONE)), true);
     await set(RADIO_ONE, true);
-    assert.equal(on()[RADIO_ONE], false);
-    assert.equal(logs.error.length, 1);
+    assert.deepEqual(calls, [["favorite", 2]]);
+    assert.equal(on()[RADIO_ONE], true);
+    assert.match(logs.info.at(-1), /Using the list read before/);
+  });
+
+  it("stops another station that was started because the old list no longer fits", async () => {
+    const { handler, calls, device, logs, on, set } = createAccessory();
+    await handler.checkPowerOnSource();
+    device.readFavorites = async () => {
+      throw new Error("timed out");
+    };
+    device.start = async () => ((device.now = plays(OWN)), true);
+    await set(RADIO_ONE, true);
+    assert.deepEqual(calls, [["favorite", 2], ["power", false]]);
+    assert.deepEqual(on(), [false, false, false]);
+    assert.match(logs.warn.at(-1), /has moved in the list/);
   });
 
   it("a station the device reports differently is still on after its switch was used", async () => {
@@ -223,7 +273,7 @@ describe("Favorite switches: Apple Home", () => {
     assert.equal(on()[RADIO_ONE], true);
     device.readFavorites = () => Promise.reject(new Error("User not logged in"));
     await handler.checkPowerOnSource();
-    assert.match(logs.warn.at(-1), /signed in to the HEOS account/);
+    assert.match(logs.warn.at(-1), /signed in to the account in the HEOS app/);
   });
 });
 

@@ -2,6 +2,13 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.5 (2026-12-29)
+
+### Fixed
+
+- **A favorite switch no longer goes off again if the list of HEOS favorites doesn't load** (seen once on a Denon Home 150). The plugin then uses the list it read before and checks afterwards that the right station is playing. If the favorites were sorted differently in the meantime, it stops the wrong station and says so in the log.
+- The device loads the HEOS favorites from the HEOS account over the internet, and sometimes that fails. If that happens at the start, the plugin now tries again every minute for a while.
+
 ## 3.2.0-beta.4 (2026-12-29)
 
 ### Added

@@ -8,7 +8,7 @@ import { CommandFailedException, ConnectionTimeoutException, DefaultInput, IDeno
 import * as DenonProtocol from "./denonProtocol.js";
 import * as CustomLogging from "./customLogging.js";
 import type { DeviceConfig, FavoriteSwitch, InputConfig, QuickSelectSwitch } from "./config.js";
-import { favoriteNumber, isStation, type FavoriteStation, type NowPlaying } from "./favorites.js";
+import { favoriteNumber, isOtherStation, isStation, type FavoriteStation, type NowPlaying } from "./favorites.js";
 import { sanitizeAccessoryName } from "./discovery.js";
 import { fromDeviceVolume, toDeviceVolume } from "./volumeLimit.js";
 
@@ -40,6 +40,9 @@ export class DenonAudioAccessory {
   static QUICK_SELECT_SETTLE_TIME = 3000;
   /** Pause after a change reported by the device, before reading what it plays (ms). */
   static NOW_PLAYING_DELAY = 300;
+  /** The HEOS favorites come from the internet: how often and when (ms) they are read again if that fails at the start. */
+  static readonly FAVORITES_RETRIES = 5;
+  static FAVORITES_RETRY_DELAY = 60_000;
 
   private readonly platform: DenonAudioPlatform;
   private readonly accessory: PlatformAccessory;
@@ -304,17 +307,31 @@ export class DenonAudioAccessory {
     }
   }
 
-  private async checkFavoriteSwitches() {
+  /** Reads the favorites at the start, so that there is a list to use if the HEOS account doesn't answer later. */
+  private async checkFavoriteSwitches(retries = DenonAudioAccessory.FAVORITES_RETRIES) {
     if (!this.watchesStations()) {
       return;
     }
     this.scheduleNowPlaying();
     let favorites: FavoriteStation[];
     try {
-      favorites = await this.withTimeout(this.denonClient.getFavoriteStations!(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
+      favorites = await this.withTimeout(this.readFavoriteStations(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
     } catch (error) {
-      this.log.warn(`The HEOS favorites could not be read (${error instanceof Error ? error.message : error}). The favorite switches need a device that is signed in to the HEOS account in the HEOS app.`);
+      const reason = error instanceof Error ? error.message : error;
+      if (retries === DenonAudioAccessory.FAVORITES_RETRIES) {
+        this.log.warn(
+          `The HEOS favorites could not be read (${reason}). The device loads them from the HEOS account over the internet, and sometimes that fails. It also has to be signed in to the account in the HEOS app. Trying again every minute for a while.`,
+        );
+      } else {
+        this.log.debug(`The HEOS favorites could still not be read (${reason}).`);
+      }
+      if (retries > 0) {
+        setTimeout(() => void this.checkFavoriteSwitches(retries - 1), DenonAudioAccessory.FAVORITES_RETRY_DELAY).unref?.();
+      }
       return;
+    }
+    if (retries < DenonAudioAccessory.FAVORITES_RETRIES) {
+      this.log.info("The HEOS favorites could be read now.");
     }
     const missing = [...this.switches.keys()].filter(({ station }) => station && favoriteNumber(favorites, station) === 0);
     for (const { label } of missing) {
@@ -376,7 +393,7 @@ export class DenonAudioAccessory {
         label,
         station,
         // looked up each time: the order of the favorites can change in the HEOS app
-        find: async () => favoriteNumber(await this.denonClient.getFavoriteStations!(), station),
+        find: async () => favoriteNumber(await this.readFavoriteStations(true), station),
         start: (preset) => this.denonClient.startFavorite!(preset!, label),
       };
       this.addSwitch(item, displayName);
@@ -478,6 +495,12 @@ export class DenonAudioAccessory {
           if (active !== this.activeSwitch) {
             return;
           }
+          if (this.playsWrongStation(item)) {
+            this.log.warn(`${item.label} has moved in the list of the HEOS favorites, so another station was started. Stopping it. Please try again.`);
+            await this.setActive(this.platform.Characteristic.Active.INACTIVE);
+            this.tvService.updateCharacteristic(this.platform.Characteristic.Active, this.platform.Characteristic.Active.INACTIVE);
+            return;
+          }
         }
         active.starting = false;
         this.updateSwitches();
@@ -493,6 +516,29 @@ export class DenonAudioAccessory {
       }
       throw error;
     }
+  }
+
+  /** The HEOS favorites as read last; `outdated` if the device didn't answer since then. */
+  private favoriteStations: { list: FavoriteStation[]; outdated: boolean } | undefined;
+
+  /** Reads the HEOS favorites. With `orLast`, the list read last is used if the device doesn't answer. */
+  private async readFavoriteStations(orLast = false): Promise<FavoriteStation[]> {
+    try {
+      this.favoriteStations = { list: await this.denonClient.getFavoriteStations!(), outdated: false };
+    } catch (error) {
+      if (!orLast || !this.favoriteStations) {
+        throw error;
+      }
+      this.log.info(`The device didn't send its HEOS favorites (${error instanceof Error ? error.message : error}). Using the list read before.`);
+      this.favoriteStations.outdated = true;
+    }
+    return this.favoriteStations.list;
+  }
+
+  /** The number came from an old list and the order of the favorites was changed since then: another station plays. */
+  private playsWrongStation({ station }: SourceSwitch): boolean {
+    const { nowPlaying, favoriteStations } = this;
+    return Boolean(station && nowPlaying && favoriteStations?.outdated && isOtherStation(station, nowPlaying, favoriteStations.list));
   }
 
   /**

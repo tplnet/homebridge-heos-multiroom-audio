@@ -101,7 +101,7 @@ The radio stations in your HEOS favorites can be switches too. In the plugin set
 - **On** plays the station; a device in standby is switched on for it. **Off** switches the device off.
 - The switch is on whenever its station is playing on this device, no matter whether it was started with the switch, in the HEOS app or with a button. Keep this in mind for automations: "when the switch turns on" is triggered then, too.
 - The switch remembers the station, so the order of the favorites doesn't matter. If you remove the station from the favorites, the switch no longer starts anything: Apple Home shows an error and the log tells why.
-- The device has to be signed in to your HEOS account.
+- The device has to be signed in to your HEOS account. The device loads the list of the favorites from there over the internet: if that fails for once, the plugin uses the list it read before.
 - If the same station is also a Quick Select with a switch, both can be on at the same time. Switching one of them off switches the device off, and so the other one, too.
 
 ## Names, Siri and tiles

@@ -47,6 +47,17 @@ export function isStation(station: FavoriteStation, now: NowPlaying): boolean {
   return sameName(station.name, now.station);
 }
 
+/**
+ * Whether surely another station plays: another favorite, or one with another TuneIn id. False if the ids and names
+ * can't tell.
+ */
+export function isOtherStation(station: FavoriteStation, now: NowPlaying, favorites: FavoriteStation[]): boolean {
+  if (isStation(station, now)) {
+    return false;
+  }
+  return favorites.some((other) => other.mid !== station.mid && isStation(other, now)) || (isTuneInId(station.mid) && now.ids.some(isTuneInId));
+}
+
 /** HEOS returns 50 to 100 entries per answer: from this number on, the next ones are asked for. */
 export const FAVORITES_PAGE = 50;
 const MAX_FAVORITES = 1000;

@@ -134,12 +134,14 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [x] Changed names of switches and of a device set up manually appear in the Home app by themselves after the restart, the device stays paired (3.2.0-beta.3, Denon Home 250).
 - [x] Siri understands the name of the switch (3.2.0-beta.3).
 - [x] The switch works in a scene, together with a light (3.2.0-beta.3).
-- [ ] The switches still work after the update to 3.2.0-beta.4 (shared code with the favorite switches).
+- [x] The switches still work after the update to 3.2.0-beta.4 (shared code with the favorite switches) (Denon Home 150).
 
 ### Favorite switches (HEOS CLI and Hybrid)
 
-- [ ] *Add favorite* on the tab *Switches* lists the favorites; switches can be added, renamed, removed and saved.
-- [ ] *On* plays the station (TuneIn, and a station with its own address); *Off* switches the device off.
+- [x] *Add favorite* on the tab *Switches* lists the favorites; switches can be added and saved, a name that is already taken is recognised (3.2.0-beta.4).
+- [x] *On* plays a station with its own address; *Off* switches the device off (3.2.0-beta.4, Denon Home 150).
+- [ ] *On* plays a TuneIn station.
+- [x] The same station as Quick Select: both switches are on, *Off* switches both off (3.2.0-beta.4, Denon Home 150).
 - [ ] *On* from standby (Hybrid).
 - [ ] The switch goes on when the station is started in the HEOS app, and off when something else is played.
 - [ ] After sorting the favorites in the HEOS app, the switch still plays its station.
