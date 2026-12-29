@@ -145,7 +145,7 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [x] *On* from standby (Hybrid) (3.2.0 betas, Denon Home Amp).
 - [x] The switch goes on when the station is started in the HEOS app, and off when something else is played (3.2.0 betas).
 - [x] After sorting the favorites in the HEOS app, the switch still plays its station (3.2.0 betas).
-- [ ] A station removed from the favorites: the switch starts nothing, the log tells why.
+- [x] A station removed from the favorites: the switch goes off again after a moment and starts nothing (3.2.0-beta.6).
 - [ ] A device that isn't signed in to the HEOS account: hint on the tab *Switches*.
 
 ## 5. Robustness
