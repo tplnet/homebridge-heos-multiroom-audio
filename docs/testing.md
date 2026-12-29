@@ -131,6 +131,7 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [x] *On* plays the right Quick Select: radio station and Spotify; the switch stays on when Spotify plays the next song (3.2.0-beta.3, Denon Home 150).
 - [x] *On* from standby (Hybrid): music after about 15 seconds; *Off* puts the device back in standby (3.2.0-beta.3, Denon Home Amp).
 - [x] *Off* switches the device off; choosing another source switches the switch off (3.2.0-beta.3).
+- [x] Changed names of switches and of a device set up manually appear in the Home app by themselves after the restart, the device stays paired (3.2.0-beta.3, Denon Home 250).
 - [x] Siri understands the name of the switch (3.2.0-beta.3).
 - [x] The switch works in a scene, together with a light (3.2.0-beta.3).
 
