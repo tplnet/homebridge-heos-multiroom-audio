@@ -93,9 +93,9 @@ Missing or wrong entries are marked at the field. **Save** is only possible when
 
 <img src="images/settings-device.png" width="600" alt="Plugin settings, a device being edited: name, IP address, serial number, control protocol, volume limit and the folded parts When switching on, Inputs and Troubleshooting">
 
-### Quick Selects tab
+### Switches tab
 
-The tab *Quick Selects* shows the Quick Selects of every device that is set up (manually or automatically) with *HEOS CLI* or *Hybrid*. Each of them can get a [switch in Apple Home](apple-home.md#quick-select-switches). What is on the buttons is set in the HEOS app or on the device itself.
+The tab *Switches* shows every device that is set up (manually or automatically) with *HEOS CLI* or *Hybrid*. Each of its Quick Selects can get a [switch in Apple Home](apple-home.md#quick-select-switches), and so can the [HEOS favorites](apple-home.md#favorite-switches) you choose with **Add favorite**. The Quick Selects and favorites themselves are managed in the HEOS app.
 
 ### Step 1: Find your devices
 
@@ -194,10 +194,15 @@ See [Apple Home](apple-home.md).
 | `devices[].inputs[].inputID` | yes | | Input ID (depends on the protocol, see below). Entries without input ID or name are ignored. |
 | `devices[].inputs[].name` | yes | | Name shown in the Home app. |
 | `devices[].inputs[].showInList` | no | `true` | Hide the input from the input list without removing it. |
-| `quickSelectSwitches` | no | `[]` | [Switches in Apple Home](apple-home.md#quick-select-switches) that play one Quick Select of a device (HEOS CLI and Hybrid). Set up on the tab *Quick Selects* of the plugin settings. |
+| `quickSelectSwitches` | no | `[]` | [Switches in Apple Home](apple-home.md#quick-select-switches) that play one Quick Select of a device (HEOS CLI and Hybrid). Set up on the tab *Switches* of the plugin settings. |
 | `quickSelectSwitches[].serialNumber` | yes | | Serial number of the device, also of an automatically added one. |
 | `quickSelectSwitches[].slot` | yes | | Number of the Quick Select, 1–6 (depends on the model, e.g. 1–3 on a Denon Home 150). |
 | `quickSelectSwitches[].name` | no | device name and number | Name of the switch in Apple Home. |
+| `favoriteSwitches` | no | `[]` | [Switches in Apple Home](apple-home.md#favorite-switches) that play a HEOS favorite on a device (HEOS CLI and Hybrid). Set up on the tab *Switches* of the plugin settings. |
+| `favoriteSwitches[].serialNumber` | yes | | Serial number of the device, also of an automatically added one. |
+| `favoriteSwitches[].station` | yes | | Station id or address of the favorite, as reported by the device. |
+| `favoriteSwitches[].stationName` | no | | Name of the station, for the log and if its address changes. |
+| `favoriteSwitches[].name` | no | station and device name | Name of the switch in Apple Home. |
 | `consoleLogEnabled` | no | `false` | Writes the plugin log directly to the console (debugging only). |
 | `consoleLogLevel` | no | `debug` | Log level for the console log. |
 

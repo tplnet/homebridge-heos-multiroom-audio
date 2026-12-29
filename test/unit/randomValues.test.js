@@ -9,6 +9,8 @@ import { DenonClientHeosCli } from "../../dist/denonClientHeosCli.js";
 import { ControlMode } from "../../dist/controlMode.js";
 import { buildDiscoveredDeviceConfig, sanitizeAccessoryName } from "../../dist/discovery.js";
 import { HEOS_SEARCH_TARGET, HeosDiscovery, parseDeviceDescription, parseSsdpMessage } from "../../dist/heosDiscovery.js";
+import { favoriteSwitchesOf, quickSelectSwitchesOf } from "../../dist/config.js";
+import { favoriteNumber, favoriteStationsOf } from "../../dist/favorites.js";
 import { fromDeviceVolume, toDeviceVolume } from "../../dist/volumeLimit.js";
 import { addManualEntry, buildRows, isExcluded, setExcluded } from "../../homebridge-ui/public/overview.js";
 import { LIMITS, deviceErrors, devicesToSave, editableDevices, limited, powerOnMode, withPowerOnMode } from "../../homebridge-ui/public/settings.js";
@@ -36,6 +38,32 @@ describe("random values: accessory names", () => {
     await check(fc.option(anyText, { nil: undefined }), anyText, (friendlyName, serialNumber) => {
       const config = buildDiscoveredDeviceConfig({ serialNumber, ip: "192.0.2.10", friendlyName, supportedModes: [ControlMode.HEOSCLI] });
       assert.match(config.name, VALID_NAME);
+    });
+  });
+});
+
+describe("random values: switches", () => {
+  // few different values, so that ids and names often match
+  const word = fc.constantFrom("", " ", "s1", "s2", "Radio", "radio ", "http://stream.example/1");
+  const station = fc.record({ mid: word, name: word });
+
+  it("a favorite that is started always has the id or the name of the switch", async () => {
+    await check(fc.array(fc.oneof(station, anyJson)), station, (payload, wanted) => {
+      const favorites = favoriteStationsOf(payload);
+      const number = favoriteNumber(favorites, wanted);
+      if (number > 0) {
+        const found = favorites[number - 1];
+        assert.ok((found.mid && found.mid === wanted.mid) || (found.name && found.name.toLowerCase() === wanted.name.trim().toLowerCase()));
+      } else {
+        assert.ok(!favorites.some(({ mid }) => mid && mid === wanted.mid));
+      }
+    });
+  });
+
+  it("any configuration of the switches can be read", async () => {
+    await check(fc.oneof(anyJson, fc.array(anyJson)), anyText, (entries, serial) => {
+      favoriteSwitchesOf(entries, serial);
+      quickSelectSwitchesOf(entries, serial);
     });
   });
 });

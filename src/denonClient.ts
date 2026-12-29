@@ -1,3 +1,4 @@
+import type { FavoriteStation, NowPlaying } from "./favorites.js";
 import { Mutex } from "async-mutex";
 import * as net from "net";
 import { StringDecoder } from "node:string_decoder";
@@ -90,6 +91,17 @@ export interface IDenonClient {
    * @returns false if it didn't start, or if another command came in between
    */
   startQuickSelect?(slot: number): Promise<boolean>;
+  /** The HEOS favorites with their stations, in the order of the favorite numbers. */
+  getFavoriteStations?(): Promise<FavoriteStation[]>;
+  /**
+   * Plays a HEOS favorite by its number; a device in standby is switched on for it.
+   * @returns false if it didn't start, or if another command came in between
+   */
+  startFavorite?(preset: () => Promise<number>, label: string): Promise<boolean>;
+  /** What the device is playing (not playing: also if a receiver is on another input). */
+  getNowPlaying?(): Promise<NowPlaying>;
+  /** Called when the playback or what is played changes; the new state has to be read. */
+  setPlaybackListener?(listener: () => void): void;
   /**
    * Identifies what the device is playing: a radio station by itself, music services (e.g. Spotify) only by the service,
    * because their titles change all the time. Undefined if there is nothing to tell.

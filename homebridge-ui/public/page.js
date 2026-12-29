@@ -665,7 +665,7 @@ function placeholderCard(tag = "li", className = "placeholder-card") {
 
 const isSelected = (tab) => tab.getAttribute("aria-selected") === "true";
 
-/** Heading of the tab: the plugin (settings), or the progress of the search and then a summary (devices, Quick Selects). */
+/** Heading of the tab: the plugin (settings), or the progress of the search and then a summary (devices, switches). */
 function renderHead() {
   const rows = buildRows(config, discovered, scanFinished);
   let title = t.searching;
@@ -789,9 +789,9 @@ function scanDone({ error }) {
   renderQuickSelects();
 }
 
-/* ---------- Quick Selects tab ---------- */
+/* ---------- Switches tab (Quick Selects and HEOS favorites) ---------- */
 
-/** What the devices report, by serial number: { ip, slots } or { ip, error }; without both it is still being read. */
+/** What the devices report, by serial number: { ip, slots, favorites, signedIn } or { ip, error }; without slots and error it is still being read. */
 const reportedSlots = new Map();
 let openQuickDevice;
 
@@ -800,7 +800,7 @@ async function readSlots({ serialNumber, ip }) {
   const entry = { ip };
   reportedSlots.set(key, entry);
   try {
-    entry.slots = await homebridge.request("/quick-selects", { serialNumber, ip });
+    Object.assign(entry, await homebridge.request("/switch-sources", { serialNumber, ip }));
   } catch {
     entry.error = true;
   }
@@ -843,7 +843,7 @@ function renderQuickSelects(focusKey = quickElement.contains(document.activeElem
 function quickCard(row) {
   const id = normalizeSerial(row.serialNumber);
   const open = openQuickDevice === id;
-  const count = quick.switchesOf(config, row.serialNumber).length;
+  const count = quick.switchesOf(config, row.serialNumber).length + quick.favoriteSwitchesOf(config, row.serialNumber).length;
   const info = element("div", "info", [
     element("h3", "", row.name),
     element("div", "sub", joined(row.modelName, protocolLabel(row.controlProtocol))),
@@ -851,6 +851,7 @@ function quickCard(row) {
   ]);
   const setOpen = (value) => {
     openQuickDevice = value;
+    picker = undefined;
     renderQuickSelects(`${id}.toggle`);
   };
   const toggle = open
@@ -861,52 +862,164 @@ function quickCard(row) {
   return open ? panel([head, ...quickSlots(row, id)], "panel open") : panel([head]);
 }
 
+const groupHead = (title, help) => element("div", "group-head", [element("h4", "", title), element("div", "help", help)]);
+
 function quickSlots(row, id) {
   const reported = reportedSlots.get(id);
-  const slots = quick.slotsToShow(config, row.serialNumber, reported?.slots);
-  const parts = slots.map((entry) => quickSlot(row, id, entry));
   if (reported?.error) {
-    parts.unshift(element("div", "item error", t.slotsFailed));
-  } else if (reported && !reported.slots) {
-    parts.unshift(element("div", "item help", t.slotsLoading));
-  } else if (reported && slots.length === 0) {
-    parts.push(element("div", "item help", t.slotsNone));
+    return [element("div", "item error", t.slotsFailed), ...switchRows(row, id, reported)];
+  }
+  if (reported && !reported.slots) {
+    return [element("div", "item help", t.slotsLoading), ...switchRows(row, id, reported)];
+  }
+  return switchRows(row, id, reported);
+}
+
+function switchRows(row, id, reported) {
+  const slots = quick.slotsToShow(config, row.serialNumber, reported?.slots);
+  const parts = [];
+  if (slots.length > 0 || reported?.slots) {
+    parts.push(groupHead(t.quickSelects, t.quickSelectsHelp));
+    parts.push(...(slots.length > 0 ? slots.map((entry) => quickSlot(row, id, entry)) : [element("div", "item help", t.slotsNone)]));
+  }
+  const favorites = quick.favoriteSwitchesOf(config, row.serialNumber);
+  if (favorites.length > 0 || reported?.slots) {
+    parts.push(groupHead(t.favorites, t.favoritesHelp), ...favorites.map((entry) => favoriteRow(row, id, entry, reported)));
+  }
+  if (reported?.slots) {
+    parts.push(addFavorite(row, id, reported));
   }
   return parts;
+}
+
+/** The field for the name of a switch. `find` returns its current entry in the configuration. */
+function nameField(key, find, change) {
+  const error = element("span", "error");
+  error.id = `heos-error-${key.replace(/[^\w-]/g, "-")}`;
+  const input = textInput(`${key}.name`, find().name ?? "", (value) => {
+    change(value);
+    quickErrors.forEach((show) => show());
+  });
+  input.setAttribute("aria-describedby", error.id);
+  const show = () => {
+    const entry = find();
+    const code = entry && quick.switchError(config, entry);
+    error.textContent = code ? t[code] : "";
+    input.setAttribute("aria-invalid", String(Boolean(code)));
+  };
+  quickErrors.push(show);
+  show();
+  return element("label", "field", [t.switchName, input, error]);
 }
 
 function quickSlot(row, id, { slot, name, exists }) {
   const key = `${id}.${slot}`;
   const label = element("div", "info", [element("div", "label", name || format(t.slotUnnamed, { slot })), element("div", "help", exists ? "" : t.slotMissing)]);
-  const current = quick.switchOf(config, row.serialNumber, slot);
+  const find = () => quick.switchOf(config, row.serialNumber, slot);
   const change = (value) => {
     config = quick.withSwitch(config, row.serialNumber, slot, value);
     configChanged();
   };
-  const toggle = checkbox(key, `${format(t.quickSelectSwitch, { slot })}${name ? `, ${name}` : ""}`, Boolean(current), (on) => {
+  const toggle = checkbox(key, `${format(t.quickSelectSwitch, { slot })}${name ? `, ${name}` : ""}`, Boolean(find()), (on) => {
     change(on ? quick.suggestedName(config, row.name, slot, reportedSlots.get(id)?.slots) : undefined);
     renderQuickSelects(on ? `${key}.name` : key);
   });
   const parts = [element("span", "number", String(slot)), label, toggle];
-  if (current) {
-    const error = element("span", "error");
-    error.id = `heos-error-${key.replace(/[^\w-]/g, "-")}`;
-    const input = textInput(`${key}.name`, current.name, (value) => {
-      change(value);
-      quickErrors.forEach((show) => show());
-    });
-    input.setAttribute("aria-describedby", error.id);
-    const show = () => {
-      const entry = quick.switchOf(config, row.serialNumber, slot);
-      const code = entry && quick.switchError(config, entry);
-      error.textContent = code ? t[code] : "";
-      input.setAttribute("aria-invalid", String(Boolean(code)));
-    };
-    quickErrors.push(show);
-    show();
-    parts.push(element("label", "field", [t.switchName, input, error]));
+  if (find()) {
+    parts.push(nameField(key, find, change));
   }
   return element("div", "slot", parts);
+}
+
+/* the picker for further favorites of the open device */
+const FAVORITES_SHOWN = 6;
+let picker; // undefined: closed, otherwise { search, all }
+
+function changeFavorite(row, station, name) {
+  config = quick.withFavorite(config, row.serialNumber, station, name);
+  configChanged();
+}
+
+/** A favorite that has a switch. */
+function favoriteRow(row, id, { station, stationName }, reported) {
+  const key = `${id}.favorite.${station}`;
+  const title = stationName || station;
+  const missing = reported?.favorites && !quick.isFavorite({ station, stationName }, reported.favorites);
+  const sameSlot = missing ? undefined : quick.slotWithName(reported?.slots ?? [], stationName);
+  const label = element("div", "info", [
+    element("div", "label", title),
+    element("div", "help", sameSlot ? format(t.favoriteSameName, { slot: sameSlot }) : ""),
+    element("div", "warning", missing ? t.favoriteMissing : ""),
+  ]);
+  const remove = button(
+    "plain",
+    [icon("remove", 20)],
+    () => {
+      changeFavorite(row, { mid: station }, undefined);
+      renderQuickSelects(`${id}.addFavorite`);
+    },
+    { label: `${t.favoriteRemove}: ${title}`, key: `${key}.remove` },
+  );
+  const find = () => quick.favoriteSwitchesOf(config, row.serialNumber).find((entry) => entry.station === station);
+  return element("div", "slot", [element("span", "number", [icon("star", 17)]), label, remove, nameField(key, find, (name) => changeFavorite(row, { mid: station }, name))]);
+}
+
+function addFavorite(row, id, { favorites, signedIn }) {
+  const key = `${id}.addFavorite`;
+  if (!favorites || favorites.length === 0) {
+    return element("div", "add-favorite help", favorites ? t.favoritesNone : signedIn === false ? t.favoritesSignedOut : t.favoritesFailed);
+  }
+  if (!picker) {
+    const open = () => {
+      picker = { search: "", all: false };
+      renderQuickSelects(key);
+    };
+    return element("div", "add-favorite", button("action main", [icon("add", 18), element("span", "", t.favoritesAdd)], open, { key }));
+  }
+  const list = element("div", "");
+  const count = quick.favoritesToAdd(config, row.serialNumber, favorites).length;
+  const search = textInput(key, picker.search, (value) => {
+    picker.search = value;
+    list.replaceChildren(...favoriteChoices(row, id, favorites, list));
+  });
+  search.placeholder = format(t.favoritesSearch, { count });
+  search.setAttribute("aria-label", t.favoritesAdd);
+  const done = button("action", t.done, () => {
+    picker = undefined;
+    renderQuickSelects(key);
+  });
+  list.replaceChildren(...favoriteChoices(row, id, favorites, list));
+  return element("div", "add-favorite", element("div", "picker", [element("div", "search", [search, done]), element("div", "help", t.favoriteAddHint), list]));
+}
+
+/** The favorites to choose from: the first ones, all of them, or what matches the search. */
+function favoriteChoices(row, id, favorites, list) {
+  const matches = quick.favoritesToAdd(config, row.serialNumber, favorites, picker.search);
+  if (matches.length === 0) {
+    return [element("div", "help", picker.search.trim() ? t.favoritesNoMatch : t.favoritesAllUsed)];
+  }
+  const shown = picker.all || picker.search.trim() ? matches : matches.slice(0, FAVORITES_SHOWN);
+  const choices = shown.map((station) =>
+    button(
+      "favorite",
+      [icon("star", 17), element("span", "", station.name), icon("add", 18)],
+      () => {
+        changeFavorite(row, station, quick.suggestedFavoriteName(config, row.name, station.name, t.favoriteWord));
+        picker.search = "";
+        renderQuickSelects(`${id}.addFavorite`);
+      },
+      { label: `${t.favoriteAdd}: ${station.name}` },
+    ),
+  );
+  if (shown.length < matches.length) {
+    const more = button("favorite more", element("span", "", format(t.favoritesMore, { count: matches.length - shown.length })), () => {
+      picker.all = true;
+      list.replaceChildren(...favoriteChoices(row, id, favorites, list));
+      list.children[shown.length]?.focus();
+    });
+    choices.push(more);
+  }
+  return choices;
 }
 
 /** Updates the errors of the open device while typing. */
@@ -914,7 +1027,7 @@ let quickErrors = [];
 
 /* ---------- page ---------- */
 
-/** The search starts when the devices or the Quick Selects tab is opened the first time, not with the settings. */
+/** The search starts when the devices or the switches tab is opened the first time, not with the settings. */
 function showTab(tab) {
   for (const [name, tabElement, content] of [
     ["settings", settingsTab, settingsElement],

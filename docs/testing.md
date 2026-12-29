@@ -126,7 +126,7 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 
 ### Quick Select switches (HEOS CLI and Hybrid)
 
-- [x] The tab *Quick Selects* lists the devices with their Quick Selects; switches can be turned on, renamed and saved.
+- [x] The tab *Switches* (up to beta.3: *Quick Selects*) lists the devices with their Quick Selects; switches can be turned on, renamed and saved.
 - [x] After a restart the switches appear at the device in Apple Home without adding it again; *Show as Separate Tiles* gives each of them a tile (3.2.0-beta.3, Denon Home 150).
 - [x] *On* plays the right Quick Select: radio station and Spotify; the switch stays on when Spotify plays the next song (3.2.0-beta.3, Denon Home 150).
 - [x] *On* from standby (Hybrid): music after about 15 seconds; *Off* puts the device back in standby (3.2.0-beta.3, Denon Home Amp).
@@ -134,6 +134,17 @@ Note: HEOS player ids can be negative (Dining Room, Garage, Kids Room). Control 
 - [x] Changed names of switches and of a device set up manually appear in the Home app by themselves after the restart, the device stays paired (3.2.0-beta.3, Denon Home 250).
 - [x] Siri understands the name of the switch (3.2.0-beta.3).
 - [x] The switch works in a scene, together with a light (3.2.0-beta.3).
+- [ ] The switches still work after the update to 3.2.0-beta.4 (shared code with the favorite switches).
+
+### Favorite switches (HEOS CLI and Hybrid)
+
+- [ ] *Add favorite* on the tab *Switches* lists the favorites; switches can be added, renamed, removed and saved.
+- [ ] *On* plays the station (TuneIn, and a station with its own address); *Off* switches the device off.
+- [ ] *On* from standby (Hybrid).
+- [ ] The switch goes on when the station is started in the HEOS app, and off when something else is played.
+- [ ] After sorting the favorites in the HEOS app, the switch still plays its station.
+- [ ] A station removed from the favorites: the switch starts nothing, the log tells why.
+- [ ] A device that isn't signed in to the HEOS account: hint on the tab *Switches*.
 
 ## 5. Robustness
 

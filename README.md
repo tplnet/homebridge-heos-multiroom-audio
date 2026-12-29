@@ -84,7 +84,7 @@ npm install @tplnet/homebridge-heos-multiroom-audio
 
 That's it. To change a device (name, protocol, inputs, volume limit), open the tab **Devices in the network** in the plugin settings and click **Edit**. Devices can also be set up by hand, without the discovery. A fixed IP address (DHCP reservation in the router) is recommended. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
 
-**Quick Selects as switches:** on the tab **Quick Selects** of the plugin settings, the Quick Selects of a device can become [switches in Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#quick-select-switches), for the Home app, Siri, scenes and automations.
+**Quick Selects and favorites as switches:** on the tab **Switches** of the plugin settings, the Quick Selects of a device and your HEOS favorites can become [switches in Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#quick-select-switches), for the Home app, Siri, scenes and automations.
 
 > **Tip:** The Home app first puts the switches into the tile of the speaker. To get a tile for each of them, open the settings of the speaker in the Home app and tap **Show as Separate Tiles**.
 

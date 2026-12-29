@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import net from "node:net";
 
-import { readQuickSelectSlots } from "../../dist/quickSelects.js";
+import { readSwitchSources } from "../../dist/switchSources.js";
 import { sanitizeAccessoryName } from "../../dist/discovery.js";
 import { buildRows } from "../../homebridge-ui/public/overview.js";
 import { invalidSwitches, quickSelectDevices, slotsToShow, suggestedName, switchError, switchOf, switchesOf, withSwitch } from "../../homebridge-ui/public/quickselects.js";
@@ -96,15 +96,37 @@ describe("Quick Selects tab: reading the slots", () => {
     const cut = slots.indexOf(0xc3) + 1;
     const { result, commands } = await withDevice(
       (command) => (command === "player/get_players" ? [players] : [answer(command, undefined, "command under process"), slots.subarray(0, cut), slots.subarray(cut)]),
-      (port) => readQuickSelectSlots("127.0.0.1", "blt012345678", { port }),
+      (port) => readSwitchSources("127.0.0.1", "blt012345678", { port }),
     );
-    assert.deepEqual(result, [{ slot: 1, name: "Küche" }, { slot: 2, name: "" }]);
-    assert.deepEqual(commands, ["player/get_players", "player/get_quickselects?pid=-5"]);
+    assert.deepEqual(result.slots, [{ slot: 1, name: "Küche" }, { slot: 2, name: "" }]);
+    assert.deepEqual(commands.slice(0, 2), ["player/get_players", "player/get_quickselects?pid=-5"]);
+  });
+
+  const slotAnswer = answer("player/get_quickselects", [{ id: 1, name: "Radio One" }]);
+  const read = (account, browse, favoritesTimeoutMs) =>
+    withDevice(
+      (command) => ({ "player/get_players": [players], "player/get_quickselects": [slotAnswer], "system/check_account": [answer("system/check_account", undefined, account)], "browse/browse": browse })[command],
+      (port) => readSwitchSources("127.0.0.1", SERIAL, { port, favoritesTimeoutMs }),
+    );
+
+  it("reads the favorites of the account, without passing on its user name", async () => {
+    const list = Buffer.from(`${JSON.stringify({ heos: { command: "browse/browse", result: "success", message: "sid=1028&returned=2&count=2" }, payload: [{ mid: "s12345", name: "Radio One" }, { name: "No id" }] })}\r\n`);
+    const { result, commands } = await read("signed_in&un=user@example.com", [answer("browse/browse", undefined, "command under process&sid=1028"), list]);
+    assert.deepEqual(result, { slots: [{ slot: 1, name: "Radio One" }], signedIn: true, favorites: [{ mid: "s12345", name: "Radio One" }] });
+    assert.equal(commands.at(-1), "browse/browse?sid=1028");
+  });
+
+  it("shows the Quick Selects even without favorites: not signed in, refused, no answer", async () => {
+    const slots = [{ slot: 1, name: "Radio One" }];
+    assert.deepEqual((await read("signed_out")).result, { slots, signedIn: false });
+    const refused = Buffer.from('{"heos": {"command": "browse/browse", "result": "fail", "message": "eid=8&text=User not logged in"}}\r\n');
+    assert.deepEqual((await read("signed_in", [refused])).result, { slots });
+    assert.deepEqual((await read("signed_in", [], 50)).result, { slots });
   });
 
   it("fails with an error for an unknown serial number, no answer or no connection", async () => {
-    await assert.rejects(withDevice(() => [players], (port) => readQuickSelectSlots("127.0.0.1", "OTHER", { port })), /serial number/);
-    await assert.rejects(withDevice(() => [], (port) => readQuickSelectSlots("127.0.0.1", SERIAL, { port, timeoutMs: 50 })), /in time/);
-    await assert.rejects(readQuickSelectSlots("127.0.0.1", SERIAL, { port: 1, timeoutMs: 500 }));
+    await assert.rejects(withDevice(() => [players], (port) => readSwitchSources("127.0.0.1", "OTHER", { port })), /serial number/);
+    await assert.rejects(withDevice(() => [], (port) => readSwitchSources("127.0.0.1", SERIAL, { port, timeoutMs: 50 })), /in time/);
+    await assert.rejects(readSwitchSources("127.0.0.1", SERIAL, { port: 1, timeoutMs: 500 }));
   });
 });

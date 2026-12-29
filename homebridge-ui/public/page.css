@@ -608,6 +608,71 @@ body.dark-mode :is(#heos-settings, #heos-quick) .panel {
   padding-left: 44px;
 }
 
+/* HEOS favorites */
+#heos-quick .group-head {
+  padding: 14px 16px 8px;
+}
+#heos-quick .group-head + *,
+#heos-quick .slot + :is(.slot, .add-favorite),
+#heos-quick .add-favorite {
+  border-top: 0;
+}
+#heos-quick .add-favorite {
+  padding: 6px 16px 16px;
+}
+#heos-quick .warning {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--heos-orange);
+}
+#heos-quick .picker {
+  border: 1px solid var(--heos-line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+#heos-quick .picker .search {
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+}
+#heos-quick .picker .help {
+  padding: 0 14px 10px;
+}
+#heos-page button.favorite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 0;
+  border-top: 1px solid var(--heos-line);
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  text-align: left;
+}
+#heos-page button.favorite:hover {
+  background: var(--heos-soft);
+}
+#heos-page button.favorite:focus-visible {
+  outline-offset: -2px;
+}
+#heos-page button.favorite span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#heos-page button.favorite svg {
+  flex: none;
+  color: var(--heos-accent);
+}
+#heos-page button.favorite.more {
+  font-weight: 600;
+  text-align: center;
+  color: var(--heos-accent);
+}
+
 #heos-invalid {
   margin: 0 0 1rem;
   padding: 12px 14px;

@@ -286,7 +286,7 @@
       },
       "quickSelectSwitches": {
         "title": "Quick-Select-Schalter",
-        "description": "Schalter in Apple Home, die ein Quick Select eines Geräts abspielen (Protokolle HEOS CLI und Hybrid). Eingerichtet werden sie auf dem Reiter „Quick Selects“ der Plugin-Einstellungen.",
+        "description": "Schalter in Apple Home, die ein Quick Select eines Geräts abspielen (Protokolle HEOS CLI und Hybrid). Eingerichtet werden sie auf dem Reiter „Schalter“ der Plugin-Einstellungen.",
         "type": "array",
         "orderable": false,
         "default": [],
@@ -304,6 +304,37 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 6
+            },
+            "name": {
+              "title": "Name in Apple Home",
+              "type": "string",
+              "placeholder": "Radio One Kitchen"
+            }
+          }
+        }
+      },
+      "favoriteSwitches": {
+        "title": "Favoriten-Schalter",
+        "description": "Schalter in Apple Home, die einen HEOS-Favoriten auf einem Gerät abspielen (Protokolle HEOS CLI und Hybrid). Eingerichtet werden sie auf dem Reiter „Schalter“ der Plugin-Einstellungen.",
+        "type": "array",
+        "orderable": false,
+        "default": [],
+        "listItems": 0,
+        "items": {
+          "type": "object",
+          "properties": {
+            "serialNumber": {
+              "title": "Seriennummer des Geräts",
+              "type": "string"
+            },
+            "station": {
+              "title": "Sender",
+              "description": "Kennung oder Adresse des Favoriten, wie sie das Gerät meldet.",
+              "type": "string"
+            },
+            "stationName": {
+              "title": "Name des Senders",
+              "type": "string"
             },
             "name": {
               "title": "Name in Apple Home",
@@ -439,6 +470,31 @@
                 "quickSelectSwitches[].serialNumber",
                 "quickSelectSwitches[].slot",
                 "quickSelectSwitches[].name"
+              ]
+            }
+          ],
+          "listItems": 0
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Favoriten-Schalter",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        {
+          "key": "favoriteSwitches",
+          "type": "array",
+          "orderable": false,
+          "items": [
+            {
+              "type": "div",
+              "items": [
+                "favoriteSwitches[].serialNumber",
+                "favoriteSwitches[].station",
+                "favoriteSwitches[].stationName",
+                "favoriteSwitches[].name"
               ]
             }
           ],

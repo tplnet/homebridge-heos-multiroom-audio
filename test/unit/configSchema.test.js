@@ -42,6 +42,7 @@ describe("config.schema.json", () => {
       "deviceDiscovery",
       "devices",
       "excludedSerialNumbers",
+      "favoriteSwitches",
       "name",
       "quickSelectSwitches",
     ]);
@@ -167,7 +168,7 @@ describe("settings form layout", () => {
         }
       });
     walk(schema.layout);
-    assert.equal(arrays.length, 4);
+    assert.equal(arrays.length, 5);
     arrays.forEach((array) =>
       assert.equal(
         array.orderable,

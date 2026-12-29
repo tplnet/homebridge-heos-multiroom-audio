@@ -13,6 +13,7 @@ import {
   RaceStatus,
 } from "./denonClient.js";
 import { ControlMode } from "./controlMode.js";
+import { readAllFavorites, type FavoriteStation, type NowPlaying } from "./favorites.js";
 
 interface HeosResponse {
   heos: {
@@ -42,6 +43,8 @@ interface NowPlayingMedia {
   song?: string;
   artist?: string;
   album?: string;
+  /** TuneIn id of a radio station, e.g. "s12345". */
+  album_id?: string;
 }
 
 export class DenonClientHeosCli extends DenonClient {
@@ -222,6 +225,15 @@ export class DenonClientHeosCli extends DenonClient {
       GET: {
         COMMAND: "browse/browse",
         PARAMS: "?sid=1028",
+        EXP_RES: /returned=(\d+)/,
+        TIMEOUT: 6000,
+      },
+    },
+    MORE_FAVORITES: {
+      // further favorites if there are more than fit into one answer ("50,99")
+      GET: {
+        COMMAND: "browse/browse",
+        PARAMS: "?sid=1028&range=[VALUE]",
         EXP_RES: /returned=(\d+)/,
         TIMEOUT: 6000,
       },
@@ -565,6 +577,9 @@ export class DenonClientHeosCli extends DenonClient {
 
     if (/player_(state|now_playing|queue)_changed$/.test(command)) {
       this.playbackEvents++;
+      if (!command.endsWith("player_queue_changed")) {
+        this.playbackListener?.();
+      }
     }
 
     // the playing position is reported every second while playing: not logged (would flood the debug log)
@@ -757,18 +772,46 @@ export class DenonClientHeosCli extends DenonClient {
     return this.startFallback(fallback, run);
   }
 
-  public async startQuickSelect(slot: number): Promise<boolean> {
+  public startQuickSelect(slot: number): Promise<boolean> {
+    return this.startSource({ label: `Quick Select ${slot}`, start: () => this.playQuickSelect(slot) });
+  }
+
+  public async startFavorite(preset: () => Promise<number>, label: string): Promise<boolean> {
+    const run = ++this.resumeRun;
+    const number = await preset();
+    return run === this.resumeRun && this.startSource({ label, start: () => this.playFavorite(number) });
+  }
+
+  private async startSource(source: { label: string; start: () => Promise<boolean> }): Promise<boolean> {
     const run = ++this.resumeRun;
     const PLAY = DenonClientHeosCli.PROTOCOL.PLAY_STATE.VALUES.PLAY.VALUE;
     if ((await this.sendCommand(DenonClientHeosCli.PROTOCOL.PLAY_STATE, CommandMode.GET, {})) === PLAY) {
       // otherwise the old music would be taken for the new one
       await this.sendPlaying(Playing.STOP);
     }
-    const playing = await this.startFallback({ label: `Quick Select ${slot}`, start: () => this.playQuickSelect(slot) }, run);
+    const playing = await this.startFallback(source, run);
     if (run === this.resumeRun) {
       this.powerUpdateCallback?.(playing);
     }
     return playing && run === this.resumeRun;
+  }
+
+  /** Called when the play state or the current media changes. */
+  private playbackListener: (() => void) | undefined;
+
+  public setPlaybackListener(listener: () => void) {
+    this.playbackListener = listener;
+  }
+
+  public async getNowPlaying(): Promise<NowPlaying> {
+    const playing = isPlaying[await this.getPlayingInternal()];
+    const media: NowPlayingMedia = JSON.parse(await this.sendCommand(DenonClientHeosCli.PROTOCOL.INPUT, CommandMode.GET, { passPayload: true })) ?? {};
+    // music services such as Spotify report "station" as well, but no address
+    return DenonClientHeosCli.isStation(media) ? { playing, ...DenonClientHeosCli.stationOf(media) } : { playing, ids: [] };
+  }
+
+  private static stationOf(media: NowPlayingMedia): { ids: string[]; station?: string } {
+    return { ids: [media.album_id, media.mid].filter((id): id is string => typeof id === "string" && id !== ""), station: media.station };
   }
 
   public async getSourceKey(): Promise<string | undefined> {
@@ -870,7 +913,7 @@ export class DenonClientHeosCli extends DenonClient {
     try {
       const favorites = JSON.parse(await this.sendCommand(DenonClientHeosCli.PROTOCOL.FAVORITES, CommandMode.GET, { passPayload: true }));
       const name = media.station?.trim();
-      return Array.isArray(favorites) ? favorites.findIndex((item) => item?.mid === media.mid || (name && item?.name?.trim?.() === name)) + 1 : 0;
+      return Array.isArray(favorites) ? favorites.findIndex((item) => (item?.mid && DenonClientHeosCli.stationOf(media).ids.includes(item.mid)) || (name && item?.name?.trim?.() === name)) + 1 : 0;
     } catch (error) {
       this.debugLog("Could not read the HEOS favorites:", error instanceof Error ? error.message : error);
       return 0;
@@ -1050,6 +1093,11 @@ export class DenonClientHeosCli extends DenonClient {
   public async getFavorites(): Promise<string[]> {
     const payload_str = await this.sendCommand(DenonClientHeosCli.PROTOCOL.FAVORITES, CommandMode.GET, { passPayload: true });
     return DenonClientHeosCli.favoritesFromPayload(payload_str);
+  }
+
+  public getFavoriteStations(): Promise<FavoriteStation[]> {
+    const { FAVORITES, MORE_FAVORITES } = DenonClientHeosCli.PROTOCOL;
+    return readAllFavorites(async (range) => JSON.parse(await this.sendCommand(range ? MORE_FAVORITES : FAVORITES, CommandMode.GET, { value: range, passPayload: true })));
   }
 
   public static favoritesFromPayload(payload_str: string): string[] {

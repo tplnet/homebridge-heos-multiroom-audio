@@ -145,7 +145,7 @@ describe("Hybrid: which connection does what", () => {
     const { hybrid, avr, heos } = withFakes();
     assert.equal(await hybrid.setInput("aux1"), "aux1");
     assert.deepEqual(avr, []);
-    assert.deepEqual(heos, [["setInput", "aux1"]]);
+    assert.deepEqual(heos, [["cancelResume"], ["setInput", "aux1"]], "music that is still starting must not switch back");
   });
 
   it("the input list comes from HEOS and is remembered for the AVR Control input codes", async () => {

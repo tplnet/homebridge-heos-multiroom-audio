@@ -122,7 +122,7 @@ fs.writeFileSync(
   path.join(storage, "config.json"),
   JSON.stringify({
     bridge: { name: "Smoke", username: "0E:AA:BB:CC:DD:EE", port: 51899, pin: "031-45-154" },
-    platforms: [{ platform: "HeosMultiroomAudio", deviceDiscovery: false, devices, quickSelectSwitches: [{ serialNumber: "SMOKE-HEOS", slot: 1, name: "HEOS Smoke Radio" }] }],
+    platforms: [{ platform: "HeosMultiroomAudio", deviceDiscovery: false, devices, quickSelectSwitches: [{ serialNumber: "SMOKE-HEOS", slot: 1, name: "HEOS Smoke Radio" }], favoriteSwitches: [{ serialNumber: "SMOKE-HEOS", station: "s1", stationName: "Radio One", name: "Radio One Smoke" }, { serialNumber: "SMOKE-HEOS", station: "s9", stationName: "Radio Gone", name: "Radio Gone Smoke" }] }],
   }),
 );
 
@@ -162,6 +162,7 @@ const checks = [
   ["connected to the HEOS device", output.includes("[Smoke HEOS] New connection established.")],
   ["inputs read from the device (negative player id)", output.includes("[Smoke HEOS] Inputs reported by the device: AUX In (aux_in_1)")],
   ["Quick Select switch added to the device", output.includes("[Smoke HEOS] Quick Select switches in Apple Home: 1: HEOS Smoke Radio")],
+  ["favorite switches added to the device, a missing favorite is reported", output.includes("[Smoke HEOS] Favorite switches in Apple Home: Radio One Smoke, Radio Gone Smoke") && (output.match(/is no longer in your HEOS favorites/g) ?? []).length === 1],
   ["no HAP-NodeJS warnings", !output.includes("HAP-NodeJS WARNING")],
   ["no deprecation warnings", !/deprecat/i.test(output)],
   ["accepted as compatible (engines)", !/does not satisfy|is not compatible|incompatible/i.test(output)],

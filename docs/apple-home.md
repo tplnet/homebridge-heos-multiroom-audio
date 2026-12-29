@@ -85,12 +85,29 @@ Repeat these steps for every device. You only have to do it once per device. Upd
 
 ## Quick Select switches
 
-The Quick Selects of a device (the numbered buttons, *Smart Select* on Marantz receivers) can be switches in Apple Home. Turn them on in the plugin settings on the tab *Quick Selects*, save and restart the plugin. The switches belong to the device that is already in Apple Home, nothing has to be added again.
+The Quick Selects of a device (the numbered buttons, *Smart Select* on Marantz receivers) can be switches in Apple Home. Turn them on in the plugin settings on the tab *Switches*, save and restart the plugin. The switches belong to the device that is already in Apple Home, nothing has to be added again.
 
 - **On** plays the Quick Select; a device in standby is switched on for it. **Off** switches the device off.
 - The switch is on while its Quick Select is playing and goes off when something else is played. For music services such as Spotify the plugin only sees the service, not the playlist.
 - A Quick Select started with the button on the device or in the HEOS app doesn't switch the switch on.
 - The volume stays as it is (tested with a Denon Home 150).
-- **Names:** the plugin suggests the name of the Quick Select followed by the device, e.g. *Radio One Kitchen*. Every name can be changed; put what tells the switches apart first, because the Home app cuts off long names. After saving and restarting, the Home app shows the new name by itself.
+
+See also [Names, Siri and tiles](#names-siri-and-tiles).
+
+## Favorite switches
+
+The radio stations in your HEOS favorites can be switches too. In the plugin settings on the tab *Switches*, open a device, click **Add favorite** and tap **+** for each station, then save and restart the plugin. The favorites themselves are managed in the HEOS app.
+
+- **On** plays the station; a device in standby is switched on for it. **Off** switches the device off.
+- The switch is on whenever its station is playing on this device, no matter whether it was started with the switch, in the HEOS app or with a button. Keep this in mind for automations: "when the switch turns on" is triggered then, too.
+- The switch remembers the station, so the order of the favorites doesn't matter. If you remove the station from the favorites, the switch no longer starts anything: Apple Home shows an error and the log tells why.
+- The device has to be signed in to your HEOS account.
+- If the same station is also a Quick Select with a switch, both can be on at the same time. Switching one of them off switches the device off, and so the other one, too.
+
+## Names, Siri and tiles
+
+This applies to the switches of the Quick Selects and of the favorites.
+
+- **Names:** the plugin suggests the name of the Quick Select or station followed by the device, e.g. *Radio One Kitchen*. Every name can be changed; put what tells the switches apart first, because the Home app cuts off long names. After saving and restarting, the Home app shows the new name by itself.
 - **Siri:** say the name of the switch, e.g. *"Hey Siri, turn on Radio One Kitchen"*. If Siri plays something in its own music player instead, choose another name, e.g. with *HEOS* in it, and avoid the word *music*.
 - **Separate tiles:** the Home app first puts the switches into the tile of the device; its settings then show several accessories, and one state for each of them (e.g. *Off • Off • Off*). To get a tile for each switch, open the settings of the device in the Home app and tap **Show as Separate Tiles**. After that you can choose for each switch whether it appears in the Home view or in the favorites.

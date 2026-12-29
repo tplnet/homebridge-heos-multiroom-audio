@@ -7,6 +7,7 @@ import {
 import { DenonClientAvrControl } from "./denonClientAvrControl.js";
 import { DenonClientHeosCli } from "./denonClientHeosCli.js";
 import { ControlMode } from "./controlMode.js";
+import type { FavoriteStation, NowPlaying } from "./favorites.js";
 
 /** Protection against waking up right after switching off, see DenonClientHybrid.WAKE_UP_WINDOW. */
 interface WakeUpGuard {
@@ -15,6 +16,17 @@ interface WakeUpGuard {
   /** repeatStandby() is running; it handles further wake-ups. */
   repeating: boolean;
   wokenUp: boolean;
+}
+
+/** A Quick Select slot or favorite that is being started. */
+interface StartingSource {
+  /** Can also choose an input of the receiver (Quick Select). */
+  canBeInput: boolean;
+  /** Whether the receiver switched to an input that isn't HEOS music. */
+  switchedToInput: boolean;
+  /** The device is still waking up: it reports the input it had before. */
+  waking: boolean;
+  inputBefore?: string;
 }
 
 export class DenonClientHybrid implements IDenonClient {
@@ -366,37 +378,63 @@ export class DenonClientHybrid implements IDenonClient {
     return this.clientHeosCli.getQuickSelects();
   }
 
-  /** While a Quick Select slot is being started: whether the receiver switched to an input that isn't HEOS music. */
-  private startingSlot: { switchedToInput: boolean } | undefined;
+  public getFavoriteStations(): Promise<FavoriteStation[]> {
+    return this.clientHeosCli.getFavoriteStations();
+  }
+
+  public setPlaybackListener(listener: () => void) {
+    this.clientHeosCli.setPlaybackListener(listener);
+  }
+
+  /** While a Quick Select slot or a favorite is being started. */
+  private starting: StartingSource | undefined;
 
   /**
    * On AV receivers a slot ("Smart Select") can also hold an input like Apple TV: then there is no music to wait for.
    */
-  public async startQuickSelect(slot: number): Promise<boolean> {
+  public startQuickSelect(slot: number): Promise<boolean> {
+    return this.startSource(true, () => this.clientHeosCli.startQuickSelect(slot));
+  }
+
+  public startFavorite(preset: () => Promise<number>, label: string): Promise<boolean> {
+    return this.startSource(false, () => this.clientHeosCli.startFavorite(preset, label));
+  }
+
+  private async startSource(canBeInput: boolean, start: () => Promise<boolean>): Promise<boolean> {
     this.wakeUpGuard = undefined;
     this.cancelResume();
     const run = this.resumeRun;
     this.switchingOn = true;
-    const starting = { switchedToInput: false };
+    const starting: StartingSource = { canBeInput, switchedToInput: false, waking: true };
+    this.starting = starting;
     try {
       if (!(await this.clientAvrControl.getPower())) {
+        starting.inputBefore = await this.readAvrInput();
         await this.clientAvrControl.setPower(true);
         await new Promise((resolve) => setTimeout(resolve, this.resumeDelayMs));
       }
       if (run !== this.resumeRun) {
         return false;
       }
-      this.startingSlot = starting;
-      const playing = await this.clientHeosCli.startQuickSelect(slot);
+      starting.waking = false;
+      const playing = await start();
       return run === this.resumeRun && (playing || starting.switchedToInput);
     } finally {
-      if (this.startingSlot === starting) {
-        this.startingSlot = undefined;
+      if (this.starting === starting) {
+        this.starting = undefined;
       }
       if (run === this.resumeRun) {
         this.switchingOn = false;
       }
     }
+  }
+
+  public async getNowPlaying(): Promise<NowPlaying> {
+    const avrInput = await this.readAvrInput();
+    if (avrInput !== undefined && !DenonClientHybrid.isHeosMusicSource(avrInput)) {
+      return { playing: false, ids: [] };
+    }
+    return this.clientHeosCli.getNowPlaying();
   }
 
   public async getSourceKey(): Promise<string | undefined> {
@@ -464,6 +502,7 @@ export class DenonClientHybrid implements IDenonClient {
   }
 
   public async setInput(inputID: string): Promise<string> {
+    this.cancelResume();
     return this.clientHeosCli.setInput(inputID);
   }
 
@@ -475,8 +514,11 @@ export class DenonClientHybrid implements IDenonClient {
 
   private onAvrInputChanged(avrInput: string) {
     if (!DenonClientHybrid.isHeosMusicSource(avrInput)) {
-      if (this.startingSlot) {
-        this.startingSlot.switchedToInput = true;
+      const starting = this.starting;
+      if (starting?.waking || (starting && !starting.canBeInput && starting.inputBefore === avrInput.trim())) {
+        this.debugLog(`Input reported while waking up: ${avrInput}`);
+      } else if (starting?.canBeInput) {
+        starting.switchedToInput = true;
         this.clientHeosCli.cancelResume(); // the slot holds this input: no music to wait for
       } else {
         this.cancelResume(); // another input was chosen: don't switch back to music

@@ -8,7 +8,7 @@ import { HomebridgePluginUiServer } from "@homebridge/plugin-ui-utils";
 import { HeosDiscovery } from "../dist/heosDiscovery.js";
 import { checkProtocolSupport } from "../dist/denonProtocol.js";
 import { buildDiscoveredDeviceConfig } from "../dist/discovery.js";
-import { readQuickSelectSlots } from "../dist/quickSelects.js";
+import { readSwitchSources } from "../dist/switchSources.js";
 
 const SCAN_DURATION_MS = 10_000; // same as the discovery window of the plugin at startup
 const SEARCH_INTERVAL_MS = 3_000; // repeat the M-SEARCH a few times, SSDP is UDP
@@ -19,7 +19,7 @@ class UiServer extends HomebridgePluginUiServer {
     this.scanId = 0;
     this.stopScan = undefined;
     this.onRequest("/scan", (payload) => this.startScan(payload?.scanId));
-    this.onRequest("/quick-selects", ({ ip, serialNumber }) => readQuickSelectSlots(String(ip), String(serialNumber)));
+    this.onRequest("/switch-sources", ({ ip, serialNumber }) => readSwitchSources(String(ip), String(serialNumber)));
     this.ready();
   }
 

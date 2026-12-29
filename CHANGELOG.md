@@ -2,6 +2,23 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.4 (2026-12-29)
+
+### Added
+
+- **HEOS favorites as switches in Apple Home**, next to the Quick Selects: click *Add favorite* at a device on the tab *Switches* and choose the radio stations. The favorites belong to the HEOS account, so every device that is signed in to it has the same list, and there can be more of them than Quick Selects. For the protocols HEOS CLI and Hybrid. See [Favorite switches](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#favorite-switches).
+  - The switch is on whenever its station is playing, also if it was started in the HEOS app or with a button on the device. *Off* switches the device off.
+  - The switch remembers the station, not its position: the favorites can be sorted differently in the HEOS app. If the station is no longer a favorite, the switch starts nothing, Apple Home shows an error and the log tells why.
+
+### Changed
+
+- Settings page: the tab *Quick Selects* is now called *Switches* and shows the Quick Selects and the HEOS favorites of each device. Switches that are already set up stay as they are.
+
+### Fixed
+
+- Hybrid: an AV receiver that reports its old input while waking up no longer cancels the start of a Quick Select switch.
+- Hybrid: choosing an input in the Home app while the device is still starting the music no longer switches back to the music.
+
 ## 3.2.0-beta.3 (2026-12-28)
 
 ### Changed

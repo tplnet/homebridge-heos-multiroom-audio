@@ -7,7 +7,8 @@ import { PromiseTimeoutException } from "./promiseTimeoutException.js";
 import { CommandFailedException, ConnectionTimeoutException, DefaultInput, IDenonClient, Playing, RaceStatus, ResponseTimeoutException } from "./denonClient.js";
 import * as DenonProtocol from "./denonProtocol.js";
 import * as CustomLogging from "./customLogging.js";
-import type { DeviceConfig, InputConfig, QuickSelectSwitch } from "./config.js";
+import type { DeviceConfig, FavoriteSwitch, InputConfig, QuickSelectSwitch } from "./config.js";
+import { favoriteNumber, isStation, type FavoriteStation, type NowPlaying } from "./favorites.js";
 import { sanitizeAccessoryName } from "./discovery.js";
 import { fromDeviceVolume, toDeviceVolume } from "./volumeLimit.js";
 
@@ -37,6 +38,8 @@ export class DenonAudioAccessory {
   private static readonly DEFAULT_VOLUME_LIMIT = 99;
   /** Right after a Quick Select slot started, some devices still report the source from before. */
   static QUICK_SELECT_SETTLE_TIME = 3000;
+  /** Pause after a change reported by the device, before reading what it plays (ms). */
+  static NOW_PLAYING_DELAY = 300;
 
   private readonly platform: DenonAudioPlatform;
   private readonly accessory: PlatformAccessory;
@@ -45,10 +48,10 @@ export class DenonAudioAccessory {
   private readonly tvService: Service;
   private readonly speakerService: Service;
   private readonly inputServices: Service[] = [];
-  /** Switches in Apple Home by Quick Select slot. */
-  private readonly quickSelectServices = new Map<number, Service>();
-  /** The slot started last with its switch, until something else is chosen. */
-  private activeQuickSelect: ActiveQuickSelect | undefined;
+  /** Switches in Apple Home for Quick Selects and HEOS favorites. */
+  private readonly switches = new Map<SourceSwitch, Service>();
+  /** The switch used last to start something, until something else is chosen. */
+  private activeSwitch: ActiveSwitch | undefined;
   private readonly rawLog: Logger;
   private readonly log: Logger;
 
@@ -188,6 +191,7 @@ export class DenonAudioAccessory {
     this.powerOnQuickSelect = powerOnQuickSelect;
 
     this.addQuickSelectSwitches(config.quickSelectSwitches ?? []);
+    this.addFavoriteSwitches(config.favoriteSwitches ?? []);
 
     // entries without input ID or name are ignored (the settings form can add an empty entry by itself)
     this.configuredInputs = (config.inputs ?? []).filter((input) => typeof input?.inputID === "string" && input.inputID.trim() && typeof input.name === "string" && input.name.trim());
@@ -215,6 +219,7 @@ export class DenonAudioAccessory {
       }
       await this.checkPowerOnFavoriteOrQuickSelect();
       await this.checkQuickSelectSwitches();
+      await this.checkFavoriteSwitches();
     } finally {
       this.favoritesRead = undefined;
       this.quickSelectsRead = undefined;
@@ -288,13 +293,32 @@ export class DenonAudioAccessory {
   }
 
   private async checkQuickSelectSwitches() {
-    if (this.quickSelectServices.size === 0 || !this.denonClient.getQuickSelects) {
+    const used = [...this.switches.keys()].flatMap(({ slot }) => slot ?? []);
+    if (used.length === 0 || !this.denonClient.getQuickSelects) {
       return;
     }
     const count = await this.readQuickSelects().then((slots) => slots.length, () => undefined);
-    const missing = [...this.quickSelectServices.keys()].filter((slot) => count !== undefined && slot > count);
+    const missing = used.filter((slot) => count !== undefined && slot > count);
     if (missing.length > 0) {
-      this.log.warn(`Quick Select ${missing.join(", ")} has a switch in Apple Home, but the device only has ${count} slot(s). Switch it off on the tab "Quick Selects" of the settings.`);
+      this.log.warn(`Quick Select ${missing.join(", ")} has a switch in Apple Home, but the device only has ${count} slot(s). Switch it off on the tab "Switches" of the settings.`);
+    }
+  }
+
+  private async checkFavoriteSwitches() {
+    if (!this.watchesStations()) {
+      return;
+    }
+    this.scheduleNowPlaying();
+    let favorites: FavoriteStation[];
+    try {
+      favorites = await this.withTimeout(this.denonClient.getFavoriteStations!(), DenonAudioAccessory.INPUT_QUERY_TIMEOUT);
+    } catch (error) {
+      this.log.warn(`The HEOS favorites could not be read (${error instanceof Error ? error.message : error}). The favorite switches need a device that is signed in to the HEOS account in the HEOS app.`);
+      return;
+    }
+    const missing = [...this.switches.keys()].filter(({ station }) => station && favoriteNumber(favorites, station) === 0);
+    for (const { label } of missing) {
+      this.log.warn(`${label} has a switch in Apple Home, but is no longer in your HEOS favorites. Add it again in the HEOS app, or remove the switch on the tab "Switches" of the settings.`);
     }
   }
 
@@ -328,50 +352,96 @@ export class DenonAudioAccessory {
       this.log.warn("Quick Select switches need the protocol HEOS CLI or Hybrid. They are left out for this device.");
       return;
     }
-    const { Characteristic, Service } = this.platform;
-    for (const { slot, name } of switches) {
+    const names = switches.map(({ slot, name }) => {
       const displayName = sanitizeAccessoryName(name, `${sanitizeAccessoryName(this.name, "HEOS")} ${slot}`);
-      const service = this.accessory.addService(Service.Switch, displayName, `quickselect-${slot}`);
-      // the Home app takes the name of a single service from ConfiguredName
-      service.addOptionalCharacteristic(Characteristic.ConfiguredName);
-      service.setCharacteristic(Characteristic.ConfiguredName, displayName);
-      service
-        .getCharacteristic(Characteristic.On)
-        .onGet(() => this.getQuickSelectOn(slot))
-        .onSet((value) => this.setQuickSelectOn(slot, value === true || value === 1));
-      this.quickSelectServices.set(slot, service);
+      this.addSwitch({ key: `quickselect-${slot}`, label: `Quick Select ${slot}`, slot, start: () => this.denonClient.startQuickSelect!(slot) }, displayName);
+      return `${slot}: ${displayName}`;
+    });
+    this.log.info(`Quick Select switches in Apple Home: ${names.join(", ")}`);
+  }
+
+  private addFavoriteSwitches(switches: FavoriteSwitch[]) {
+    if (switches.length === 0) {
+      return;
     }
-    this.log.info(`Quick Select switches in Apple Home: ${switches.map(({ slot }) => `${slot}: ${this.quickSelectServices.get(slot)!.displayName}`).join(", ")}`);
+    if (!this.denonClient.startFavorite) {
+      this.log.warn("Favorite switches need the protocol HEOS CLI or Hybrid. They are left out for this device.");
+      return;
+    }
+    const names = switches.map(({ station, name }) => {
+      const displayName = sanitizeAccessoryName(name, sanitizeAccessoryName(`${station.name} ${this.name}`, "HEOS Favorite"));
+      const label = `HEOS favorite "${station.name || displayName}"`;
+      const item: SourceSwitch = {
+        key: `favorite-${station.mid}`,
+        label,
+        station,
+        // looked up each time: the order of the favorites can change in the HEOS app
+        find: async () => favoriteNumber(await this.denonClient.getFavoriteStations!(), station),
+        start: (preset) => this.denonClient.startFavorite!(preset!, label),
+      };
+      this.addSwitch(item, displayName);
+      return displayName;
+    });
+    this.log.info(`Favorite switches in Apple Home: ${names.join(", ")}`);
+    this.denonClient.setPlaybackListener?.(() => this.scheduleNowPlaying());
   }
 
-  private isQuickSelectOn(slot: number): boolean {
-    const active = this.activeQuickSelect;
-    return active !== undefined && active.slot === slot && (active.starting || (active.matches && active.playing));
+  private addSwitch(item: SourceSwitch, displayName: string) {
+    const { Characteristic, Service } = this.platform;
+    const service = this.accessory.addService(Service.Switch, displayName, item.key);
+    // the Home app takes the name of a single service from ConfiguredName
+    service.addOptionalCharacteristic(Characteristic.ConfiguredName);
+    service.setCharacteristic(Characteristic.ConfiguredName, displayName);
+    service
+      .getCharacteristic(Characteristic.On)
+      .onGet(() => this.getSwitchOn(item))
+      .onSet((value) => this.setSwitchOn(item, value === true || value === 1));
+    this.switches.set(item, service);
   }
 
-  private updateQuickSelectSwitches() {
-    for (const [slot, service] of this.quickSelectServices) {
-      service.updateCharacteristic(this.platform.Characteristic.On, this.isQuickSelectOn(slot));
+  /**
+   * A Quick Select switch is only on if it was started with the switch (what is on a slot can't be read). A favorite
+   * switch follows its station, however it was started.
+   */
+  private isSwitchOn(item: SourceSwitch): boolean {
+    const active = this.activeSwitch;
+    if (active?.starting) {
+      return active.key === item.key;
+    }
+    const started = active !== undefined && active.key === item.key && active.matches && active.playing;
+    if (!item.station || !this.nowPlaying) {
+      return started;
+    }
+    const switchedOff = this.pendingActive?.value === false && Date.now() < this.pendingActive.until;
+    return !switchedOff && this.nowPlaying.playing && (started || isStation(item.station, this.nowPlaying));
+  }
+
+  private updateSwitches() {
+    for (const [item, service] of this.switches) {
+      service.updateCharacteristic(this.platform.Characteristic.On, this.isSwitchOn(item));
     }
   }
 
-  private clearActiveQuickSelect() {
-    this.activeQuickSelect = undefined;
-    this.updateQuickSelectSwitches();
+  private clearActiveSwitch() {
+    this.activeSwitch = undefined;
+    this.updateSwitches();
   }
 
-  private getQuickSelectOn(slot: number): boolean {
+  private getSwitchOn(item: SourceSwitch): boolean {
     if (this.unreachable) {
       throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.SERVICE_COMMUNICATION_FAILURE);
     }
-    return this.isQuickSelectOn(slot);
+    if (item.station) {
+      this.scheduleNowPlaying(); // e.g. changed while the connection was lost
+    }
+    return this.isSwitchOn(item);
   }
 
-  /** On plays the slot, off switches the device off. */
-  private async setQuickSelectOn(slot: number, on: boolean) {
-    this.log.debug(`Quick Select switch ${slot} set to ${on}`);
-    if (on === this.isQuickSelectOn(slot)) {
-      // also: a scene that switches this one off while another slot of the device is chosen must not stop the music
+  /** On plays the Quick Select or favorite, off switches the device off. */
+  private async setSwitchOn(item: SourceSwitch, on: boolean) {
+    this.log.debug(`${item.label} switch set to ${on}`);
+    if (on === this.isSwitchOn(item)) {
+      // also: a scene that switches this one off while something else is chosen must not stop the music
       return;
     }
     if (!on) {
@@ -379,18 +449,22 @@ export class DenonAudioAccessory {
       this.tvService.updateCharacteristic(this.platform.Characteristic.Active, this.platform.Characteristic.Active.INACTIVE);
       return;
     }
-    const active: ActiveQuickSelect = { slot, starting: true, playing: true, matches: true };
-    this.activeQuickSelect = active;
+    const active: ActiveSwitch = { key: item.key, starting: true, playing: true, matches: true };
+    this.activeSwitch = active;
     // a moment later, otherwise the Home app would get the new state before the answer to its command
-    setTimeout(() => this.updateQuickSelectSwitches(), 0);
+    setTimeout(() => this.updateSwitches(), 0);
     try {
+      const preset = await this.findFavorite(item);
+      if (active !== this.activeSwitch) {
+        return;
+      }
       await this.changePower(true, async () => {
-        const started = await this.denonClient.startQuickSelect!(slot);
-        if (active !== this.activeQuickSelect) {
+        const started = await item.start(preset);
+        if (active !== this.activeSwitch) {
           return;
         }
         if (!started) {
-          this.clearActiveQuickSelect();
+          this.clearActiveSwitch();
           // this power change is over: from now on the device itself tells whether it is on
           this.powerChangeNumber++;
           this.powerChangeInProgress = false;
@@ -398,8 +472,15 @@ export class DenonAudioAccessory {
           await this.showDevicePower();
           return;
         }
+        if (this.watchesStations()) {
+          this.nowPlaying = undefined; // from before the start
+          await this.readNowPlaying();
+          if (active !== this.activeSwitch) {
+            return;
+          }
+        }
         active.starting = false;
-        this.updateQuickSelectSwitches();
+        this.updateSwitches();
         const timer = setTimeout(async () => {
           active.sourceKey = await this.denonClient.getSourceKey?.().catch(() => undefined);
         }, DenonAudioAccessory.QUICK_SELECT_SETTLE_TIME);
@@ -407,23 +488,82 @@ export class DenonAudioAccessory {
       });
       this.tvService.updateCharacteristic(this.platform.Characteristic.Active, this.platform.Characteristic.Active.ACTIVE);
     } catch (error) {
-      if (active === this.activeQuickSelect) {
-        this.clearActiveQuickSelect();
+      if (active === this.activeSwitch) {
+        this.clearActiveSwitch();
       }
       throw error;
     }
   }
 
-  /** The source changed: the switch is only on while its slot is played. */
-  private async checkActiveQuickSelect() {
-    const active = this.activeQuickSelect;
+  /**
+   * Looks up the number of the favorite. If it is gone, the switch reports an error instead of starting another station.
+   * If the answer takes longer than HomeKit should wait, or fails, the start goes on with it in the background.
+   */
+  private async findFavorite(item: SourceSwitch): Promise<(() => Promise<number>) | undefined> {
+    if (!item.find) {
+      return undefined;
+    }
+    const lookup = item.find().then((number) => {
+      if (number === 0) {
+        throw new FavoriteMissingException(`${item.label} is no longer in your HEOS favorites. Add it again in the HEOS app, or remove the switch on the tab "Switches" of the settings.`);
+      }
+      return number;
+    });
+    const missing = await this.withTimeout(lookup, DenonAudioAccessory.CALLBACK_TIMEOUT).then(
+      () => undefined,
+      (error) => (error instanceof FavoriteMissingException ? error : undefined),
+    );
+    if (missing) {
+      this.log.warn(missing.message);
+      throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.RESOURCE_DOES_NOT_EXIST);
+    }
+    return () => lookup;
+  }
+
+  /** The source changed: the switch is only on while its Quick Select or favorite is played. */
+  private async checkActiveSwitch() {
+    const active = this.activeSwitch;
     if (!active?.sourceKey) {
       return;
     }
     const key = await this.denonClient.getSourceKey?.().catch(() => undefined);
-    if (key !== undefined && active === this.activeQuickSelect) {
+    if (key !== undefined && active === this.activeSwitch) {
       active.matches = key === active.sourceKey;
-      this.updateQuickSelectSwitches();
+      this.updateSwitches();
+    }
+  }
+
+  /** What the device plays; only read if there are favorite switches. Undefined: not known. */
+  private nowPlaying: NowPlaying | undefined;
+  private nowPlayingTimer: NodeJS.Timeout | undefined;
+  private nowPlayingRead = 0;
+
+  private watchesStations(): boolean {
+    return this.denonClient.getNowPlaying !== undefined && [...this.switches.keys()].some((item) => item.station);
+  }
+
+  /** The device reports several changes in a row: they are read once. */
+  private scheduleNowPlaying() {
+    if (this.nowPlayingTimer || !this.watchesStations()) {
+      return;
+    }
+    this.nowPlayingTimer = setTimeout(() => {
+      this.nowPlayingTimer = undefined;
+      void this.readNowPlaying();
+    }, DenonAudioAccessory.NOW_PLAYING_DELAY);
+    this.nowPlayingTimer.unref?.();
+  }
+
+  private async readNowPlaying() {
+    const read = ++this.nowPlayingRead;
+    try {
+      const nowPlaying = await this.denonClient.getNowPlaying!();
+      if (read === this.nowPlayingRead) {
+        this.nowPlaying = nowPlaying;
+        this.updateSwitches();
+      }
+    } catch (error) {
+      this.log.debug(`Could not read what is playing (${error instanceof Error ? error.message : error}).`);
     }
   }
 
@@ -817,7 +957,7 @@ export class DenonAudioAccessory {
       return;
     }
     if (!active) {
-      this.clearActiveQuickSelect();
+      this.clearActiveSwitch();
     }
     await this.changePower(active, () => this.denonClient.setPower(active));
   }
@@ -850,7 +990,7 @@ export class DenonAudioAccessory {
         if (change !== this.powerChangeNumber) {
           return;
         }
-        this.clearActiveQuickSelect();
+        this.clearActiveSwitch();
         this.pendingActive = undefined;
         await this.showDevicePower();
       })
@@ -900,7 +1040,7 @@ export class DenonAudioAccessory {
       throw new this.platform.api.hap.HapStatusError(this.platform.api.hap.HAPStatus.NOT_ALLOWED_IN_CURRENT_STATE);
     }
 
-    this.clearActiveQuickSelect();
+    this.clearActiveSwitch();
     try {
       await this.denonClient.setInput(this.configuredInputsByIdentifier.get(newValue as number)!.inputID);
     } catch (error) {
@@ -1135,11 +1275,12 @@ export class DenonAudioAccessory {
       this.pendingActive = undefined;
     }
     this.tvService.updateCharacteristic(this.platform.Characteristic.Active, active);
-    if (this.activeQuickSelect && !this.activeQuickSelect.starting) {
+    if (this.activeSwitch && !this.activeSwitch.starting) {
       // stopped and continued on the device: the switch follows
-      this.activeQuickSelect.playing = active;
-      this.updateQuickSelectSwitches();
+      this.activeSwitch.playing = active;
+      this.updateSwitches();
     }
+    this.scheduleNowPlaying();
   }
 
   private callbackMute(mute: boolean) {
@@ -1153,7 +1294,8 @@ export class DenonAudioAccessory {
   private callbackInput(inputID: string) {
     const inputIdentifier = this.configuredInputsByInputId.get(inputID)?.identifier || this.unknownInput.identifier;
     this.tvService.updateCharacteristic(this.platform.Characteristic.ActiveIdentifier, inputIdentifier);
-    void this.checkActiveQuickSelect();
+    void this.checkActiveSwitch();
+    this.scheduleNowPlaying();
   }
 
   /*
@@ -1164,12 +1306,27 @@ export class DenonAudioAccessory {
   }
 }
 
-interface ActiveQuickSelect {
-  slot: number;
+class FavoriteMissingException extends Error {}
+
+/** A switch in Apple Home that plays a Quick Select or a HEOS favorite. */
+interface SourceSwitch {
+  /** Also the subtype of the service: must stay the same, otherwise Apple Home takes it for a new switch. */
+  key: string;
+  /** For the log. */
+  label: string;
+  slot?: number;
+  station?: FavoriteStation;
+  /** Looks up the number of the favorite, 0 if there is none. */
+  find?: () => Promise<number>;
+  start: (preset?: () => Promise<number>) => Promise<boolean>;
+}
+
+interface ActiveSwitch {
+  key: string;
   /** The device is still loading it. */
   starting: boolean;
   playing: boolean;
-  /** Whether the device still plays the source of the slot. */
+  /** Whether the device still plays the source that was started. */
   matches: boolean;
   sourceKey?: string;
 }

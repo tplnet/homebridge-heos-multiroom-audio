@@ -286,7 +286,7 @@
       },
       "quickSelectSwitches": {
         "title": "Quick Select Switches",
-        "description": "Switches in Apple Home that play one Quick Select of a device (protocols HEOS CLI and Hybrid). They are set up on the tab 'Quick Selects' of the plugin settings.",
+        "description": "Switches in Apple Home that play one Quick Select of a device (protocols HEOS CLI and Hybrid). They are set up on the tab 'Switches' of the plugin settings.",
         "type": "array",
         "orderable": false,
         "default": [],
@@ -304,6 +304,37 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 6
+            },
+            "name": {
+              "title": "Name in Apple Home",
+              "type": "string",
+              "placeholder": "Radio One Kitchen"
+            }
+          }
+        }
+      },
+      "favoriteSwitches": {
+        "title": "Favorite Switches",
+        "description": "Switches in Apple Home that play a HEOS favorite on a device (protocols HEOS CLI and Hybrid). They are set up on the tab 'Switches' of the plugin settings.",
+        "type": "array",
+        "orderable": false,
+        "default": [],
+        "listItems": 0,
+        "items": {
+          "type": "object",
+          "properties": {
+            "serialNumber": {
+              "title": "Serial Number of the Device",
+              "type": "string"
+            },
+            "station": {
+              "title": "Station",
+              "description": "Station id or address of the favorite, as reported by the device.",
+              "type": "string"
+            },
+            "stationName": {
+              "title": "Name of the Station",
+              "type": "string"
             },
             "name": {
               "title": "Name in Apple Home",
@@ -439,6 +470,31 @@
                 "quickSelectSwitches[].serialNumber",
                 "quickSelectSwitches[].slot",
                 "quickSelectSwitches[].name"
+              ]
+            }
+          ],
+          "listItems": 0
+        }
+      ]
+    },
+    {
+      "type": "fieldset",
+      "title": "Favorite Switches",
+      "expandable": true,
+      "expanded": false,
+      "items": [
+        {
+          "key": "favoriteSwitches",
+          "type": "array",
+          "orderable": false,
+          "items": [
+            {
+              "type": "div",
+              "items": [
+                "favoriteSwitches[].serialNumber",
+                "favoriteSwitches[].station",
+                "favoriteSwitches[].stationName",
+                "favoriteSwitches[].name"
               ]
             }
           ],

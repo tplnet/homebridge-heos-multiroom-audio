@@ -12,7 +12,7 @@ import { DenonAudioAccessory as DenonAudioAccessory } from "./platformAccessory.
 import * as CustomLogging from "./customLogging.js";
 import { PLATFORM_NAME, PLUGIN_NAME } from "./settings.js";
 import * as DenonProtocol from "./denonProtocol.js";
-import { quickSelectSwitchesOf, isEmptyDeviceEntry, type DeviceConfig } from "./config.js";
+import { favoriteSwitchesOf, quickSelectSwitchesOf, isEmptyDeviceEntry, type DeviceConfig } from "./config.js";
 import { buildDiscoveredDeviceConfig } from "./discovery.js";
 import { checkControlProtocol } from "./protocolCheck.js";
 import { DiscoveredHeosDevice, HeosDiscovery, readSerialNumber } from "./heosDiscovery.js";
@@ -311,13 +311,14 @@ export class DenonAudioPlatform implements DynamicPlatformPlugin {
     // store a copy of the device object in the `accessory.context`
     accessory.context.device = deviceConfig;
     const quickSelectSwitches = quickSelectSwitchesOf(this.config.quickSelectSwitches, deviceConfig.serialNumber);
+    const favoriteSwitches = favoriteSwitchesOf(this.config.favoriteSwitches, deviceConfig.serialNumber);
     const key = DenonAudioPlatform.serialKey(deviceConfig.serialNumber);
     this.addresses.set(key, deviceConfig.ip);
     const setup = this.withCheckedProtocol(deviceConfig, supportedModes)
       .then(async (checkedConfig) => {
         // the discovery may have found a new address in the meantime
         const ip = this.addresses.get(key) ?? checkedConfig.ip;
-        const handler = this.createAccessoryHandler(accessory, { ...checkedConfig, ip, quickSelectSwitches });
+        const handler = this.createAccessoryHandler(accessory, { ...checkedConfig, ip, quickSelectSwitches, favoriteSwitches });
         if (!handler) {
           return;
         }
