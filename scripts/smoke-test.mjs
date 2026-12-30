@@ -93,6 +93,8 @@ function startDescription() {
           "<deviceList><device><firmware_version>1.0.0</firmware_version></device></deviceList></device></root>",
       );
     });
+    // the port can be taken for a moment by an outgoing connection of the machine (Linux uses 32768-60999 for them);
+    // the plugin works without the description
     server.once("error", () => resolve(undefined));
     server.listen(60006, "127.0.0.1", () => resolve(server));
   });
@@ -153,6 +155,11 @@ fs.rmSync(tmp, { recursive: true, force: true });
 fs.writeFileSync(path.join(repoDir, "smoke-test.log"), output);
 
 const expectedAccessories = avrAvailable ? 2 : 1;
+// errors the plugin handles and only mentions in the debug log ("[TypeError: fetch failed]") are not uncaught
+const uncaughtError = output
+  .split("\n")
+  .filter((line) => !line.includes("Could not fetch the device description:"))
+  .find((line) => /Uncaught|unhandledRejection|TypeError|ReferenceError/.test(line));
 const checks = [
   ["Homebridge kept running", !exitedEarly],
   ["plugin loaded", output.includes(`Loaded plugin: ${pkg.name}@${pkg.version}`)],
@@ -166,7 +173,7 @@ const checks = [
   ["no HAP-NodeJS warnings", !output.includes("HAP-NodeJS WARNING")],
   ["no deprecation warnings", !/deprecat/i.test(output)],
   ["accepted as compatible (engines)", !/does not satisfy|is not compatible|incompatible/i.test(output)],
-  ["no uncaught errors", !/Uncaught|unhandledRejection|TypeError|ReferenceError/.test(output)],
+  [`no uncaught errors${uncaughtError ? `: ${uncaughtError.trim()}` : ""}`, !uncaughtError],
 ];
 
 let failed = false;
