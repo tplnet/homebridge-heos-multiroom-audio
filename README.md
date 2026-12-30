@@ -26,6 +26,13 @@ Each device appears in the Home app with a speaker or receiver icon and the cont
 - play, pause and skip tracks with the Remote in Control Center
 - start your HEOS favorites (radio stations) and Quick Selects (e.g. a station or a playlist) with switches of their own – also with Siri, in scenes and automations
 
+**What makes it easy**
+
+- **Automatic setup:** finds your devices, their inputs and the right control protocol
+- **Always in sync:** changes made in the HEOS app or on the device show up in Apple Home
+- **Local:** no cloud, no HEOS login, no data collection
+- **Clear settings page:** everything can be set in the Homebridge UI, in English and German – including a volume limit per device
+
 > This plugin is based on [homebridge-denon-heos-audio](https://github.com/hov3rcraft/homebridge-denon-heos-audio) by hov3rcraft – thank you! What has changed since then is in the [changelog](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/CHANGELOG.md).
 
 > **Note:** Private hobby project, developed in spare time with the help of AI tools. Use at your own risk; support is best effort. See the [disclaimer](#disclaimer).
