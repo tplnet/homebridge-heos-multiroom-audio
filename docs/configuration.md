@@ -85,10 +85,17 @@ A device is either added automatically (steps above) or set up manually. You can
 
 | Part | What you can set |
 | --- | --- |
-| **General** | Name of the plugin in the log, *Device discovery*, *Add discovered devices automatically* (only shown while the discovery is on) |
+| **General** | Name of the plugin in the log and the two switches for finding devices, see below |
 | **Devices set up manually** | One card per device, **Edit** opens it. **Add device** adds an empty entry |
 | **Excluded devices** | Devices that are not added automatically (only shown while adding automatically is on). **Exclude device** adds one by its serial number, e.g. a device that is off right now |
 | **Troubleshooting** | Console log and its level |
+
+**The two switches under *General*:**
+
+- **Device discovery** searches your network for Denon and Marantz devices with HEOS, at the start and then every 2 minutes. The devices found are listed in the log, and the plugin notices when the IP address of a device changes. On its own it doesn't add any device. Off by default.
+- **Add discovered devices automatically** also adds every device found to the plugin, without an entry of its own – except the excluded ones and those set up manually. Each device still has to be [added to the Home app](apple-home.md#adding-a-device-step-by-step) once. Only shown while *Device discovery* is on; off by default.
+
+If you set up all devices manually, you don't need either of them. More: [How the discovery works](#how-the-discovery-works).
 
 An opened device:
 
