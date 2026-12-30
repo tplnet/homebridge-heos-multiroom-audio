@@ -24,7 +24,7 @@ Each device appears in the Home app with a speaker or receiver icon and the cont
 - change the volume and mute it
 - pick an input (HDMI ARC, optical, AUX, …)
 - play, pause and skip tracks with the Remote in Control Center
-- start a radio station, a playlist or another Quick Select with a switch of its own – also with Siri, in scenes and automations
+- start your HEOS favorites (radio stations) and Quick Selects (e.g. a station or a playlist) with switches of their own – also with Siri, in scenes and automations
 
 > This is a fork of [hov3rcraft/homebridge-denon-heos-audio](https://github.com/hov3rcraft/homebridge-denon-heos-audio) with stability fixes
 > (no more Homebridge crashes on unexpected device messages), automatic setup of discovered devices, inputs read from the device,
