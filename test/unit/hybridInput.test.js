@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 
 import { Playing } from "../../dist/denonClient.js";
 import { DenonClientHybrid } from "../../dist/denonClientHybrid.js";
@@ -184,7 +185,7 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
   });
 
   it("AVR Control reports HEOS music (NET): continues the music / starts the favorite", async () => {
-    for (const avrInput of ["NET", "BT", "USB/IPOD"]) {
+    for (const avrInput of ["NET", "BT", "USB/IPOD", "NET/USB"]) {
       const { h, calls } = hybrid({ avrInput, input: "tv" });
       assert.equal(await h.setPower(true), true);
       assert.deepEqual(calls, ["PWON", "resume"], avrInput);
@@ -192,7 +193,7 @@ describe("Hybrid: switching on resumes the music like HEOS CLI", () => {
   });
 
   it("AVR Control input codes: inputs vs. HEOS music sources", () => {
-    for (const code of ["AUX1", "BD", "GAME1", "TV", "CBL/SAT", "MPLAY", "PHONO"]) assert.equal(DenonClientHybrid.isHeosMusicSource(code), false, code);
+    for (const code of ["AUX1", "BD", "GAME1", "TV", "CBL/SAT", "SAT/CBL", "V.AUX", "MPLAY", "PHONO"]) assert.equal(DenonClientHybrid.isHeosMusicSource(code), false, code);
     for (const code of ["NET", "BT", "USB", "SERVER", "IRADIO"]) assert.equal(DenonClientHybrid.isHeosMusicSource(code), true, code);
   });
 
@@ -360,5 +361,54 @@ describe("Hybrid: current input shown in the Home app", () => {
   it("AVR Control doesn't answer, or an input HEOS doesn't offer: asks HEOS", async () => {
     assert.equal(await hybrid({ avrInput: undefined, heosInput: "aux1" }).getInput(), "aux1");
     assert.equal(await hybrid({ avrInput: "PHONO", heosInput: "spotify" }).getInput(), "spotify");
+  });
+});
+
+describe("Hybrid: inputs with a slash (SAT/CBL), through the real AVR Control client", () => {
+  /** The receiver answers over AVR Control; HEOS keeps reporting its last music source. */
+  async function createReceiver(input, power = "ON") {
+    const reported = [];
+    const hybrid = new DenonClientHybrid("BLT012345678", "Receiver", "127.0.0.1", 200, 100, () => {}, () => {}, undefined, undefined, (id) => reported.push(id));
+    await new Promise((resolve) => setTimeout(resolve, 20)); // the connection attempts of the constructor have failed
+    hybrid.knownInputIds = ["cable_sat", "bluray"];
+    hybrid.resumeDelayMs = 1;
+    const avr = hybrid.clientAvrControl;
+    const receive = (line) => avr.dataHandler(Buffer.from(`${line}\r`));
+    avr.socket = {
+      write: (data) => {
+        const answer = { "SI?": `SI${input}`, "PW?": `PW${power}`, PWON: "PWON" }[data.trim()];
+        if (answer) setImmediate(() => receive(answer));
+        return true;
+      },
+      destroy() {},
+    };
+    const calls = [];
+    const heos = hybrid.clientHeosCli;
+    heos.getInput = async () => "tunein";
+    heos.resumePlayback = async () => (calls.push("resume"), true);
+    heos.cancelResume = () => calls.push("cancel");
+    return { hybrid, receive, reported, calls };
+  }
+
+  it("shows the receiver's input, not the last music source of HEOS", async () => {
+    const { hybrid } = await createReceiver("SAT/CBL");
+    assert.equal(await hybrid.getInput(), "cable_sat");
+    assert.deepEqual(await hybrid.getNowPlaying(), { playing: false, ids: [] });
+  });
+
+  it("follows a change on the receiver and cancels a music start that is still waiting", async () => {
+    const { receive, reported, calls } = await createReceiver("NET");
+    receive("SISAT/CBL");
+    assert.deepEqual(reported, ["cable_sat"]);
+    assert.deepEqual(calls, ["cancel"]);
+  });
+
+  it("switching on doesn't start music while the receiver is on this input", async () => {
+    const { hybrid, calls } = await createReceiver("SAT/CBL", "STANDBY");
+    assert.equal(await hybrid.setPower(true), true);
+    assert.ok(!calls.includes("resume"));
+    const music = await createReceiver("NET/USB", "STANDBY");
+    await music.hybrid.setPower(true);
+    assert.ok(music.calls.includes("resume"), "a music source: the music continues");
   });
 });

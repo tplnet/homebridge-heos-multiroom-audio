@@ -10,6 +10,9 @@ import {
 } from "./denonClient.js";
 import { ControlMode } from "./controlMode.js";
 
+/** Input codes also contain other characters than letters and digits: SAT/CBL, USB/IPOD, V.AUX, DVR-1, USB DIRECT. */
+const INPUT_CODE = /^SI(\w[\w/. -]*)$/;
+
 export class DenonClientAvrControl extends DenonClient {
   public readonly controlMode = ControlMode.AVRCONTROL;
 
@@ -86,12 +89,12 @@ export class DenonClientAvrControl extends DenonClient {
       GET: {
         COMMAND: "SI?",
         PARAMS: "",
-        EXP_RES: /^SI(\w+)$/,
+        EXP_RES: INPUT_CODE,
       },
       SET: {
         COMMAND: "SI",
         PARAMS: "[VALUE]",
-        EXP_RES: /^SI(\w+)$/,
+        EXP_RES: INPUT_CODE,
       },
     },
   };

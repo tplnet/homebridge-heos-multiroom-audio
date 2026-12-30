@@ -73,6 +73,8 @@ export class DenonClientHybrid implements IDenonClient {
     "BT",
     "USB",
     "USB/IPOD",
+    "USB DIRECT",
+    "NET/USB",
     "IPOD",
     "IPD",
     "SERVER",

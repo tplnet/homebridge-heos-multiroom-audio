@@ -2,6 +2,14 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.9 (2026-12-30)
+
+### Fixed
+
+- **AVR Control / Hybrid: inputs with a slash in their code, such as *SAT/CBL*, are recognised.** The same applies to codes of older receivers with a dot, hyphen or space (*V.AUX*, *DVR-1*).
+  - AVR Control: choosing such an input showed an error in the Home app, and the current input was not shown.
+  - Hybrid: the Home app could show another input than the receiver, and switching the receiver on could start music although it was set to such an input.
+
 ## 3.2.0-beta.8 (2026-12-29)
 
 ### Fixed

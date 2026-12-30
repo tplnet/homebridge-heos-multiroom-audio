@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 
 import { DenonClientAvrControl } from "../../dist/denonClientAvrControl.js";
 import { CommandFailedException, InvalidResponseException, Playing, ResponseTimeoutException } from "../../dist/denonClient.js";
@@ -144,6 +145,20 @@ describe("AVR Control: inputs", () => {
     assert.equal(await client.setInput("BD"), "BD");
     assert.deepEqual(sent, ["SI?", "SIBD"]);
   });
+
+  // codes from Denon's protocol documents
+  for (const code of ["SAT/CBL", "USB/IPOD", "NET/USB", "TV/CBL", "V.AUX", "DVR-1", "USB DIRECT", "GAME1", "8K"]) {
+    it(`reads and selects ${code}, and notices when the receiver changes to it`, async () => {
+      const inputs = [];
+      const { client, sent } = await createReceiver({ "SI?": `SI${code}`, [`SI${code}`]: `SI${code}` }, { input: (input) => inputs.push(input) });
+      assert.equal(await client.getInput(), code);
+      assert.equal(await client.setInput(code), code);
+      assert.deepEqual(sent, ["SI?", `SI${code}`]);
+      assert.deepEqual(inputs, []);
+      client.dataHandler(Buffer.from(`SI${code}\r`));
+      assert.deepEqual(inputs, [code]);
+    });
+  }
 
   it("can't list the inputs (the default list is used)", async () => {
     const { client } = await createReceiver();
