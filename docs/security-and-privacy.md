@@ -27,12 +27,13 @@ It only talks to your HEOS devices in the local network:
 
 | Connection | Target | Purpose |
 | --- | --- | --- |
-| SSDP search (UDP 1900, multicast) | local network | find HEOS devices (automatic setup, and when the tab *Devices in the network* of the plugin settings is opened) |
+| SSDP search (UDP 1900, multicast) | local network | find HEOS devices (automatic setup, and when the tab *Devices in the network* or *Switches* of the plugin settings is opened) |
 | HTTP (device description, port 60006) | the device itself | name, model, serial number, firmware |
-| TCP 1255 (HEOS CLI) / TCP 23 (AVR Control) | the device itself | control: power, volume, mute, inputs, play/pause |
+| TCP 1255 (HEOS CLI) / TCP 23 (AVR Control) | the device itself | control: power, volume, mute, inputs, play/pause, Quick Selects and HEOS favorites |
 
 - Device descriptions are only fetched from the device that answered the search, never from another address it names.
 - The plugin writes no files of its own. Device names, IP addresses and serial numbers are kept only in your Homebridge configuration and the local Homebridge log.
-- The tab *Devices in the network* of the plugin settings searches the network only when you open it; it uses the same search and checks as the plugin.
+- The tabs *Devices in the network* and *Switches* of the plugin settings search the network only when you open them; they use the same search and checks as the plugin.
+- The plugin doesn't need your HEOS login. For the favorite switches it asks the device whether it is signed in to a HEOS account; the user name in the answer is neither stored nor written to the log.
 - The runtime dependencies (`@homebridge/plugin-ui-utils`, `@xmldom/xmldom`, `async-mutex`) have no network access (`@homebridge/plugin-ui-utils` only connects the settings page to the Homebridge UI).
 - Only Homebridge itself and the Homebridge UI go online (e.g. to check npm for plugin updates); the plugin doesn't.

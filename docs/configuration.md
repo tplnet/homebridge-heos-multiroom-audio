@@ -67,7 +67,7 @@ Devices that you configure manually are **never** touched by the automatic setup
 
 ### Device overview in the plugin settings
 
-The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Settings** (opened first, see [Settings tab](#settings-tab)) and **Devices in the network**. When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and shows a card for every device with its model, control protocol, IP address, serial number and status. The list fills while the search runs; the line above it counts the devices by status. *Search again* repeats the search.
+The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have three tabs: **Settings** (opened first, see [Settings tab](#settings-tab)), **Devices in the network** and **Switches** (see [Switches tab](#switches-tab)). When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and shows a card for every device with its model, control protocol, IP address, serial number and status. The list fills while the search runs; the line above it counts the devices by status. *Search again* repeats the search.
 
 | Status | Meaning | Buttons |
 | --- | --- | --- |
@@ -88,6 +88,7 @@ The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have two tabs: **Set
 - **Devices set up manually:** one card per device. **Edit** opens it: name, IP address, serial number and control protocol, below that *Volume*, *When switching on*, *Inputs* and *Troubleshooting*, which fold and show their current value. **Add device** adds an empty entry – easier with **Edit** or **Set up** on the devices tab, which fill in everything.
 - **Excluded devices** (shown while devices are added automatically): **Include again** removes a device from the list, **Exclude device** adds one by its serial number, e.g. a device that is switched off right now. The names of the devices are shown once the devices tab has been opened.
 - **Troubleshooting:** console log and its level.
+- A red note *Debug log on* on the card of a device reminds you to switch its debug log off again.
 
 Missing or wrong entries are marked at the field. **Save** is only possible when every device is complete.
 
@@ -95,7 +96,9 @@ Missing or wrong entries are marked at the field. **Save** is only possible when
 
 ### Switches tab
 
-The tab *Switches* shows every device that is set up (manually or automatically) with *HEOS CLI* or *Hybrid*. Each of its Quick Selects can get a [switch in Apple Home](apple-home.md#quick-select-switches), and so can the [HEOS favorites](apple-home.md#favorite-switches) you choose with **Add favorite**. The Quick Selects and favorites themselves are managed in the HEOS app.
+The tab *Switches* shows every device that is set up (manually or automatically) with *HEOS CLI* or *Hybrid*. Each of its Quick Selects can get a [switch in Apple Home](apple-home.md#quick-select-switches), and so can the [HEOS favorites](apple-home.md#favorite-switches) you choose with **Add favorite**. The Quick Selects and favorites themselves are managed in the HEOS app. Opening the tab searches the network like *Devices in the network*.
+
+<img src="images/settings-switches.png" width="600" alt="Plugin settings, tab Switches: the opened example device Office with its Quick Selects, a HEOS favorite with its name in Apple Home and the list to add further favorites">
 
 ### Step 1: Find your devices
 

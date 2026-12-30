@@ -2,6 +2,34 @@
 
 All notable changes of this project.
 
+## 3.2.0 (2026-12-30)
+
+Combines 3.1.1-beta.1 to beta.6 and 3.2.0-beta.1 to beta.10. No changes to the configuration are needed.
+
+### Added
+
+- **Start your music with a switch in Apple Home: Quick Selects and HEOS favorites.** On the new tab *Switches* of the plugin settings, the Quick Selects of a device (the numbered buttons) and the radio stations in your HEOS favorites can become switches with a name of their own, for the Home app, Siri, scenes and automations. For the protocols HEOS CLI and Hybrid, also for devices that were added automatically. The switches belong to the device, so nothing has to be added to Apple Home again. See [Quick Select switches](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#quick-select-switches) and [Favorite switches](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#favorite-switches).
+  - *On* plays the station or Quick Select; a device in standby is switched on for it. *Off* switches the device off.
+  - A Quick Select switch is on while the Quick Select it started is playing. For music services such as Spotify the plugin only sees the service, not the playlist.
+  - A favorite switch is on whenever its station is playing, also if it was started in the HEOS app or with a button on the device. It remembers the station, so the favorites can be sorted differently at any time.
+  - The device loads the favorites from the HEOS account over the internet. If the list doesn't load, the plugin uses the one it read before; if the device isn't signed in to the account for a moment, it waits up to 20 seconds. The log tells why a station can't be started.
+- Settings page: all tabs start with the same heading, and a red note *Debug log on* on the card of a device set up manually helps not to forget the debug log.
+- **Signed releases:** the package and its signed build provenance are attached to the GitHub release, so that everyone can check that it was built from this repository.
+
+### Changed
+
+- AVR Control: the list of known inputs was checked against Denon's protocol documents. New: *Game 1*, *8K*, *Phono*, *Bluetooth*, *HD Radio*, *USB/iPod* and *V.AUX*; `MPLAY` is now called *Media Player*.
+
+### Fixed
+
+- **HEOS CLI / Hybrid: switching on continues the last radio station instead of jumping to the HEOS favorite.** This happened when a device ignored the first "play" or needed long to load the station (a Denon Home Amp needs about 15 seconds after standby). The plugin now starts the station again itself if the device doesn't react, and waits up to 25 seconds while it is loading.
+- **Switching off or choosing another input while the device is still starting the music now really stops it.** Before, the music could start afterwards anyway, and a Denon Home Amp on Hybrid was woken up again from standby. Switching on twice in a row (e.g. by a scene and an automation) no longer starts the music twice.
+- **AVR Control / Hybrid: inputs with a slash, dot, hyphen or space in their code are recognised**, such as *SAT/CBL* (called *CBL/SAT* on many receivers) or *V.AUX*. With AVR Control, choosing such an input showed an error in the Home app. With Hybrid, the Home app could show another input than the receiver, and switching on could start music although the receiver was set to such an input. Inputs configured as `CBL/SAT`, the ID the plugin suggested before, now work, too.
+- **Devices are found more reliably at the start.** If the first search message got lost, a device showed *No Response* for up to 2 minutes. The search is now repeated after 2, 4 and 6 seconds.
+- **Homebridge UI 5.31: the window *Plugin Logs* is no longer empty while the *Console Log* of the plugin is switched on.**
+- **Names with umlauts and other special characters are always read correctly.** Now and then "Küche" could become "K��che".
+- A discovered device that reports neither a name nor a model gets a name that Apple Home accepts, and an unreadable device description no longer writes messages past the plugin log.
+
 ## 3.2.0-beta.10 (2026-12-30)
 
 ### Changed

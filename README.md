@@ -24,6 +24,7 @@ Each device appears in the Home app with a speaker or receiver icon and the cont
 - change the volume and mute it
 - pick an input (HDMI ARC, optical, AUX, …)
 - play, pause and skip tracks with the Remote in Control Center
+- start a radio station, a playlist or another Quick Select with a switch of its own – also with Siri, in scenes and automations
 
 > This is a fork of [hov3rcraft/homebridge-denon-heos-audio](https://github.com/hov3rcraft/homebridge-denon-heos-audio) with stability fixes
 > (no more Homebridge crashes on unexpected device messages), automatic setup of discovered devices, inputs read from the device,
@@ -95,6 +96,8 @@ That's it. To change a device (name, protocol, inputs, volume limit), open the t
 
 <img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: a card per example device with model, protocol, IP address, serial number, coloured status and the buttons Edit, Exclude and Include again">
 
+<img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-switches.png" width="600" alt="Plugin settings, tab Switches: the opened example device Office with its Quick Selects, a HEOS favorite with its name in Apple Home and the list to add further favorites">
+
 </details>
 
 ## Compatibility and security
@@ -123,7 +126,7 @@ Which connections it uses: [Security and privacy](https://github.com/tplnet/home
 ## Documentation
 
 - [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md) – control protocols, automatic and manual setup, all options, inputs, languages, beta versions, switching from another package
-- [Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md) – adding a device step by step, using it in the Home app
+- [Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md) – adding a device step by step, using it in the Home app, switches for Quick Selects and favorites
 - [Troubleshooting](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md) – common problems, debug log, reporting a problem
 - [Security and privacy](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/security-and-privacy.md) – all checks in detail, network connections of the plugin
 - [Development](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/development.md) – building, tests, protocol specifications
