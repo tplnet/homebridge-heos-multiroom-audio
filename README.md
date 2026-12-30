@@ -125,7 +125,7 @@ Which connections it uses: [Security and privacy](https://github.com/tplnet/home
 
 ## Documentation
 
-- [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md) – control protocols, automatic and manual setup, all options, inputs, languages, beta versions, switching from another package
+- [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md) – setup step by step, the plugin settings, control protocols, inputs, all options, languages, beta versions, switching from another package
 - [Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md) – adding a device step by step, using it in the Home app, switches for Quick Selects and favorites
 - [Troubleshooting](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/troubleshooting.md) – common problems, debug log, reporting a problem
 - [Security and privacy](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/security-and-privacy.md) – all checks in detail, network connections of the plugin

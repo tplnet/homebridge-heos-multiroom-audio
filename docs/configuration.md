@@ -2,15 +2,135 @@
 
 [← Back to the README](../README.md)
 
-The plugin settings in the Homebridge UI cover everything described here (in English and German). This page explains the control protocols and the setup, and is the reference for all options and for editing `config.json` directly.
+Everything can be set in the plugin settings of the Homebridge UI, in English and German.
 
-- [Choosing a control protocol](#choosing-a-control-protocol)
-- [Setup](#setup)
-- [Configuration reference](#configuration-reference)
+**Getting started**
+
+- [Setup](#setup) – step by step
+- [The plugin settings](#the-plugin-settings) – the tabs [Settings](#settings-tab), [Devices in the network](#devices-in-the-network-tab) and [Switches](#switches-tab)
+
+**Good to know**
+
+- [Choosing a control protocol](#choosing-a-control-protocol) – HEOS CLI, AVR Control or Hybrid
 - [Inputs](#inputs)
+- [How the discovery works](#how-the-discovery-works) – with the device overview in the log
+
+**Reference**
+
+- [Configuration reference](#configuration-reference) – all options for `config.json`
 - [Languages](#languages)
 - [Beta versions](#beta-versions)
+- [Platform name](#platform-name) – updating from 1.x or 2.x
 - [Switching from another package](#switching-from-another-package)
+
+## Setup
+
+The plugin is [installed](../README.md#installation) and Homebridge has been restarted. Now open the plugin settings: *Plugins* → ⋮ on this plugin → *Plugin Config*.
+
+### Step 1: Add your devices
+
+On the tab **Settings**:
+
+1. Turn on **Device discovery**.
+2. Turn on **Add discovered devices automatically**.
+3. Click **Save** and restart Homebridge.
+
+The plugin finds your HEOS devices and adds them with the name from the HEOS app and the matching control protocol.
+
+> Homebridge and the devices must be in the same network (no VLAN or guest network separation).
+
+### Step 2: Check the devices
+
+Open the tab [**Devices in the network**](#devices-in-the-network-tab). It shows every device that was found.
+
+- **Edit** changes a device: name, control protocol, volume limit, inputs, …
+- **Exclude** leaves a device out.
+
+Then click **Save** and restart Homebridge.
+
+### Step 3: Give the devices a fixed IP address
+
+Recommended: reserve the IP address of each device in your router, so that it doesn't change.
+
+1. Open the web interface of the router.
+2. Find the speaker in the list of connected devices.
+3. Choose the option to always assign the same address. It is often called *DHCP reservation*, *static lease* or *fixed IP address*.
+
+Without a reservation, the plugin [follows a changed address](#when-an-ip-address-changes) as long as the device discovery is on.
+
+### Step 4: Add the devices to the Home app
+
+Every device is added to the Home app once, by scanning its QR code – see [Apple Home](apple-home.md#adding-a-device-step-by-step).
+
+### Automatic or manual?
+
+A device is either added automatically (steps above) or set up manually. You can combine both: devices that are set up manually are never touched by the automatic setup.
+
+| | Automatic | Manual |
+| --- | --- | --- |
+| Best for | Simple speakers | AV receivers and amplifiers, own names or a volume limit |
+| Name in the Home app | From the HEOS app | Your choice |
+| Control protocol | Chosen automatically (Hybrid if supported) | Your choice |
+| Inputs | Read from the device | Read from the device, or your own list |
+| Volume limit, step size | Defaults (no limit, step 2) | Your choice |
+| Device is off when Homebridge starts | Added once it is found (search every 2 minutes) | Always present, shows *No Response* while off |
+
+**Setting up a device manually:** click **Edit** or **Set up** on the tab [Devices in the network](#devices-in-the-network-tab), which fills in everything. This also works with the discovery off. A device that is already in the Home app stays there, because it is recognised by its serial number.
+
+## The plugin settings
+
+*Plugins* → ⋮ on this plugin → *Plugin Config* has three tabs. Nothing is changed before you click **Save**; restart Homebridge afterwards.
+
+### Settings tab
+
+<p><img src="images/settings-form.png" width="600" alt="Plugin settings, tab Settings: name, Device discovery, Add discovered devices automatically, cards of the devices set up manually, excluded devices"></p>
+
+| Part | What you can set |
+| --- | --- |
+| **General** | Name of the plugin in the log, *Device discovery*, *Add discovered devices automatically* (only shown while the discovery is on) |
+| **Devices set up manually** | One card per device, **Edit** opens it. **Add device** adds an empty entry |
+| **Excluded devices** | Devices that are not added automatically (only shown while adding automatically is on). **Exclude device** adds one by its serial number, e.g. a device that is off right now |
+| **Troubleshooting** | Console log and its level |
+
+An opened device:
+
+<p><img src="images/settings-device.png" width="600" alt="Plugin settings, a device being edited: name, IP address, serial number, control protocol, volume limit and the folded parts When switching on, Inputs and Troubleshooting"></p>
+
+- *Volume*, *When switching on*, *Inputs* and *Troubleshooting* can be folded and show their current value.
+- Missing or wrong entries are marked at the field. **Save** is only possible when every device is complete.
+- A red note *Debug log on* on the card reminds you to switch the debug log of the device off again.
+
+<a id="device-overview-in-the-plugin-settings"></a>
+
+### Devices in the network tab
+
+Opening the tab searches the network for about 10 seconds, also with *Device discovery* off. **Search again** repeats the search.
+
+<p><img src="images/settings-devices.png" width="600" alt="Plugin settings, tab Devices in the network: a card per example device with model, protocol, IP address, serial number, coloured status and the buttons Edit, Exclude and Include again"></p>
+
+| Status | Meaning | Buttons |
+| --- | --- | --- |
+| 🟢 *Added automatically* | Found and added by the plugin | **Exclude**, **Edit** |
+| 🟣 *Set up manually* | Has its own entry on the settings tab | **Edit**; **Use address** if it was found at another IP address |
+| 🟠 *Set up manually, not found* | Has its own entry, but the search didn't find it | **Edit** |
+| ⚪ *Excluded* | Is not added automatically | **Include again**, **Edit** |
+| ⚪ *Not added* | Found, but adding automatically is off | **Set up** |
+| 🟠 *Not reachable* | Found, but neither HEOS CLI nor AVR Control answers | – |
+
+- **Edit** / **Set up** takes the device into *Devices set up manually* and opens it on the settings tab. It stays paired in the Home app.
+- **Exclude** / **Include again** changes the list *Excluded devices*.
+- **Use address** takes the new IP address of a device into its entry.
+
+### Switches tab
+
+Here the Quick Selects of a device and your HEOS favorites become switches in Apple Home, for the Home app, Siri, scenes and automations. How they work: [Quick Select switches](apple-home.md#quick-select-switches) and [Favorite switches](apple-home.md#favorite-switches).
+
+<p><img src="images/settings-switches.png" width="600" alt="Plugin settings, tab Switches: the opened example device Office with its Quick Selects, a HEOS favorite with its name in Apple Home and the list to add further favorites"></p>
+
+- The tab shows every device that is set up, manually or automatically, with *HEOS CLI* or *Hybrid*. Opening it searches the network.
+- **Quick Selects:** turn on the switch next to the button you want.
+- **HEOS favorites:** choose a station with **Add favorite**.
+- The Quick Selects and favorites themselves are managed in the HEOS app.
 
 ## Choosing a control protocol
 
@@ -20,7 +140,9 @@ The plugin settings in the Homebridge UI cover everything described here (in Eng
 | **AVR Control** | Older AV receivers without HEOS | Real power on / standby | ❌ | ✅ |
 | **Hybrid** | AV receivers and amplifiers with HEOS (e.g. Marantz Cinema series, Denon AVR-X, Denon Home Amp) | Real power on / standby | ✅ | ✅ |
 
-**What the tile in the Home app means** – important for scenes and automations that follow the device (e.g. switching a subwoofer or a fan with it):
+### What the tile in the Home app means
+
+Important for scenes and automations that follow the device, e.g. switching a subwoofer or a fan with it:
 
 | | HEOS CLI | Hybrid / AVR Control |
 | --- | --- | --- |
@@ -31,10 +153,19 @@ The plugin settings in the Homebridge UI cover everything described here (in Eng
 
 So with *HEOS CLI* an automation bound to the tile switches off at every pause; with *Hybrid* only when the device really goes to standby.
 
-**Why does "power" mean "playback" with HEOS CLI?** HEOS speakers have no real standby command. The plugin therefore treats "playing" as on and "stopped/paused" as off.
-Switching on resumes the last source. If there is nothing to resume (e.g. after the speaker was restarted or a streaming session ended), or playback doesn't start within 8 seconds (25 seconds for a radio station the device is loading), the first HEOS favorite is started, so switching on also works in scenes and automations. You can choose another favorite or turn this off with `powerOnFavorite`. If a device confirms the start but doesn't react at all within about 3 seconds (seen on a Denon Home Amp right after standby), the plugin first starts the last radio station again itself.
+### Switching on and off
 
-What is started when there is nothing to resume, in this order:
+**HEOS CLI:** HEOS speakers have no real standby command. The plugin therefore treats "playing" as on and "stopped/paused" as off.
+
+Switching on resumes the last source. If there is nothing to resume (e.g. after the speaker was restarted or a streaming session ended), or playback doesn't start within 8 seconds (25 seconds for a radio station the device is loading), the first HEOS favorite is started, so switching on also works in scenes and automations. You can choose another favorite or turn this off with `powerOnFavorite`.
+
+If a device confirms the start but doesn't react at all within about 3 seconds (seen on a Denon Home Amp right after standby), the plugin first starts the last radio station again itself.
+
+**Hybrid** uses AVR Control for power and HEOS CLI for everything else. Pick it whenever discovery reports both protocols and you want real standby.
+
+Switching on wakes the device and then, like HEOS CLI, continues the last music source – or starts the favorite / Quick Select slot if there is nothing to resume (since 2.1.0). If an **input** was the last source (TV, HDMI, optical, line in …), the device is only switched on: a receiver that was last used for TV doesn't start music.
+
+**What is started when there is nothing to resume**, in this order:
 
 1. the **Quick Select** slot of the device, if `powerOnQuickSelect` is set (1–6) – the favorite is then not used,
 2. otherwise the **HEOS favorite** `powerOnFavorite` (default: the first favorite),
@@ -42,67 +173,57 @@ What is started when there is nothing to resume, in this order:
 
 > **Requirement:** at least one favorite in the HEOS app (*Music → Favorites*, e.g. a radio station), or a Quick Select slot stored on the device and set in `powerOnQuickSelect`. Without either, a speaker that has nothing to resume can't be switched on from Apple Home.
 
-**Hybrid** uses AVR Control for power and HEOS CLI for everything else. Pick it whenever discovery reports both protocols and you want real standby.
-Switching on wakes the device and then, like HEOS CLI, continues the last music source – or starts the favorite / Quick Select slot if there is nothing to resume (since 2.1.0). If an **input** was the last source (TV, HDMI, optical, line in …), the device is only switched on: a receiver that was last used for TV doesn't start music.
+### Wrong protocol
 
-**Wrong protocol?** At startup the plugin checks which protocols the device supports. If the configured one isn't supported (e.g. *Hybrid* on a Denon Home 150), it uses a supported one instead and logs a warning:
-`"Office Speaker" doesn't support AVR Control (port 23 closed), so "Hybrid" can't be used. Using "HEOS CLI" instead – please change "Control Protocol" in the plugin settings.`
+At startup the plugin checks which protocols the device supports. If the configured one isn't supported (e.g. *Hybrid* on a Denon Home 150), it uses a supported one instead and logs a warning:
+
+> `"Office Speaker" doesn't support AVR Control (port 23 closed), so "Hybrid" can't be used. Using "HEOS CLI" instead – please change "Control Protocol" in the plugin settings.`
+
 If a device configured with *HEOS CLI* also supports AVR Control, the log mentions that *Hybrid* is possible. If the device is switched off at startup, the configuration is used unchanged.
 
-## Setup
+## Inputs
 
-There are two ways to set up your devices. You can combine them.
+**You usually don't have to configure inputs.** With HEOS CLI and Hybrid the plugin asks the device for its inputs at startup and shows exactly those in the Home app, with the names set on the device (e.g. *Apple TV* or *Nintendo Switch* on a Marantz receiver):
 
-| | Automatic | Manual |
-| --- | --- | --- |
-| Effort | Switch on one option | One entry per device |
-| Name in the Home app | Name from the HEOS app | Your choice |
-| Control protocol | Chosen automatically (Hybrid if supported) | Your choice |
-| Inputs | Read from the device | Read from the device, or your own list |
-| Volume limit, step size | Defaults | Fully configurable |
-| Device switched on later | Added with the next search (every 2 min) | Always present (shows *No Response* while off) |
+| Device (examples) | Inputs reported by the device |
+| --- | --- |
+| Denon Home 150 / 250 | AUX In |
+| Denon Home Amp | TV, Optical In, Line In |
+| Marantz Cinema 60 | the sources enabled on the receiver |
 
-**Rule of thumb:** use automatic setup for simple speakers and add AV receivers or amplifiers whose inputs you want to switch manually.
-Devices that you configure manually are **never** touched by the automatic setup, even if they are discovered.
+The log shows what was found: `Inputs reported by the device: TV (tv), Optical In (optical_in_1), Line In (line_in_1)`.
 
-### Device overview in the plugin settings
+Configure `inputs` only if you want to choose the inputs, their names or their order yourself. As soon as you configure inputs, only those are shown in the input list.
+If the device can't be reached at startup, the plugin falls back to a list of all known inputs (hidden). Pure AVR Control can't list inputs and always uses that list.
 
-The plugin settings (*Plugins* → ⋮ → *Plugin Config*) have three tabs: **Settings** (opened first, see [Settings tab](#settings-tab)), **Devices in the network** and **Switches** (see [Switches tab](#switches-tab)). When you open the devices tab, it searches the network once for about 10 seconds – also with *Device Discovery* off – and shows a card for every device with its model, control protocol, IP address, serial number and status. The list fills while the search runs; the line above it counts the devices by status. *Search again* repeats the search.
+### Input IDs
 
-| Status | Meaning | Buttons |
-| --- | --- | --- |
-| *Added automatically* (green) | found, added by *Add Discovered Devices Automatically* | **Edit**, **Exclude** |
-| *Set up manually* (violet) | entry under *Devices set up manually* (orange with *not found* if the search didn't find it) | **Edit**; **Use address** if the device was found at another IP address |
-| *Excluded* (grey) | listed under *Excluded Devices* | **Include again**, **Edit** |
-| *Not added* (grey) | found, but adding automatically is off | **Set up** |
-| *Not reachable* (orange) | answered the search, but neither HEOS CLI nor AVR Control is reachable | – |
+The input IDs depend on the protocol:
 
-- **Edit** / **Set up** takes the device into *Devices set up manually* with its name, serial number, IP address and control protocol and opens it on the *Settings* tab. Change the settings there (e.g. the control protocol) and click **Save**. The device keeps its pairing in the Home app (it is identified by the serial number). Inputs are still read from the device unless you add your own list. For a device that is already set up manually, **Edit** just opens its entry.
-- **Use address** takes the new IP address of a device into its entry.
-- **Exclude** / **Include again** change the *Excluded Devices* list.
-- Nothing is changed before you click **Save**.
+| Protocol | Example input IDs |
+| --- | --- |
+| HEOS CLI and Hybrid | `tv`, `hdmi_arc_1`, `optical_in_1`, `aux_in_1`, `line_in_1`, `bluray`, `game`, `aux1`, `cable_sat` |
+| AVR Control | `TV`, `BD`, `GAME`, `MPLAY`, `SAT/CBL`, `DVD`, `CD`, `TUNER`, `AUX1`, `NET` |
 
-### Settings tab
+IDs of *AVR Control* are written in capital letters, those of *HEOS CLI* and *Hybrid* in small letters; they can't be mixed. On many receivers the input `SAT/CBL` is called *CBL/SAT*.
 
-- **General:** name of the plugin in the log, *Device discovery* and *Add discovered devices automatically* (shown while the discovery is on).
-- **Devices set up manually:** one card per device. **Edit** opens it: name, IP address, serial number and control protocol, below that *Volume*, *When switching on*, *Inputs* and *Troubleshooting*, which fold and show their current value. **Add device** adds an empty entry – easier with **Edit** or **Set up** on the devices tab, which fill in everything.
-- **Excluded devices** (shown while devices are added automatically): **Include again** removes a device from the list, **Exclude device** adds one by its serial number, e.g. a device that is switched off right now. The names of the devices are shown once the devices tab has been opened.
-- **Troubleshooting:** console log and its level.
-- A red note *Debug log on* on the card of a device reminds you to switch its debug log off again.
+The plugin settings suggest the known IDs of the protocol as you type (*Inputs* → *Own list*).
 
-Missing or wrong entries are marked at the field. **Save** is only possible when every device is complete.
+Streaming sources (Spotify, TuneIn, AirPlay, stations with their own stream address as *Internet Radio*, …) are recognised and shown as the *current* input, but they can't be selected from the Home app. Start them from the HEOS app, AirPlay or Spotify Connect.
 
-<img src="images/settings-device.png" width="600" alt="Plugin settings, a device being edited: name, IP address, serial number, control protocol, volume limit and the folded parts When switching on, Inputs and Troubleshooting">
+### Finding an input ID
 
-### Switches tab
+Select the input once with the HEOS app or the remote, then look at the Homebridge debug log. With HEOS CLI and Hybrid the ID appears as `"mid":"inputs/<id>"`, with AVR Control as `SI<ID>`.
 
-The tab *Switches* shows every device that is set up (manually or automatically) with *HEOS CLI* or *Hybrid*. Each of its Quick Selects can get a [switch in Apple Home](apple-home.md#quick-select-switches), and so can the [HEOS favorites](apple-home.md#favorite-switches) you choose with **Add favorite**. The Quick Selects and favorites themselves are managed in the HEOS app. Opening the tab searches the network like *Devices in the network*.
+## How the discovery works
 
-<img src="images/settings-switches.png" width="600" alt="Plugin settings, tab Switches: the opened example device Office with its Quick Selects, a HEOS favorite with its name in Apple Home and the list to add further favorites">
+With **Device discovery** on, the plugin searches for HEOS devices at the start and then every 2 minutes. It only asks for HEOS devices (SSDP/UPnP, search target `urn:schemas-denon-com:device:ACT-Denon:1`); other devices in your network are not contacted. If the discovery fails, for example after a network change, it restarts automatically after 1 to 30 minutes.
 
-### Step 1: Find your devices
+Adding devices automatically needs the discovery: if you switch it off, adding automatically is switched off as well. The list of excluded devices is kept.
 
-In the plugin settings, enable **Device Discovery** (off by default) and restart Homebridge. About 30 seconds after the start, the log shows an **overview of all devices** – the ones found in the network and the manually configured ones – and whether they were added:
+### Device overview in the log
+
+About 30 seconds after the start, the log lists all devices (log level *info* or higher):
 
 ```
 [Platform] Device overview: 4 found in the network, 2 added automatically, 1 added manually, 1 not added.
@@ -113,33 +234,26 @@ In the plugin settings, enable **Device Discovery** (off by default) and restart
 [Platform] Receiver      Marantz CINEMA 60  192.168.1.146  MBZM012345678  HYBRID    not added (excluded)
 ```
 
-Possible states: *added automatically*, *added manually* (with *not found in the network* if the discovery didn't find a configured device), *not added* with the reason (*automatic adding disabled*, *excluded*, *not reachable*, *no supported protocol*). If a device is found later, an updated overview follows. The supported control protocols of each device (e.g. `AVRCONTROL, HEOSCLI`) are listed in the debug log.
+| Status in the log | Meaning |
+| --- | --- |
+| *added automatically* | Found and added by the plugin |
+| *added manually* | Set up manually, with *not found in the network* if the discovery didn't find it |
+| *not added* | With the reason: *automatic adding disabled*, *excluded*, *not reachable* or *no supported protocol* |
 
-> Make sure Homebridge's log level is at least *info*. Discovery uses SSDP/UPnP and only asks for HEOS devices (search target `urn:schemas-denon-com:device:ACT-Denon:1`), so other devices in your network are not contacted. Homebridge and the devices must be in the same network (no VLAN or guest network separation).
+If a device is found later, an updated overview follows. The supported control protocols of each device (e.g. `AVRCONTROL, HEOSCLI`) are listed in the debug log.
 
-### Step 2: Give the devices a fixed IP address
+### When an IP address changes
 
-The plugin connects to the device's IP address. Reserve the address in your router so it doesn't change. Most routers call this a *DHCP reservation*, *static lease* or *fixed IP address*: open the router's web interface, find the list of connected devices and choose the option to always assign the same address to the speaker. The router's manual describes the exact steps.
-With *Device Discovery* on, the plugin follows a changed address: when a device no longer answers at the known address and the search (every 2 minutes) finds its serial number at another one, the plugin uses the new address and notes it in the log. This also applies to devices set up manually. The configuration isn't changed by this: to save the new address, click **Use address** on the tab *Devices in the network* of the plugin settings, then **Save**. A reservation is still recommended, as the device shows *No Response* until the search has found it.
+If a device no longer answers at its address and the search finds its serial number at another one, the plugin uses the new address and notes it in the log. This also applies to devices set up manually.
 
-### Step 3a: Automatic setup
+- Until the search has found the device, it shows *No Response*. That's why a [fixed IP address](#step-3-give-the-devices-a-fixed-ip-address) is still recommended.
+- The configuration isn't changed. To save the new address, click **Use address** on the tab [Devices in the network](#devices-in-the-network-tab), then **Save**.
 
-Enable **Add Discovered Devices Automatically** in the plugin settings (or set `"autoAddDiscoveredDevices": true`) and restart Homebridge. The option is only shown while **Device Discovery** is on, and **Excluded Devices** only while both are on: adding devices automatically needs the discovery. If you switch off Device Discovery, adding automatically is switched off as well; the list of excluded devices is kept. Each discovered device is added with:
+## Configuration reference
 
-- the **name** from the HEOS app (e.g. *Patio Music*),
-- the **control protocol** `HYBRID` if the device supports both protocols, otherwise `HEOSCLI`,
-- the inputs reported by the device,
-- default settings (volume step 2, no volume limit, first HEOS favorite when switching on without a source).
+All options for editing `config.json` directly. In the plugin settings you don't need these names.
 
-The log confirms every device: `Automatically adding discovered device 'Patio Music' (HYBRID, 192.168.1.149).`
-
-To leave out a device, use **Exclude** on the devices tab, or **Exclude device** on the settings tab (`excludedSerialNumbers`).
-
-Discovery keeps running in the background and searches for HEOS devices every 2 minutes, so a device that is switched on later is added with the next search. If the discovery fails (for example after a network change), it restarts automatically after 1 to 30 minutes.
-
-### Step 3b: Manual setup
-
-Use **Set up** or **Edit** in the [device overview](#device-overview-in-the-plugin-settings), **Add device** on the [settings tab](#settings-tab), or edit `config.json`:
+### Example
 
 ```json
 {
@@ -165,27 +279,26 @@ Use **Set up** or **Edit** in the [device overview](#device-overview-in-the-plug
 }
 ```
 
-In this example *Cinema* uses the manual configuration, all other discovered devices are added automatically, and the device with the serial number `BLT01234567890` is skipped.
+*Cinema* uses the manual configuration, all other discovered devices are added automatically, and the device with the serial number `BLT01234567890` is skipped. Restart Homebridge after changing `config.json`.
 
-Restart Homebridge afterwards.
-
-> **Switching a device from automatic to manual keeps it in the Home app.** The accessory is identified by the serial number, so you don't have to add it again.
-
-### Step 4: Add the devices to the Home app
-
-See [Apple Home](apple-home.md).
-
-## Configuration reference
+### General
 
 | Option | Required | Default | Description |
 | --- | --- | --- | --- |
 | `name` | no | `HEOS Multiroom-Audio` | Name of the plugin in the Homebridge log. The Homebridge UI shows the log of this plugin (*Plugins* → ⋮ → *Plugin Logs*) only with a name set. |
 | `deviceDiscovery` | no | `false` | Searches the network for Denon / Marantz devices and logs the device overview. Needed for `autoAddDiscoveredDevices`; manually configured devices work without it. |
-| `autoAddDiscoveredDevices` | no | `false` | Adds every discovered device automatically (see [automatic setup](#step-3a-automatic-setup)). Manually configured devices are not affected. Only works with device discovery: with `"deviceDiscovery": false` it is ignored (warning in the log); without a `deviceDiscovery` entry the discovery runs. |
+| `autoAddDiscoveredDevices` | no | `false` | Adds every discovered device automatically (see [Automatic or manual?](#automatic-or-manual)). Manually configured devices are not affected. Only works with device discovery: with `"deviceDiscovery": false` it is ignored (warning in the log); without a `deviceDiscovery` entry the discovery runs. |
 | `excludedSerialNumbers` | no | `[]` | Serial numbers of discovered devices that should not be added automatically. |
+
+### Devices
+
+`devices` lists the devices set up manually. Each serial number may only appear once. A misconfigured device (unknown protocol, invalid volume limit, …) is reported in the log and skipped; the other devices keep working.
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
 | `devices[].name` | yes | | Name shown in the Home app. |
 | `devices[].serialNumber` | yes | | Serial number of the device (type label of the device, or the device overview of the discovery). |
-| `devices[].ip` | yes | | IPv4 address of the device, best reserved in the router (see [Step 2](#step-2-give-the-devices-a-fixed-ip-address)). |
+| `devices[].ip` | yes | | IPv4 address of the device, best reserved in the router (see [Fixed IP address](#step-3-give-the-devices-a-fixed-ip-address)). |
 | `devices[].controlProtocol` | yes | | `HEOSCLI`, `AVRCONTROL` or `HYBRID` (see [above](#choosing-a-control-protocol)). |
 | `devices[].volumeLimitEnabled` | no | `false` | Enables the volume limit. |
 | `devices[].volumeLimit` | no | `99` | 0–99. With a limit, 100 % in the Home app equals this value on the device. |
@@ -193,10 +306,20 @@ See [Apple Home](apple-home.md).
 | `devices[].powerOnFavorite` | no | `1` | HEOS CLI and Hybrid: HEOS favorite that is started when the device is switched on but has nothing to resume (position in the favorite list of the HEOS app, *Music → Favorites*: 1 = first, up to 200; 0 = disabled). The favorite must exist in the HEOS app. Also used for automatically added devices. Not used while `powerOnQuickSelect` is set. |
 | `devices[].powerOnQuickSelect` | no | `0` | HEOS CLI and Hybrid: Quick Select slot of the device (the numbered buttons, e.g. 1–3 on a Denon Home 150, 1–6 on a Denon Home 300) that is started instead of the HEOS favorite when the device has nothing to resume. 0 = use the HEOS favorite. Takes precedence over `powerOnFavorite`. |
 | `devices[].debug` | no | `false` | Debug log of this device: writes all commands and answers (HEOS and AVR Control) and what the device reports at startup (protocols, inputs, favorites, Quick Select slots) to the normal log, marked with `[debug]`. The Debug Mode of Homebridge or the child bridge isn't needed. In the plugin settings under *Troubleshooting* of the device. Switch it off when you are done. See [Debug log](troubleshooting.md#debug-log). |
+
+### Inputs of a device
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
 | `devices[].inputs` | no | `[]` | Inputs to show in the Home app, see [Inputs](#inputs). |
-| `devices[].inputs[].inputID` | yes | | Input ID (depends on the protocol, see below). Entries without input ID or name are ignored. |
+| `devices[].inputs[].inputID` | yes | | Input ID, depends on the protocol (see [Input IDs](#input-ids)). Entries without input ID or name are ignored. |
 | `devices[].inputs[].name` | yes | | Name shown in the Home app. |
 | `devices[].inputs[].showInList` | no | `true` | Hide the input from the input list without removing it. |
+
+### Switches
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
 | `quickSelectSwitches` | no | `[]` | [Switches in Apple Home](apple-home.md#quick-select-switches) that play one Quick Select of a device (HEOS CLI and Hybrid). Set up on the tab *Switches* of the plugin settings. |
 | `quickSelectSwitches[].serialNumber` | yes | | Serial number of the device, also of an automatically added one. |
 | `quickSelectSwitches[].slot` | yes | | Number of the Quick Select, 1–6 (depends on the model, e.g. 1–3 on a Denon Home 150). |
@@ -206,42 +329,13 @@ See [Apple Home](apple-home.md).
 | `favoriteSwitches[].station` | yes | | Station id or address of the favorite, as reported by the device. |
 | `favoriteSwitches[].stationName` | no | | Name of the station, for the log and if its address changes. |
 | `favoriteSwitches[].name` | no | station and device name | Name of the switch in Apple Home. |
+
+### Console log
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
 | `consoleLogEnabled` | no | `false` | Writes the plugin log directly to the console (debugging only). |
 | `consoleLogLevel` | no | `debug` | Log level for the console log. |
-
-`devices` lists the manually configured devices. Each serial number may only appear once.
-
-A misconfigured device (unknown protocol, invalid volume limit, …) is reported in the log and skipped. The other devices keep working.
-
-## Inputs
-
-**You usually don't have to configure inputs.** With HEOS CLI and Hybrid the plugin asks the device for its inputs at startup and shows exactly those in the Home app, with the names set on the device (e.g. *Apple TV* or *Nintendo Switch* on a Marantz receiver):
-
-| Device (examples) | Inputs reported by the device |
-| --- | --- |
-| Denon Home 150 / 250 | AUX In |
-| Denon Home Amp | TV, Optical In, Line In |
-| Marantz Cinema 60 | the sources enabled on the receiver |
-
-The log shows what was found: `Inputs reported by the device: TV (tv), Optical In (optical_in_1), Line In (line_in_1)`.
-
-Configure `inputs` only if you want to choose the inputs, their names or their order yourself. As soon as you configure inputs, only those are shown in the input list.
-If the device can't be reached at startup, the plugin falls back to a list of all known inputs (hidden). Pure AVR Control can't list inputs and always uses that list.
-
-The input IDs depend on the protocol:
-
-| Protocol | Example input IDs |
-| --- | --- |
-| HEOS CLI and Hybrid | `tv`, `hdmi_arc_1`, `optical_in_1`, `aux_in_1`, `line_in_1`, `bluray`, `game`, `aux1`, `cable_sat` |
-| AVR Control | `TV`, `BD`, `GAME`, `MPLAY`, `SAT/CBL`, `DVD`, `CD`, `TUNER`, `AUX1`, `NET` |
-
-IDs of *AVR Control* are written in capital letters, those of *HEOS CLI* and *Hybrid* in small letters; they can't be mixed. On many receivers the input `SAT/CBL` is called *CBL/SAT*.
-
-The plugin settings suggest the known IDs of the protocol as you type (*Inputs* → *Own list*).
-
-Streaming sources (Spotify, TuneIn, AirPlay, stations with their own stream address as *Internet Radio*, …) are recognised and shown as the *current* input, but they can't be selected from the Home app. Start them from the HEOS app, AirPlay or Spotify Connect.
-
-**Finding an ID manually:** select the input once with the HEOS app or the remote, then look at the Homebridge debug log. With HEOS CLI and Hybrid the ID appears as `"mid":"inputs/<id>"`, with AVR Control as `SI<ID>`.
 
 ## Languages
 
