@@ -33,13 +33,13 @@ Each device appears in the Home app with a speaker or receiver icon and the cont
 - **Local:** no cloud, no HEOS login, no data collection
 - **Clear settings page:** everything can be set in the Homebridge UI, in English and German – including a volume limit per device
 
-> This plugin is based on [homebridge-denon-heos-audio](https://github.com/hov3rcraft/homebridge-denon-heos-audio) by hov3rcraft – thank you! What has changed since then is in the [changelog](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/CHANGELOG.md).
-
 <p align="center">
   <img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-demo.gif" width="600" alt="Animation of the plugin settings with example devices: turning on Device discovery and Add discovered devices automatically, the devices found in the network, then switches in Apple Home for a Quick Select and a HEOS favorite">
 </p>
 
 > **Note:** Private hobby project, developed in spare time with the help of AI tools. Use at your own risk; support is best effort. See the [disclaimer](#disclaimer).
+
+> This plugin is based on [homebridge-denon-heos-audio](https://github.com/hov3rcraft/homebridge-denon-heos-audio) by hov3rcraft – thank you! What has changed since then is in the [changelog](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/CHANGELOG.md).
 
 ## Contents
 
