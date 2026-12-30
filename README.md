@@ -35,18 +35,9 @@ Each device appears in the Home app with a speaker or receiver icon and the cont
 
 > This plugin is based on [homebridge-denon-heos-audio](https://github.com/hov3rcraft/homebridge-denon-heos-audio) by hov3rcraft – thank you! What has changed since then is in the [changelog](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/CHANGELOG.md).
 
-<table>
-  <tr>
-    <td width="33%" valign="top"><a href="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-form.png"><img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-form.png" alt="Plugin settings, tab Settings: name, Device discovery, Add discovered devices automatically, cards of the devices set up manually, excluded devices"></a></td>
-    <td width="33%" valign="top"><a href="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png"><img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-devices.png" alt="Plugin settings, tab Devices in the network: a card per example device with model, protocol, IP address, serial number, coloured status and the buttons Edit, Exclude and Include again"></a></td>
-    <td width="33%" valign="top"><a href="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/readme-switches.png"><img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/readme-switches.png" alt="Plugin settings, tab Switches: the opened example device Office with its Quick Selects and a HEOS favorite, each with its name in Apple Home"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><b>Settings:</b> how it works</td>
-    <td align="center"><b>Devices:</b> what was found</td>
-    <td align="center"><b>Switches:</b> your stations</td>
-  </tr>
-</table>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/tplnet/homebridge-heos-multiroom-audio/main/docs/images/settings-demo.gif" width="600" alt="Animation of the plugin settings with example devices: turning on Device discovery and Add discovered devices automatically, the devices found in the network, then switches in Apple Home for a Quick Select and a HEOS favorite">
+</p>
 
 > **Note:** Private hobby project, developed in spare time with the help of AI tools. Use at your own risk; support is best effort. See the [disclaimer](#disclaimer).
 
