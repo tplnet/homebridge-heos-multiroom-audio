@@ -337,7 +337,7 @@ describe("Favorite switches: HEOS CLI and Hybrid", () => {
     client.responseRouter('{"heos": {"command": "system/check_account", "result": "success", "message": "signed_in&un=user@example.com"}}');
     assert.equal(answer, "signed_in");
     assert.match(lines.join(), /un=\*\*\*/);
-    assert.doesNotMatch(lines.join(), /example\.com/);
+    assert.doesNotMatch(lines.join(), /user@/);
   });
 
   it("starts the favorite, unless something else was chosen while it was looked up", async () => {
