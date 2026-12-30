@@ -2,6 +2,17 @@
 
 All notable changes of this project.
 
+## 3.2.0-beta.10 (2026-12-30)
+
+### Changed
+
+- AVR Control: the list of known inputs was checked against Denon's protocol documents. New: *Game 1*, *8K*, *Phono*, *Bluetooth*, *HD Radio*, *USB/iPod* and *V.AUX*; `MPLAY` is now called *Media Player*.
+
+### Fixed
+
+- AVR Control: the plugin suggested the input ID `CBL/SAT`, but receivers use `SAT/CBL` (*CBL/SAT* is only the name). Inputs that are configured as `CBL/SAT` now work, too; nothing has to be changed.
+- Documentation: the example configuration used input IDs of AVR Control for a device on *Hybrid*, where they don't work.
+
 ## 3.2.0-beta.9 (2026-12-30)
 
 ### Fixed

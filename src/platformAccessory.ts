@@ -634,15 +634,17 @@ export class DenonAudioAccessory {
     }
 
     const inputs: ConfiguredInput[] = [];
+    const canonical = (inputID: string) => this.denonClient.canonicalInputID?.(inputID) ?? inputID;
+    const isKnown = (inputID: string) => inputs.some((input) => canonical(input.inputID) === canonical(inputID));
     const add = (inputID: string, displayName: string, showInList: boolean, userDefined: boolean) => {
-      if (inputs.some((input) => input.inputID === inputID)) {
+      if (isKnown(inputID)) {
         return;
       }
       inputs.push(new ConfiguredInput(inputID, sanitizeAccessoryName(displayName, inputID), showInList, inputs.length + 1, userDefined));
     };
 
     for (const input of this.configuredInputs) {
-      if (inputs.some((existing) => existing.inputID === input.inputID)) {
+      if (isKnown(input.inputID)) {
         this.log.warn(`Duplicate input ID found in configuration: ${input.inputID}. Skipping this input.`);
         continue;
       }
@@ -665,6 +667,7 @@ export class DenonAudioAccessory {
 
     for (const input of inputs) {
       this.configuredInputsByInputId.set(input.inputID, input);
+      this.configuredInputsByInputId.set(canonical(input.inputID), input);
       this.configuredInputsByIdentifier.set(input.identifier, input);
 
       const inputService =

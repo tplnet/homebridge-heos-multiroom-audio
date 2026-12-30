@@ -100,37 +100,51 @@ export class DenonClientAvrControl extends DenonClient {
   };
 
   public static readonly DEFAULT_INPUT_SOURCES = [
+    new DefaultInput("8K", "8K"),
     new DefaultInput("ANALOG1", "Analog 1"),
     new DefaultInput("ANALOG2", "Analog 2"),
     new DefaultInput("AUX1", "AUX 1"),
     new DefaultInput("AUX2", "AUX 2"),
     new DefaultInput("BD", "Blu-ray"),
-    new DefaultInput("CBL/SAT", "Cable/SAT"),
+    new DefaultInput("BT", "Bluetooth"),
     new DefaultInput("CD", "CD"),
     new DefaultInput("DOCK", "Dock"),
     new DefaultInput("DVD", "DVD"),
     new DefaultInput("FAVORITES", "Favorites"),
     new DefaultInput("GAME", "Game"),
+    new DefaultInput("GAME1", "Game 1"),
     new DefaultInput("GAME2", "Game 2"),
+    new DefaultInput("HDRADIO", "HD Radio"),
     new DefaultInput("IPOD", "iPod"),
     new DefaultInput("IRADIO", "Internet Radio"),
     new DefaultInput("IRP", "Internet Radio Presets"),
     new DefaultInput("LASTFM", "LastFM"),
-    new DefaultInput("MPLAY", "Music Play"),
+    new DefaultInput("MPLAY", "Media Player"),
     new DefaultInput("NET", "Local Network"),
     new DefaultInput("NET/USB", "Network/USB"),
     new DefaultInput("NETWORK", "Network"),
     new DefaultInput("OPTICAL1", "Optical 1"),
     new DefaultInput("OPTICAL2", "Optical 2"),
     new DefaultInput("PANDORA", "Pandora"),
+    new DefaultInput("PHONO", "Phono"),
     new DefaultInput("RHAPSODY", "Rhapsody"),
-    new DefaultInput("SAT/CBL", "SAT/Cable"),
+    new DefaultInput("SAT/CBL", "CBL/SAT"),
     new DefaultInput("SERVER", "Media Server"),
     new DefaultInput("SPOTIFY", "Spotify"),
     new DefaultInput("TUNER", "Tuner"),
     new DefaultInput("TV", "TV"),
     new DefaultInput("USB", "USB"),
+    new DefaultInput("USB/IPOD", "USB/iPod"),
+    new DefaultInput("V.AUX", "V.AUX"),
   ];
+
+  /** Input codes the plugin suggested up to 3.2.0-beta.9: on the receiver "CBL/SAT" is only the name of the input SAT/CBL. */
+  private static readonly INPUT_ALIASES: Record<string, string> = { "CBL/SAT": "SAT/CBL" };
+
+  /** The code the receiver uses for a configured input. */
+  public canonicalInputID(inputID: string): string {
+    return DenonClientAvrControl.INPUT_ALIASES[inputID] ?? inputID;
+  }
 
   constructor(
     serialNumber: string,
@@ -343,7 +357,7 @@ export class DenonClientAvrControl extends DenonClient {
 
   public async setInput(inputID: string): Promise<string> {
     const response = await this.sendCommand(DenonClientAvrControl.PROTOCOL.INPUT, CommandMode.SET, {
-      value: inputID,
+      value: this.canonicalInputID(inputID),
     });
     return response;
   }

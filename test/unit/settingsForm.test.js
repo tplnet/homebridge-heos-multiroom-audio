@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+
+import { DenonClientAvrControl } from "../../dist/denonClientAvrControl.js";
 import fs from "node:fs";
 
 import {
@@ -50,7 +52,9 @@ describe("settings tab: same options as the schema", () => {
   it("suggests the input IDs of the protocol", () => {
     assert.ok(inputSuggestions(schema, "HYBRID").includes("tv"));
     assert.ok(!inputSuggestions(schema, "HYBRID").includes("TV"));
-    assert.ok(inputSuggestions(schema, "AVRCONTROL").includes("CBL/SAT"));
+    const avr = inputSuggestions(schema, "AVRCONTROL");
+    assert.ok(!avr.includes("CBL/SAT"), "only a name, the code is SAT/CBL");
+    assert.deepEqual([...avr].sort(), DenonClientAvrControl.DEFAULT_INPUT_SOURCES.map((input) => input.inputID).sort());
     assert.ok(!inputSuggestions(schema, "AVRCONTROL").includes("aux1"));
     assert.deepEqual(inputSuggestions(undefined, "HYBRID"), []);
   });

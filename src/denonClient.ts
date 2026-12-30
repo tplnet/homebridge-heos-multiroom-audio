@@ -60,6 +60,8 @@ export interface IDenonClient {
   setVolumeDown(volumeDecrement: number): Promise<void>;
   getInput(raceStatus?: RaceStatus): Promise<string>;
   setInput(inputID: string): Promise<string>;
+  /** The id the device reports for an input that can be configured with another id, too. */
+  canonicalInputID?(inputID: string): string;
   /**
    * Reads the physical inputs of the device.
    * @returns undefined if the protocol can't list the inputs

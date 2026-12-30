@@ -51,7 +51,7 @@ describe("AVR Control: protocol and set up", () => {
     assert.equal(client.params.port, 23);
     assert.equal(client.params.command_separator, "\r\n");
     assert.equal(client.params.response_separator, "\r");
-    assert.ok(client.defaultInputs.some((input) => input.inputID === "CBL/SAT"));
+    assert.ok(client.defaultInputs.some((input) => input.inputID === "SAT/CBL"));
   });
 
   it("logs a failed connection attempt at startup only in the debug log", async () => {
@@ -159,6 +159,12 @@ describe("AVR Control: inputs", () => {
       assert.deepEqual(inputs, [code]);
     });
   }
+
+  it("an input configured as CBL/SAT selects SAT/CBL", async () => {
+    const { client, sent } = await createReceiver({ "SISAT/CBL": "SISAT/CBL" });
+    assert.equal(await client.setInput("CBL/SAT"), "SAT/CBL");
+    assert.deepEqual(sent, ["SISAT/CBL"]);
+  });
 
   it("can't list the inputs (the default list is used)", async () => {
     const { client } = await createReceiver();

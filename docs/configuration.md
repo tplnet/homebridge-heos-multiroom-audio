@@ -153,9 +153,9 @@ Use **Set up** or **Edit** in the [device overview](#device-overview-in-the-plug
       "volumeLimitEnabled": true,
       "volumeLimit": 70,
       "inputs": [
-        { "inputID": "TV", "name": "TV" },
-        { "inputID": "GAME", "name": "PlayStation" },
-        { "inputID": "MPLAY", "name": "Apple TV" }
+        { "inputID": "tvaudio", "name": "TV" },
+        { "inputID": "game", "name": "PlayStation" },
+        { "inputID": "mediaplayer", "name": "Apple TV" }
       ]
     }
   ]
@@ -230,7 +230,9 @@ The input IDs depend on the protocol:
 | Protocol | Example input IDs |
 | --- | --- |
 | HEOS CLI and Hybrid | `tv`, `hdmi_arc_1`, `optical_in_1`, `aux_in_1`, `line_in_1`, `bluray`, `game`, `aux1`, `cable_sat` |
-| AVR Control | `TV`, `BD`, `GAME`, `MPLAY`, `CBL/SAT`, `DVD`, `CD`, `TUNER`, `AUX1`, `NET` |
+| AVR Control | `TV`, `BD`, `GAME`, `MPLAY`, `SAT/CBL`, `DVD`, `CD`, `TUNER`, `AUX1`, `NET` |
+
+IDs of *AVR Control* are written in capital letters, those of *HEOS CLI* and *Hybrid* in small letters; they can't be mixed. On many receivers the input `SAT/CBL` is called *CBL/SAT*.
 
 The plugin settings suggest the known IDs of the protocol as you type (*Inputs* → *Own list*).
 
