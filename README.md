@@ -83,7 +83,7 @@ npm install @tplnet/homebridge-heos-multiroom-audio
 1. In the plugin settings, turn on **Device discovery** and **Add discovered devices automatically**, save and restart Homebridge.
 2. Add each device to the Home app once: **Plugins** → **⋮** on this plugin → **External Accessories**, choose the device and scan its QR code with the Home app – [step by step](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md).
 
-That's it. To change a device (name, protocol, inputs, volume limit), open the tab **Devices in the network** in the plugin settings and click **Edit**. Devices can also be set up by hand, without the discovery. A fixed IP address (DHCP reservation in the router) is recommended. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
+That's it. To change a device (name, protocol, inputs, volume limit), open the tab **Devices in the network** in the plugin settings and click **Edit**. Devices can also be set up by hand, without the discovery. A fixed IP address (DHCP reservation in the router) is optional while the discovery is on. All options: [Configuration](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/configuration.md).
 
 **Quick Selects and favorites as switches:** on the tab **Switches** of the plugin settings, the Quick Selects of a device and your HEOS favorites can become [switches in Apple Home](https://github.com/tplnet/homebridge-heos-multiroom-audio/blob/main/docs/apple-home.md#quick-select-switches), for the Home app, Siri, scenes and automations.
 

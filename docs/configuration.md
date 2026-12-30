@@ -48,19 +48,17 @@ Open the tab [**Devices in the network**](#devices-in-the-network-tab). It shows
 
 Then click **Save** and restart Homebridge.
 
-### Step 3: Give the devices a fixed IP address
-
-Recommended: reserve the IP address of each device in your router, so that it doesn't change.
-
-1. Open the web interface of the router.
-2. Find the speaker in the list of connected devices.
-3. Choose the option to always assign the same address. It is often called *DHCP reservation*, *static lease* or *fixed IP address*.
-
-Without a reservation, the plugin [follows a changed address](#when-an-ip-address-changes) as long as the device discovery is on.
-
-### Step 4: Add the devices to the Home app
+### Step 3: Add the devices to the Home app
 
 Every device is added to the Home app once, by scanning its QR code – see [Apple Home](apple-home.md#adding-a-device-step-by-step).
+
+### Optional: fixed IP address
+
+With the device discovery on, this isn't necessary: the plugin [follows a changed address](#when-an-ip-address-changes). A fixed address avoids the short time in which the device shows *No Response* until it is found again. If you use the plugin **without** the discovery, it is recommended.
+
+1. Open the web interface of your router.
+2. Find the speaker in the list of connected devices.
+3. Choose the option to always assign the same address. It is often called *DHCP reservation*, *static lease* or *fixed IP address*.
 
 ### Automatic or manual?
 
@@ -246,7 +244,7 @@ If a device is found later, an updated overview follows. The supported control p
 
 If a device no longer answers at its address and the search finds its serial number at another one, the plugin uses the new address and notes it in the log. This also applies to devices set up manually.
 
-- Until the search has found the device, it shows *No Response*. That's why a [fixed IP address](#step-3-give-the-devices-a-fixed-ip-address) is still recommended.
+- Until the search has found the device, it shows *No Response*. A [fixed IP address](#optional-fixed-ip-address) avoids this.
 - The configuration isn't changed. To save the new address, click **Use address** on the tab [Devices in the network](#devices-in-the-network-tab), then **Save**.
 
 ## Configuration reference
@@ -298,7 +296,7 @@ All options for editing `config.json` directly. In the plugin settings you don't
 | --- | --- | --- | --- |
 | `devices[].name` | yes | | Name shown in the Home app. |
 | `devices[].serialNumber` | yes | | Serial number of the device (type label of the device, or the device overview of the discovery). |
-| `devices[].ip` | yes | | IPv4 address of the device, best reserved in the router (see [Fixed IP address](#step-3-give-the-devices-a-fixed-ip-address)). |
+| `devices[].ip` | yes | | IPv4 address of the device, ideally reserved in the router (see [Fixed IP address](#optional-fixed-ip-address)). |
 | `devices[].controlProtocol` | yes | | `HEOSCLI`, `AVRCONTROL` or `HYBRID` (see [above](#choosing-a-control-protocol)). |
 | `devices[].volumeLimitEnabled` | no | `false` | Enables the volume limit. |
 | `devices[].volumeLimit` | no | `99` | 0–99. With a limit, 100 % in the Home app equals this value on the device. |
