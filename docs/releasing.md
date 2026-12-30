@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-Releases work like in [homebridge-tahoma](https://github.com/tplnet/homebridge-tahoma): pushing a version tag starts the [Publish workflow](../.github/workflows/publish.yml),
+Pushing a version tag starts the [Publish workflow](../.github/workflows/publish.yml),
 which **stages** the package on npm and creates the GitHub release. The new version only becomes public after you approve it on npm with 2FA / passkey,
 so a compromised workflow or repository can't publish on its own.
 
@@ -76,7 +76,7 @@ The package was renamed from `@tplnet/homebridge-denon-heos-audio` to `@tplnet/h
 
    `0.0.0-stage` can't be used: npm reserves it (it appears automatically on packages that use staged publishing).
 
-2. **npmjs.com** → package → **Settings** → **Trusted Publisher** → **GitHub Actions**, same as for homebridge-tahoma:
+2. **npmjs.com** → package → **Settings** → **Trusted Publisher** → **GitHub Actions**:
    user `tplnet`, repository `homebridge-heos-multiroom-audio`, workflow `publish.yml`, environment **empty**, permission **stage only**.
 3. **Publishing access**: *Require two-factor authentication and disallow tokens*.
 4. After the first real version is approved: point `latest` to it while there is no regular version yet, so that new installs don't get the placeholder:
